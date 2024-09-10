@@ -118,32 +118,3 @@ for (i in 1:length(T_values)) {
   # Iterative method
   estimates_iterative[i, ] <- estimate_iterative(y, T)
 }
-
-# Plot the results comparing both methods and showing convergence
-
-par(mfrow = c(2, 2))
-
-# Error for each parameter (difference from the true value) for both methods
-# hat(a)
-plot(T_values, abs(estimates_optim[, "a"] - a0), type = "b", col = "blue", 
-     main = "Error in hat(a) vs T", xlab = "T", ylab = "Error in hat(a)")
-lines(T_values, abs(estimates_iterative[, "a"] - a0), type = "b", col = "red")
-legend("topright", legend = c("Optim", "Iterative"), col = c("blue", "red"), lty = 1)
-
-# hat(b)
-plot(T_values, abs(estimates_optim[, "b"] - b0), type = "b", col = "blue", 
-     main = "Error in hat(b) vs T", xlab = "T", ylab = "Error in hat(b)")
-lines(T_values, abs(estimates_iterative[, "b"] - b0), type = "b", col = "red")
-legend("topright", legend = c("Optim", "Iterative"), col = c("blue", "red"), lty = 1)
-
-# hat(psi)
-plot(T_values, abs(estimates_optim[, "psi"] - psi0), type = "b", col = "blue", 
-     main = "Error in hat(psi) vs T", xlab = "T", ylab = "Error in hat(psi)")
-lines(T_values, abs(estimates_iterative[, "psi"] - psi0), type = "b", col = "red")
-legend("topright", legend = c("Optim", "Iterative"), col = c("blue", "red"), lty = 1)
-
-# hat(sigma)
-plot(T_values, abs(estimates_optim[, "sigma"] - sigma0), type = "b", col = "blue", 
-     main = "Error in hat(sigma) vs T", xlab = "T", ylab = "Error in hat(sigma)")
-lines(T_values, abs(estimates_iterative[, "sigma"] - sigma0), type = "b", col = "red")
-legend("topright", legend = c("Optim", "Iterative"), col = c("blue", "red"), lty = 1)

@@ -2,9 +2,23 @@
 set.seed(123)
 T <- 100  # Sample size
 a0 <- 1
-b0 <- 2
-psi0 <- 0.5
+b0 <- 0.5
+psi0 <- 0.7
 sigma0 <- 1
+
+simulate_data_gaussian <- function(T, a0, b0, psi0, sigma0) {
+  epsilon <- rnorm(T - 1, mean = 0, sd = sigma0)
+  y <- numeric(T)
+  e <- numeric(T)
+  e[1] <- rnorm(1, mean = 0, sd = sigma0)
+  y[1] <- a0 + b0 * 1 + e[1]
+  for (t in 2:T) {
+    e[t] <- psi0 * e[t-1] + epsilon[t-1]
+    y[t] <- a0 + b0 * t + e[t]
+  }
+  return(y)
+}
+
 y <- simulate_data_gaussian(T, a0, b0, psi0, sigma0)
 
 # Objective function f(a,b,psi)
@@ -12,7 +26,6 @@ f_objective <- function(a, b, psi, y, T) {
   residuals <- y[2:T] - a - b * (2:T) - psi * (y[1:(T-1)] - a - b * (1:(T-1)))
   return(sum(residuals^2) / T)
 }
-
 
 # Analytical solution for a and b in terms of psi
 solve_ab_psi <- function(psi, y, T) {

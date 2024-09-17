@@ -1,20 +1,15 @@
-# Load necessary libraries
-library(ggplot2)
-library(tidyr)
-
 # Simulation settings
 set.seed(123)
-n_simulations <- 100  # Number of simulations
-T <- 100  # Number of time points
+T_values <- c(1000, 10000, 100000)  # Different values of T
 a0 <- 1
 b0 <- 2
 psi0 <- 0.5
-sigma0 <- 1  # This will now represent the scale parameter for Laplace noise
+sigma0 <- 1
 
-# Store estimates for both methods
-estimates_optim <- matrix(NA, nrow = n_simulations, ncol = 4, 
+# Store estimates for both methods across T values
+estimates_optim <- matrix(NA, nrow = length(T_values), ncol = 4, 
                           dimnames = list(NULL, c("a", "b", "psi", "sigma")))
-estimates_iterative <- matrix(NA, nrow = n_simulations, ncol = 4, 
+estimates_iterative <- matrix(NA, nrow = length(T_values), ncol = 4, 
                               dimnames = list(NULL, c("a", "b", "psi", "sigma")))
 
 # Function to simulate Laplace-distributed noise
@@ -37,57 +32,58 @@ simulate_data_laplace <- function(T, a0, b0, psi0, sigma0) {
 }
 
 # Method 1: Optim-based estimation
-objective_laplace <- function(params, y) {
+objective_laplace <- function(params, y, T) {
   a <- params[1]
   b <- params[2]
   psi <- params[3]
   
   residuals <- y[2:T] - a - b * (2:T) - psi * (y[1:(T-1)] - a - b * (1:(T-1)))
-  sum(abs(residuals)) / T  # 
+  sum(residuals^2) / T
 }
 
-estimate_optim <- function(y) {
+estimate_optim <- function(y, T) {
   initial_params <- c(a = 0, b = 0, psi = 0)
-  fit <- optim(par = initial_params, fn = objective_laplace, y = y)
+  fit <- optim(par = initial_params, fn = objective_laplace, y = y, T = T)
   a_hat <- fit$par[1]
   b_hat <- fit$par[2]
   psi_hat <- fit$par[3]
   
   residuals <- y[2:T] - a_hat - b_hat * (2:T) - psi_hat * (y[1:(T-1)] - a_hat - b_hat * (1:(T-1)))
-  sigma_hat <- mean(abs(residuals))  # 
+  sigma_squared_hat <- sum(residuals^2) / (T - 2)
+  sigma_hat <- sqrt(sigma_squared_hat)
   
   return(c(a_hat, b_hat, psi_hat, sigma_hat))
 }
 
 # Method 2: Iterative estimation
-objective_a <- function(a, y, b, psi) {
+objective_a <- function(a, y, b, psi, T) {
   residuals <- y[2:T] - a - b * (2:T) - psi * (y[1:(T-1)] - a - b * (1:(T-1)))
-  sum(abs(residuals)) / T
+  sum(residuals^2) / T
 }
 
-objective_b <- function(b, y, a, psi) {
+objective_b <- function(b, y, a, psi, T) {
   residuals <- y[2:T] - a - b * (2:T) - psi * (y[1:(T-1)] - a - b * (1:(T-1)))
-  sum(abs(residuals)) / T
+  sum(residuals^2) / T
 }
 
-objective_psi <- function(psi, y, a, b) {
+objective_psi <- function(psi, y, a, b, T) {
   residuals <- y[2:T] - a - b * (2:T) - psi * (y[1:(T-1)] - a - b * (1:(T-1)))
-  sum(abs(residuals)) / T
+  sum(residuals^2) / T
 }
 
-optimize_a <- function(y, b, psi) {
-  optimize(f = function(a) objective_a(a, y, b, psi), interval = c(-100, 100))$minimum
+optimize_a <- function(y, b, psi, T) {
+  optimize(f = function(a) objective_a(a, y, b, psi, T), interval = c(-100, 100))$minimum
 }
 
-optimize_b <- function(y, a, psi) {
-  optimize(f = function(b) objective_b(b, y, a, psi), interval = c(-100, 100))$minimum
+optimize_b <- function(y, a, psi, T) {
+  optimize(f = function(b) objective_b(b, y, a, psi, T), interval = c(-100, 100))$minimum
 }
 
-optimize_psi <- function(y, a, b) {
-  optimize(f = function(psi) objective_psi(psi, y, a, b), interval = c(-100, 100))$minimum
+optimize_psi <- function(y, a, b, T) {
+  optimize(f = function(psi) objective_psi(psi, y, a, b, T), interval = c(-100, 100))$minimum
 }
 
-estimate_iterative <- function(y) {
+estimate_iterative <- function(y, T) {
   max_iterations <- 10000
   tolerance <- 1e-6
   
@@ -96,9 +92,9 @@ estimate_iterative <- function(y) {
   psi_old <- 0
   
   for (i in 1:max_iterations) {
-    a_new <- optimize_a(y, b_old, psi_old)
-    b_new <- optimize_b(y, a_new, psi_old)
-    psi_new <- optimize_psi(y, a_new, b_new)
+    a_new <- optimize_a(y, b_old, psi_old, T)
+    b_new <- optimize_b(y, a_new, psi_old, T)
+    psi_new <- optimize_psi(y, a_new, b_new, T)
     
     if (max(abs(c(a_new - a_old, b_new - b_old, psi_new - psi_old))) < tolerance) {
       break
@@ -110,18 +106,20 @@ estimate_iterative <- function(y) {
   }
   
   residuals <- y[2:T] - a_new - b_new * (2:T) - psi_new * (y[1:(T-1)] - a_new - b_new * (1:(T-1)))
-  sigma_hat <- mean(abs(residuals))  # 
+  sigma_squared_hat <- sum(residuals^2) / (T - 2)
+  sigma_hat <- sqrt(sigma_squared_hat)
   
   return(c(a_new, b_new, psi_new, sigma_hat))
 }
 
-# Run the simulation and estimate using both methods
-for (i in 1:n_simulations) {
+# Run the simulation for different T values and estimate parameters with Laplace noise
+for (i in 1:length(T_values)) {
+  T <- T_values[i]
   y <- simulate_data_laplace(T, a0, b0, psi0, sigma0)
   
   # Optim method
-  estimates_optim[i, ] <- estimate_optim(y)
+  estimates_optim[i, ] <- estimate_optim(y, T)
   
   # Iterative method
-  estimates_iterative[i, ] <- estimate_iterative(y)
+  estimates_iterative[i, ] <- estimate_iterative(y, T)
 }

@@ -1,0 +1,216 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage[margin=2cm]{geometry}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\setstretch{1.5}
+\hypersetup{colorlinks=true, linkcolor=red}
+\title{\textbf{Asymptotic Properties of Time Series Regression: i.i.d. vs AR(1) Errors}}
+\author{Sa\"{i}d Maanan}
+\date{}
+
+\begin{document}
+\maketitle
+\section{Introduction}
+Time series regression is a fundamental instrument in statistical modeling, widely applied across various disciplines to measure relationships between time series variables. Understanding the asymptotic properties of time series regression is important, as it informs the reliability of estimates and inference in finite samples. This document examines the asymptotic properties of time series regression in the Gaussian case, focusing on two distinct error structures: independent and identically distributed, i.i.d., errors and autoregressive errors of order one $\mathrm{AR(1)}$. By comparing these two models, our objective to elucidate their implications for parameter estimation and hypothesis testing. The structure of this paper is as follows: we first outline the theoretical framework, then we give a detailed analysis of the asymptotic properties for each error structure.
+\section{Theoretical Framework}
+We begin with the standard time series regression model expressed as:
+\begin{equation}
+	y_t=\beta_0+\beta_1x_t+u_t
+	\label{eq:1}
+\end{equation}
+where $y_t$ is the dependent variable, $x_t$ is the independent variable, $\beta_0$ is the intercept, $\beta_1$ is the slope, and $u_t$ represents the error term. To estimate the slope coefficient $\hat{\beta_1}$, we use the ordinary least squares (OLS) formula:
+\begin{equation}
+	\hat{\beta}_1=\frac{\sum_{t=1}^n\left(x_t-\bar{x}\right)\left(y_t-\bar{y}\right)}{\sum_{t=1}^{n}\left(x_t-\bar{x}\right)^2}
+\end{equation}
+For simplicity, we assume $\bar{x}=0$, which leads to:
+\begin{equation}
+	\hat{\beta}_1=\frac{\sum_{t=1}^{n}x_ty_t}{\sum_{t=1}^{n}x_t^2}
+	\label{eq:3}
+\end{equation}
+Substituting the expression for $y_t$ from \ref{eq:1} into \ref{eq:3} yields:
+\begin{equation}
+	\label{eq:4}
+	\hat{\beta}_1 = \frac{\sum_{t=1}^{n}x_t\left(\beta_0+\beta_1x_t+u_t\right)}{\sum_{t=1}^{n}x_t^2}%\\    
+	%\hat{\beta}_1 &= \frac{\sum_{t=1}^{n}\beta_0x_t+\sum_{t=1}^{n}\beta_1x_t^2+\sum_{t=1}^{n}x_tu_t}{\sum_{t=1}^{n}x_t^2}
+\end{equation}
+Given that $\bar{x}=0$, we know that $\sum_{t=1}^{n}x_t=0$, and thus $\sum_{t=1}^{n}\beta_0x_t=0$. This simplifies expression \ref{eq:4} to:
+\begin{equation}
+	\label{eq:5}
+	%\hat{\beta}_1&=\frac{\beta_1\sum_{t=1}^{n}x_t^2+\sum_{t=1}^{n}x_tu_t}{\sum_{t=1}^{n}x_t^2}\\
+	\hat{\beta}_1=\beta_1+\frac{\sum_{t=1}^{n}x_tu_t}{\sum_{t=1}^{n}x_t^2}
+\end{equation}
+This result shows that the estimated coefficient $\hat{\beta}_1$ is equal to the true coefficient $\beta_1$ plus a bias term $\frac{\sum_{t=1}^{n}x_tu_t}{\sum_{t=1}^{n}x_t^2}$. The presence of this bias term highlights the importance of understanding the properties of the error term $u_t$ in the context of different error structures, such as i.i.d. errors and $\mathrm{AR(1)}$ errors.
+\section{Asymptotic Properties}
+\subsection{Under i.i.d. Errors}
+\subsubsection{Consistency}
+To show that the OLS estimator $\hat{\beta}_1$ converges in probability to $\beta_1$, we consider equation \ref{eq:5}. For large $n$ we have:
+\begin{equation*}
+	\sum_{t=1}^{n}x_t^2\rightarrow\infty
+\end{equation*}
+Since $u_t$ is i.i.d. with $E\left[u_t\right]=0$, it follows that:
+\begin{equation*}
+	E\left[x_tu_t\right]=E\left[x_t\right]\cdot E\left[u_t\right]=0
+\end{equation*}
+By the weak law of large numbers, we have:
+\begin{equation*}
+	\frac{1}{n}\sum_{t=1}^{n}x_tu_t\xrightarrow{p}0
+\end{equation*}
+Consequently, we can conclude that:
+\begin{equation*}
+	\frac{\sum_{t=1}^{n}x_tu_t}{\sum_{t=1}^{n}x_t^2}\xrightarrow{p}0
+\end{equation*}
+which implies:
+\begin{equation}
+	\hat{\beta}_1\xrightarrow{p}\beta_1
+\end{equation}
+\subsubsection{Asymptotic Distribution}
+We begin with the expression for $\hat{\beta}_1 - \beta_1$:
+\begin{equation}
+	\hat{\beta}_1 - \beta_1 = \frac{\sum_{t=1}^{n}x_t u_t}{\sum_{t=1}^{n}x_t^2}
+	\label{eq:6}
+\end{equation}
+Multiplying both sides of equation \ref{eq:6} by $\sqrt{n}$, we get:
+\begin{equation*}
+\sqrt{n}(\hat{\beta}_1 - \beta_1) = \frac{\sqrt{n} \sum_{t=1}^{n}x_t u_t}{\sum_{t=1}^{n}x_t^2}
+\end{equation*}
+Next, we analyze the numerator, $\sum_{t=1}^{n}x_t u_t$. Since the $x_t$ values are non-random constants, and $u_t$ values are independent and identically distributed with $E(u_t) = 0$ and $\mathrm{Var}(u_t) = \sigma^2$, the expectation of the numerator is as follows:
+\begin{equation*}
+E\left[\sum_{t=1}^{n} x_t u_t\right] = \sum_{t=1}^{n} x_t E[u_t] = 0
+\end{equation*}
+and using the fact that $\mathrm{Var}(a \cdot Z) = a^2 \cdot \mathrm{Var}(Z)$, the variance of $\sum_{t=1}^{n} x_t u_t$ is given by:
+\begin{equation*}
+\mathrm{Var}\left(\sum_{t=1}^{n} x_t u_t\right) = \sum_{t=1}^{n} x_t^2 \cdot\mathrm{Var}(u_t) = \sigma^2 \sum_{t=1}^{n} x_t^2
+\end{equation*}
+Thus, by the Central Limit Theorem (CLT), we conclude that:
+\begin{equation*}
+\sum_{t=1}^{n} x_t u_t \sim \mathcal{N}\left(0, \sigma^2 \sum_{t=1}^{n} x_t^2\right)
+\end{equation*}
+Substituting this result into the expression for $\sqrt{n}(\hat{\beta}_1 - \beta_1)$, we have:
+\begin{equation*}
+\sqrt{n}(\hat{\beta}_1 - \beta_1) \sim \frac{1}{\sum_{t=1}^{n} x_t^2} \mathcal{N}\left(0, \sigma^2 \sum_{t=1}^{n} x_t^2\right)
+\end{equation*}
+Simplifying further:
+\begin{equation}
+\sqrt{n}(\hat{\beta}_1 - \beta_1) \sim \mathcal{N}\left(0, \frac{\sigma^2}{\sum_{t=1}^{n} x_t^2}\right)
+\end{equation}
+Therefore, $\hat{\beta}_1$ is asymptotically normally distributed with mean $\beta_1$ and variance $\frac{\sigma^2}{\sum_{t=1}^{n} x_t^2}$, i.e.,
+\begin{equation*}
+\hat{\beta}_1 \xrightarrow{d} \mathcal{N}\left(\beta_1, \frac{\sigma^2}{\sum_{t=1}^{n} x_t^2}\right)
+\end{equation*}
+\subsubsection{Efficiency}
+Given the linear regression model in \ref{eq:1}, we already know that the OLS estimator \(\hat{\beta}_1\) is unbiased and its variance is given by:
+\begin{equation*}
+\mathrm{Var}(\hat{\beta}_1) = \frac{\sigma^2}{\sum_{t=1}^{n} x_t^2}
+\end{equation*}
+To assess the efficiency of the OLS estimator, we consider the Fisher Information for \(\beta_1\), which is:
+\begin{equation*}
+I(\beta_1) = \frac{1}{\sigma^2} \sum_{t=1}^{n} x_t^2
+\end{equation*}
+According to the Cramer-Rao Lower Bound (CRLB), the variance of any unbiased estimator of \(\beta_1\) must satisfy:
+\begin{equation*}
+\mathrm{Var}(\hat{\beta}_1) \geq \frac{1}{I(\beta_1)}
+\end{equation*}
+Since \(\mathrm{Var}(\hat{\beta}_1)\) achieves this bound, the OLS estimator is efficient. It attains the minimum possible variance, confirming that no other unbiased estimator of \(\beta_1\) can have a lower variance.
+\subsection{Under AR(1) Errors}
+Consider for model \ref{eq:1} the following error structure:
+\begin{equation}
+u_t = \rho u_{t-1} + \epsilon_t, \quad \left|\rho\right| < 1, \quad \epsilon_t \sim \mathcal{N}(0, \sigma^2)
+\label{eq:7}
+\end{equation}
+\subsubsection{Consistency}
+For the estimator $\hat{\beta}_1$ to achieve consistency, the process \ref{eq:7} must be stationary, which requires that $\left|\rho\right| < 1$, ensuring that the error process does not ``explode" over time. \\
+In the $\mathrm{AR(1)}$ case, the error terms \(u_t\) are not independent, but they are still mean-zero and satisfy certain mixing properties if the process is stationary. Specifically, because \(u_t\) is a weakly dependent process, the law of large numbers can still apply in a modified form. As \(n \to \infty\), we have:
+\begin{equation*}
+\frac{1}{n} \sum_{t=1}^{n} x_t u_t \xrightarrow{p} 0
+\end{equation*}
+This result holds because the dependence between \(u_t\) and \(u_{t-h}\) weakens as the time lag \(h\) increases, and the stationary $\mathrm{AR(1)}$ process does not violate the requirements for the law of large numbers.\\
+The sum \(\sum_{t=1}^{n} x_t^2\) grows without bound as \(n\) increases, assuming that \(x_t\) is not perfectly collinear. This condition on the regressors ensures that the denominator grows large enough for the OLS estimator to be well-defined.\\
+Thus, under stationarity and the weak dependence of the AR(1) process, we conclude that:
+\begin{equation*}
+\hat{\beta}_1 \xrightarrow{p} \beta_1 \quad \text{as} \quad n \to \infty
+\end{equation*}
+\subsubsection{Asymptotic Distribution}
+The behavior of the numerator in \ref{eq:6} is influenced by the $\mathrm{AR(1)}$ structure of the error terms. According to the Central Limit Theorem (CLT) for weakly dependent processes, when \(|\rho| < 1\), the dependence between \(u_t\) and \(u_{t+k}\) diminishes as \(k\) increases.\\
+To find the variance of the numerator, we use:
+\begin{equation*}
+\mathrm{Var}\left(\sum_{t=1}^{n} x_t u_t\right) = \sigma^2 \sum_{t=1}^{n} \sum_{s=1}^{n} x_t x_s \mathrm{Cov}\left(u_t, u_s\right)
+\end{equation*}
+The covariance structure is given by:
+\begin{equation*}
+\mathrm{Cov}(u_t, u_s) = \sigma_u^2 \cdot \rho^{|t-s|}
+\end{equation*}
+where \(\sigma_u^2\) is the variance of the AR(1) process. The variance of \(u_t\) can be derived as follows:
+\begin{equation*}
+\mathrm{Var}(u_t) = \mathrm{Var}(\rho u_{t-1} + \epsilon_t) = \rho^2 \mathrm{Var}(u_{t-1}) + \sigma_\epsilon^2
+\end{equation*}
+Letting \(\sigma_u^2 = \mathrm{Var}(u_t)\), we have:
+\begin{equation*}
+\sigma_u^2 = \rho^2 \sigma_u^2 + \sigma_\epsilon^2
+\end{equation*}
+Solving for \(\sigma_u^2\), we find:
+\begin{equation*}
+\sigma_u^2 = \frac{\sigma_\epsilon^2}{1 - \rho^2}
+\end{equation*}
+Substituting back into the covariance expression gives us:
+\begin{equation*}
+\mathrm{Cov}(u_t, u_s) = \begin{cases}
+	\sigma_u^2 & \text{if } t = s \\
+	\rho^{|t-s|} \sigma_u^2 & \text{if } t \neq s
+\end{cases}
+\end{equation*}
+Using the rule for the variance of a sum, we compute:
+\begin{equation*}
+\mathrm{Var}\left(\sum_{t=1}^{n} x_t u_t\right) = \sigma_u^2 \sum_{t=1}^{n} \sum_{s=1}^{n} x_t x_s \rho^{|t-s|}
+\end{equation*}
+Applying the CLT for weakly dependent processes, we find:
+\begin{equation*}
+\frac{1}{\sqrt{n}} \sum_{t=1}^{n} x_t u_t \xrightarrow{d} \mathcal{N}\left(0, \sigma_u^2 \sum_{t=1}^{n} \sum_{s=1}^{n} x_t x_s \rho^{|t-s|}\right)
+\end{equation*}
+Using the denominator \(\sum_{t=1}^{n} x_t^2\), we derive the asymptotic distribution of \(\hat{\beta}_1\):
+\begin{equation*}
+\hat{\beta}_1 - \beta_1 \xrightarrow{d} \mathcal{N}\left(0, \frac{\sigma_u^2}{\sum_{t=1}^{n} x_t^2} \sum_{t=1}^{n} \sum_{s=1}^{n} x_t x_s \rho^{|t-s|}\right)
+\end{equation*}
+This expression can be further simplified to:
+\begin{equation*}
+\hat{\beta}_1 - \beta_1 \xrightarrow{d} \mathcal{N}\left(0, \frac{\sigma_u^2}{\sum_{t=1}^{n} x_t^2} \left(1 + 2 \sum_{j=1}^{n-1} \rho^{j} \frac{\sum_{t=1}^{n-j} x_t x_{t+j}}{\sum_{t=1}^{n} x_t^2}\right)\right)
+\end{equation*}
+This indicates that the variance is inflated due to the serial correlation in the errors, rendering the OLS estimator inefficient.
+\subsubsection{Correcting for Serial Correlation}
+When errors are uncorrected, it can lead to biased standard errors and incorrect inferences, even if the estimator itself remains unbiased. To address this issue, we can employ the Prais-Winsten method, which adjusts for serial correlation in the error terms.
+\paragraph*{Prais-Winsten Method}
+We consider the model in \ref{eq:1}, where the errors follow the process in \ref{eq:7}. We estimate the model and obtain the initial residuals:
+\begin{equation*}
+\hat{u}_t = y_t - \hat{\beta}_0 - \hat{\beta}_1 x_t
+\end{equation*}
+Next, we estimate \(\rho\) using the residuals:
+\begin{align*}
+	\hat{u}_t &= \rho \hat{u}_{t-1} + \epsilon_t \\
+	\hat{\rho} &= \frac{\sum_{t=2}^{n} \hat{u}_t \hat{u}_{t-1}}{\sum_{t=2}^{n} \hat{u}_{t-1}^2}
+\end{align*}
+Now, we transform the model to eliminate autocorrelation from the errors. For \(t = 2, \ldots, n\), the transformations are:
+\begin{align*}
+	y_t^* &= y_t - \rho y_{t-1}\\
+	x_t^* &= x_t - \rho x_{t-1}
+\end{align*}
+This transformation ensures that \(u_t^* = u_t - \rho u_{t-1}\) behaves as white noise. To handle the initial observation (\(t=1\)), we scale it by \(\sqrt{1-\rho^2}\):
+\begin{align*}
+	y_1^* &= \sqrt{1 - \rho^2} \cdot y_1\\
+	x_1^* &= \sqrt{1 - \rho^2} \cdot x_1
+\end{align*}
+Finally, we run the regression of the transformed variables:
+\begin{equation*}
+y_t^* = \beta_0(1 - \rho) + \beta_1 x_t^* + u_t^*
+\end{equation*}
+The generalized least squares (GLS) estimator for \(\beta_1\) is given by:
+\begin{equation*}
+\hat{\beta}_1^{GLS} = \left(\sum_{t=1}^{n} x_t^* x_t^*\right)^{-1} \sum_{t=1}^{n} x_t^* y_t^*
+\end{equation*}
+As a result, we can derive the asymptotic distribution of the GLS estimator:
+\begin{equation*}
+\sqrt{n}\left(\hat{\beta}_1^{GLS} - \beta_1\right) \xrightarrow{d} \mathcal{N}(0, \sigma_{GLS}^2)
+\end{equation*}
+This approach effectively corrects for serial correlation, resulting in more reliable estimates and inference.
+\end{document}

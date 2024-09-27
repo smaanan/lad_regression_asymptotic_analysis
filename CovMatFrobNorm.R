@@ -134,3 +134,62 @@ p2 <- ggplot(combined_df, aes(x = Delta_2)) +
 print(p1)
 print(p2)
 
+
+
+# Calculate variances of the marginal distributions for each T
+marginal_variances <- list()
+
+for (T in sample_sizes) {
+  deltas <- delta_results[[as.character(T)]]
+  
+  # Compute variance of Delta_1 and Delta_2
+  var_Delta_1 <- var(deltas[, 1])
+  var_Delta_2 <- var(deltas[, 2])
+  
+  marginal_variances[[as.character(T)]] <- c(var_Delta_1, var_Delta_2)
+}
+
+# Print the variances for each T
+marginal_variances
+
+
+# Sample sizes and marginal variances for Delta_1 and Delta_2
+sample_sizes <- c(10, 50, 100, 500, 1000)
+
+# Extracting variances for Delta_1 and Delta_2
+var_Delta_1 <- sapply(marginal_variances, function(x) x[1])  # Variances of Delta_1
+var_Delta_2 <- sapply(marginal_variances, function(x) x[2])  # Variances of Delta_2
+
+# Plot the variances with a logarithmic scale
+plot(sample_sizes, var_Delta_1, type = "b", col = "blue", log = "y", pch = 19, lwd = 2,
+     xlab = "Sample Size (T)", ylab = "Variance (log scale)", 
+     main = expression(paste("Marginal Variances of ", Delta[1], " and ", Delta[2])),
+     ylim = range(c(var_Delta_1, var_Delta_2)))
+lines(sample_sizes, var_Delta_2, type = "b", col = "red", pch = 19, lwd = 2)
+
+# Add a legend to differentiate Delta_1 and Delta_2
+legend("topright", legend = c(expression(Delta[1]), expression(Delta[2])), 
+       col = c("blue", "red"), pch = 19, lwd = 2)
+
+
+# Function to compute the Q matrix
+compute_Q <- function(T) {
+  Q11 <- 1
+  Q12 <- (T + 1) / 2
+  Q22 <- (T * (T + 1) * (2 * T + 1)) / (6 * T)
+  Q <- matrix(c(Q11, Q12, Q12, Q22), 2, 2)
+  return(Q)
+}
+
+# Compute the inverse of Q for different sample sizes
+Q_inverses <- list()
+
+for (T in sample_sizes) {
+  Q <- compute_Q(T)  # Compute Q for the given T
+  Q_inv <- solve(Q)  # Compute Q^-1
+  Q_inverses[[as.character(T)]] <- Q_inv  # Store the inverse
+}
+
+# Print the inverse of Q for different sample sizes
+Q_inverses
+

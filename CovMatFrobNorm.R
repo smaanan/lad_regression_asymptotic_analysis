@@ -1,6 +1,7 @@
 # Load necessary libraries
 library(quantreg)
 library(ggplot2)
+library(dplyr)
 
 # Function to simulate LAD regression and compute Delta
 simulate_lad_delta <- function(T, beta_true, N, sigma0) {
@@ -70,8 +71,6 @@ for (T in sample_sizes) {
 # Print theoretical covariance matrices for different sample sizes
 theoretical_cov_matrices
 
-
-
 # Element-wise differences between empirical and theoretical covariance matrices
 cov_differences <- list()
 
@@ -86,24 +85,6 @@ for (T in sample_sizes) {
 
 # Print differences for each T
 cov_differences
-
-
-
-# Extract the differences and plot them
-diff_11 <- sapply(sample_sizes, function(T) abs(cov_differences[[as.character(T)]][1, 1]))
-diff_12 <- sapply(sample_sizes, function(T) abs(cov_differences[[as.character(T)]][1, 2]))
-diff_22 <- sapply(sample_sizes, function(T) abs(cov_differences[[as.character(T)]][2, 2]))
-
-# Plot the absolute differences
-plot(sample_sizes, diff_11, type = "b", col = "red", pch = 19, ylim = c(0, max(diff_11, diff_12, diff_22)),
-     xlab = "Sample Size (T)", ylab = "Absolute Difference", main = "Convergence of Covariance Elements")
-lines(sample_sizes, diff_12, type = "b", col = "blue", pch = 19)
-lines(sample_sizes, diff_22, type = "b", col = "green", pch = 19)
-legend("topright", legend = c("Cov(Delta_1, Delta_1)", "Cov(Delta_1, Delta_2)", "Cov(Delta_2, Delta_2)"),
-       col = c("red", "blue", "green"), pch = 19)
-
-
-
 
 # Function to compute the Frobenius norm
 frobenius_norm <- function(mat) {
@@ -126,26 +107,6 @@ frobenius_differences
 plot(sample_sizes, frobenius_differences, type = "b", col = "purple", pch = 19, 
      xlab = expression(paste("Sample Size ",T)), ylab = "Frobenius Norm of Difference", 
      main = expression(paste("Frobenius Norm of (", Sigma^"e"-Sigma^"t",")")))
-
-# Compute relative errors
-relative_errors <- list()
-
-for (T in sample_sizes) {
-  emp_cov <- cov_matrices[[as.character(T)]]
-  theo_cov <- theoretical_cov_matrices[[as.character(T)]]
-  
-  # Avoid division by zero
-  relative_error <- abs(emp_cov - theo_cov) / abs(theo_cov + 1e-8)
-  relative_errors[[as.character(T)]] <- relative_error
-}
-
-# Print relative errors for each T
-relative_errors
-
-
-
-library(ggplot2)
-library(dplyr)
 
 # Create a combined data frame with a column for sample sizes
 combined_df <- do.call(rbind, lapply(sample_sizes, function(T) {

@@ -134,8 +134,6 @@ p2 <- ggplot(combined_df, aes(x = Delta_2)) +
 print(p1)
 print(p2)
 
-
-
 # Calculate variances of the marginal distributions for each T
 marginal_variances <- list()
 
@@ -192,4 +190,40 @@ for (T in sample_sizes) {
 
 # Print the inverse of Q for different sample sizes
 Q_inverses
+
+
+# Compute means of Delta_1 and Delta_2 for each sample size
+mean_deltas <- sapply(delta_results, colMeans)
+
+plot(sample_sizes, abs(mean_deltas[1,]), type = "b", col = "blue", pch = 19, lwd = 2, xlab = "Sample Size", 
+     ylab = expression(paste("Mean of ", Delta)), 
+     main = expression(paste("Means of ", Delta[1], " and ", Delta[2], " vs Sample Size")))
+lines(sample_sizes, abs(mean_deltas[2,]), type = "b", col = "red", pch = 19, lwd = 2)
+legend("topright", legend = c(expression(Delta[1]), expression(Delta[2])), 
+       col = c("blue", "red"), pch = 19, lwd = 2)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 

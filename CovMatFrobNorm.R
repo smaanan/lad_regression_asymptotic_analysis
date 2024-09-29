@@ -166,7 +166,7 @@ plot(sample_sizes, var_Delta_1, type = "b", col = "blue", log = "y", pch = 19, l
 lines(sample_sizes, var_Delta_2, type = "b", col = "red", pch = 19, lwd = 2)
 
 # Add a legend to differentiate Delta_1 and Delta_2
-legend("topright", legend = c(expression(Delta[1]), expression(Delta[2])), 
+legend("bottomleft", legend = c(expression(Delta[1]), expression(Delta[2])), 
        col = c("blue", "red"), pch = 19, lwd = 2)
 
 
@@ -196,34 +196,9 @@ Q_inverses
 mean_deltas <- sapply(delta_results, colMeans)
 
 plot(sample_sizes, abs(mean_deltas[1,]), type = "b", col = "blue", pch = 19, lwd = 2, xlab = "Sample Size", 
-     ylab = expression(paste("Mean of ", Delta)), 
+     ylab = expression(paste("Mean of ", Delta)), ylim = c(0, max(abs(mean_deltas[1,]))),
      main = expression(paste("Means of ", Delta[1], " and ", Delta[2], " vs Sample Size")))
 lines(sample_sizes, abs(mean_deltas[2,]), type = "b", col = "red", pch = 19, lwd = 2)
 legend("topright", legend = c(expression(Delta[1]), expression(Delta[2])), 
        col = c("blue", "red"), pch = 19, lwd = 2)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 

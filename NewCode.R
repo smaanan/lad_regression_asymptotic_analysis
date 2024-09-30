@@ -1,3 +1,4 @@
+set.seed(123)
 # Load necessary libraries
 library(quantreg)
 library(ggplot2)
@@ -16,7 +17,8 @@ simulate_lad_delta <- function(T, beta_true, N, sigma0) {
     y <- beta_true[1] + (1:T) * beta_true[2] + e
     
     # Fit LAD regression
-    fit <- rq(y ~ I(1:T))
+    # fit <- rq(y ~ I(1:T))
+    fit <- rq(y ~ I(1:T), tau = 0.5, method = "fn")
     beta_hat <- coef(fit)
     
     # Corrected: Compute Delta = T^{1/2}(beta_hat - beta_true)
@@ -29,22 +31,29 @@ simulate_lad_delta <- function(T, beta_true, N, sigma0) {
 
 # Parameters
 beta_true <- c(1, 2)  # True beta values
-N <- 1000  # Number of simulations for each T
+N <- 5000  # Number of simulations for each T
 sigma0 <- 1  # Noise scale
 
-# Simulate for large values of T
-sample_sizes <- c(1000, 2000, 5000, 10000, 20000)
+# Simulate for values of T
+sample_sizes <- c(50, 100, 200, 500, 1000)
+# sample_sizes <- seq(100, 1000, by = 100)
 delta_results <- list()
 
 for (T in sample_sizes) {
   deltas <- simulate_lad_delta(T, beta_true, N, sigma0)
   delta_results[[as.character(T)]] <- deltas
 }
+# Function to compute the matrix Q (No division by T here)
+# compute_Q <- function(T) {
+#   Q11 <- 1  # No division by T
+#   Q12 <- (T + 1) / 2  # No division by T
+#   Q22 <- ((T + 1) * (2 * T + 1)) / 6  # No division by T
+#   Q <- matrix(c(Q11, Q12, Q12, Q22), 2, 2)
+#   return(Q)
+# }
 
-
-# Function to compute the matrix Q
 compute_Q <- function(T) {
-  Q11 <- 1/T
+  Q11 <- 1 / T
   Q12 <- (T + 1) / (2 * T)
   Q22 <- ((T + 1) * (2 * T + 1)) / (6 * T)
   Q <- matrix(c(Q11, Q12, Q12, Q22), 2, 2)
@@ -105,3 +114,13 @@ plot(sample_sizes, frobenius_differences, type = "b", col = "purple", pch = 19,
 # Visualize the differences for each matrix
 cov_differences
 
+
+
+# Compute the condition number for each sample size
+condition_numbers <- sapply(sample_sizes, function(T) {
+  Q <- compute_Q(T)
+  kappa(Q)  # Compute the condition number
+})
+
+# Print the condition numbers for each sample size
+condition_numbers

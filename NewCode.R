@@ -31,11 +31,12 @@ simulate_lad_delta <- function(T, beta_true, N, sigma0) {
 
 # Parameters
 beta_true <- c(1, 2)  # True beta values
-N <- 5000  # Number of simulations for each T
+N <- 1000  # Number of simulations for each T
 sigma0 <- 1  # Noise scale
 
 # Simulate for values of T
 sample_sizes <- c(50, 100, 200, 500, 1000)
+# sample_sizes <- c(1000, 2000, 5000, 10000, 20000)
 # sample_sizes <- seq(100, 1000, by = 100)
 delta_results <- list()
 
@@ -43,14 +44,7 @@ for (T in sample_sizes) {
   deltas <- simulate_lad_delta(T, beta_true, N, sigma0)
   delta_results[[as.character(T)]] <- deltas
 }
-# Function to compute the matrix Q (No division by T here)
-# compute_Q <- function(T) {
-#   Q11 <- 1  # No division by T
-#   Q12 <- (T + 1) / 2  # No division by T
-#   Q22 <- ((T + 1) * (2 * T + 1)) / 6  # No division by T
-#   Q <- matrix(c(Q11, Q12, Q12, Q22), 2, 2)
-#   return(Q)
-# }
+
 
 compute_Q <- function(T) {
   Q11 <- 1 / T
@@ -64,6 +58,17 @@ compute_Q <- function(T) {
 cov_matrices <- list()
 theoretical_cov_matrices <- list()
 
+
+# Compute the inverse using Singular Value Decomposition (SVD)
+svd_inv_Q <- function(Q) {
+  svd_decomp <- svd(Q)
+  U <- svd_decomp$u
+  D_inv <- diag(1 / svd_decomp$d)  # Invert the singular values
+  V <- svd_decomp$v
+  V %*% D_inv %*% t(U)  # Reconstruct the inverse using SVD components
+}
+
+
 for (T in sample_sizes) {
   # Compute empirical covariance matrix
   deltas <- delta_results[[as.character(T)]]
@@ -72,6 +77,9 @@ for (T in sample_sizes) {
   # Compute theoretical covariance matrix (Q^-1)
   Q <- compute_Q(T)
   theoretical_cov_matrices[[as.character(T)]] <- solve(Q)
+  # Replace 'solve(Q)' with this:
+  # theoretical_cov_matrices[[as.character(T)]] <- svd_inv_Q(Q)
+  # theoretical_cov_matrices[[as.character(T)]] <- solve(Q + diag(1e-8, 2))
 }
 
 # Element-wise differences between empirical and theoretical covariance matrices

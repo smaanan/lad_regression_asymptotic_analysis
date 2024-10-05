@@ -1,0 +1,59 @@
+\documentclass[a4paper,draft,onecolumn,portrait]{amsart}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage[margin=2cm]{geometry}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\hypersetup{colorlinks=true, linkcolor=red}
+\setstretch{1.5}
+\title{Proof that $\mathbf{\Sigma(1,1)=4}$}
+\author{Sa\"{i}d Maanan}
+\begin{document}
+\maketitle
+\noindent
+The matrix $C_T=[\sum_{t=1}^T(1\quad t)'(1\quad t)]$ has the following entries
+$$
+C_T(1,1)=T,\qquad C_T(1,2)=\frac{T\left(T+1\right)}{2}, \qquad C_T(2,2)=\frac{T\left(T+1\right)\left(2T+1\right)}{6}
+$$
+and its inverse, $C^{-1}_T$, has the following entries
+$$
+C^{-1}_T(1,1)=\frac{T\left(T+1\right)\left(2T+1\right)}{6\,\det\left(C_T\right)}, \qquad C^{-1}_T(1,2)=-\frac{T\left(T+1\right)}{2\,\det\left(C_T\right)}, \qquad C^{-1}_T(2,2)=\frac{T}{\det\left(C_T\right)}
+$$
+with the determinant $\det\left(C_T\right)=\frac{T^4}{12}+\cdot$, with $\cdot$ a polynomial of degree 3. On the other hand, we know from Pollard 1991 that
+$$
+C_T^{1/2}\left(\beta^*-\beta^T\right)\to N\left(0,I_2\right)\qquad\text{as}\qquad T\to\infty
+$$
+$\sqrt{T}\left(\beta^*-\beta^t\right)$ can be written as follows
+$$
+\sqrt{T}\left(\beta^*-\beta^T\right)=\sqrt{T}C^{-1/2}_TC^{1/2}_T\left(\beta^*-\beta^T\right)
+$$
+We use the relationship according to which if $X\to N\left(0,I_2\right)$ then 
+$$
+AX\to N\left(0,AA^t\right)
+$$
+to show that
+$$
+\sqrt{T}\left(\beta^*-\beta^T\right)\to N\left(0,\Sigma\right)
+$$
+where
+$$
+\Sigma=\lim_{T\to\infty}\left(\sqrt{T}C^{-1/2}_T\cdot\sqrt{T}C^{-1/2}_T\right)=\lim_{T\to\infty}TC^{-1}_T
+$$
+as $T\to\infty$
+\begin{align*}
+C^{-1}_T(1,1)&\sim\frac{2T^3}{6\cdot\frac{T^4}{12}}=\frac{2T^3\cdot 12}{6\cdot T^4}=\frac{4}{T}\\
+C_T^{-1}(1, 2)&\sim-\frac{T(T + 1)}{2 \cdot \left(\frac{T^4}{12}\right)} = -\frac{12T(T + 1)}{2T^4} = -\frac{6(T + 1)}{T^3}=0\\
+C_T^{-1}(2, 2)&\sim\frac{T}{\frac{T^4}{12}} = \frac{12}{T^3}=0
+\end{align*}
+therefore
+\begin{align*}
+\Sigma(1,1)&=\lim_{T\to\infty}T\cdot C^{-1}_T(1,1)=\lim_{T\to\infty}T\cdot\frac{4}{T}=4\\
+\Sigma(1, 2)&=\lim_{T \to \infty} T \cdot C_T^{-1}(1, 2)=\lim_{T \to \infty} T \cdot 0 = 0\\
+\Sigma(2, 2)&=\lim_{T \to \infty} T \cdot C_T^{-1}(2, 2) = \lim_{T \to \infty} T \cdot 0 = 0
+\end{align*}
+we conclude
+$$
+\Sigma=\begin{pmatrix} 4 & 0 \\ 0 & 0 \end{pmatrix}
+$$
+\end{document}

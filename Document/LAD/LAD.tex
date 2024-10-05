@@ -1,0 +1,156 @@
+\documentclass[a4paper,12pt,reqno]{amsart}
+
+%\usepackage{M54}
+%\usepackage{amssymb}
+%\usepackage{amsmath}
+\usepackage[french]{babel}
+\usepackage[T1]{fontenc}
+\pagestyle{empty}
+
+
+\setlength{\parindent}{0.10in}
+\setlength{\oddsidemargin}{0.6cm}
+\setlength{\evensidemargin}{0.6cm}
+\setlength{\topmargin}{-0.5cm}
+\setlength{\textheight}{24.2cm}
+\setlength{\textwidth}{15.3cm}
+\setlength{\headheight}{-0.5cm}
+\setlength{\footskip}{1.5cm}
+
+
+\def\a{\alpha}
+\def\b{\beta}
+\def\B{{\bf B}} 
+\def\C{{\bf C}} 
+\def\cB{{\mathcal{B}}} 
+\def\cC{{\mathcal{C}}} 
+\def\cL{{\mathcal{L}}} 
+\def\cN{{\mathcal{N}}}
+\def\CC{{\mathbb{C}}}
+\def\ca{c_{\a}}
+\def\ka{\kappa_{\a}}
+\def\coa{c_{\a, 0}}
+\def\cua{c_{\a, u}}
+\def\cL{{\mathcal{L}}} 
+\def\cV{{\mathcal{V}}} 
+\def\Ea{E_\a}
+\def\eps{{\varepsilon}} 
+\def\esp{{\mathbb{E}}} 
+\def\Ga{{\Gamma}} 
+\def\G{{\bf \Gamma}} 
+\def\GG{{\bf G}}
+\def\HH{{\bf H}}
+\def\ii{{\rm i}}
+\def\e{{\rm e}}
+%\def\i{{\rm i}}
+\def\L{{\bf L}}
+\def\lbd{\lambda}
+\def\lacc{\left\{}
+\def\lcr{\left[}
+\def\lpa{\left(}
+\def\lva{\left|}
+\def\M{{\bf M}}
+\def\ZZ{{\mathbb{Z}}} 
+\def\NN{{\mathbb{N}}} 
+\def\pb{{\mathbb{P}}}
+\def\pab{{\varphi_{a,b}}} 
+\def\tpab{{{\widetilde \varphi}_{a,b}}} 
+\def\rl{{\mathbb{R}}}
+\def\racc{\right\}}
+\def\rpa{\right)}
+\def\rcr{\right]}
+\def\rva{\right|}
+\def\sg{\sigma}
+\def\W{{\bf W}}
+\def\X{{\bf X}}
+\def\XX{{\mathcal X}}
+\def\Y{{\bf Y}}
+\def\U{{\bf U}}
+\def\V{{\bf V}_\a}
+\def\Un{{\bf 1}}
+\def\Z{{\mathbb{Z}}}
+\def\A{{\bf A}}
+\def\AA{{\mathcal A}}
+\def\hAA{{\hat \AA}}
+\def\hL{{\hat L}}
+\def\hT{{\hat T}}
+
+\def\claw{\stackrel{d}{\longrightarrow}}
+\def\elaw{\stackrel{d}{=}}
+\def\qed{\hfill$\square$}
+\newcommand{\be}{\begin{IEEEeqnarray*}{rCl}}
+\newcommand{\ee}{\end{IEEEeqnarray*}}
+
+\newcommand*\pFqskip{8mu}
+\catcode`,\active
+\newcommand*\pFq{\begingroup
+        \catcode`\,\active
+        \def ,{\mskip\pFqskip\relax}%
+        \dopFq
+}
+\catcode`\,12
+\def\dopFq#1#2#3#4#5{%
+        {}_{#1}F_{#2}\biggl[\genfrac..{0pt}{}{#3}{#4};#5\biggr]%
+        \endgroup
+}
+
+\begin{document}
+
+\begin{center}
+
+\small
+
+%{\bf }\;\;\; -\;\;\; {\bf Module ''Statistique inférentielle''}
+
+\vspace{8mm}
+
+\Large
+
+%{\bf DS 1}
+
+\end{center}
+
+\vspace{8mm}
+
+\normalsize
+
+\noindent
+
+We want to show that 
+$$
+\max_{1\leq t\leq T}(1\quad t)[\sum_{t=1}^T(1\quad t)'(1\quad t)]^{-1}(1\quad t)'\to 0
+$$
+as $T\to +\infty$, with $(1\quad t)'$ denotes the transpose of the row 
+ $(1\quad t)$. First, the entries of the matrix $C_T=[\sum_{t=1}^T(1\quad t)'(1\quad t)]$ are 
+ $$
+ C_T[1,1]=T,\quad C_T[1,2]=C_T[2,1]=\frac{T(T+1)}{2},\quad C_T[2,2]=\frac{T(T+1)(2T+1)}{6}.
+ $$
+It follows that the entries of $C_T^{-1}$ are 
+$$
+C_T^{-1}[1,1]= \frac{T(T+1)(2T+1)}{6\,det(C_T)},\quad C_T^{-1}[1,2]=C_T^{-1}[2,1]=-\frac{T(T+1)}{2\,det(C_T)},\quad C_T^{-1}[2,2]=\frac{T}{det(C_T)}.
+$$
+The determinant $det(C_T)=\frac{T^4}{12}+\cdot$ with $\cdot$ is a polynomial of degree 3. It follows that $C_T^{-1}\to 0$ as $T\to +\infty$. 
+
+The function $t\to q_T(t)=(1\quad t)C_T^{-1}(1\quad t)'$ is a polynomial of ordre 2, with $q_T'(t)$ vanishes at $t=\frac{T+1}{2}$. Then $max_{1\leq t\leq T} q(t)=\max(q_T(1),q_T(T))$. It follows that $q_T(1)\to 0$, and 
+$$
+q_T(T)=(1\quad T)C_T^{-1}(1\quad T)'=(1\quad T)(\frac{T(T+1)(2T+1)}{6\,det(C_T)}-\frac{T^2(T+1)}{2\,det(C_T)}\quad\quad -\frac{T(T+1)}{2\,det(C_T)}+\frac{T^2}{det(C_T)})'
+$$
+$$
+=\frac{T(T+1)(2T+1)}{6\,det(C_T)}-\frac{T^2(T+1)}{2\,det(C_T)}+\frac{T^3}{det(C_T)}-\frac{T^2(T+1)}{2\,det(C_T)}\to 0
+$$
+as $T\to +\infty$, because $det(C_T)$ is a polynomial of of order 4. 
+
+From Pollard 1991, we have $C_T^{1/2}(\beta^*-\beta(true))\to N(0,I_2)$ 
+as $T\to +\infty$. 
+
+Now let us derive that $\sqrt(T)(\beta^*-\beta(true))\to N(0,\Sigma)$ with the covariance matrix
+$\Sigma$ is such that $\Sigma[1,1]=4$, $\Sigma[j,k]=0$ elsewhere. In fact 
+$\sqrt(T)(\beta^*-\beta(true))=\sqrt(T)C_T^{-1/2}C_T^{1/2}(\beta^*-\beta(true))$ implies 
+that the latter converges to $\lim_{T\to +\infty} (\frac{C_T}{T})^{-1/2} N(0,I_2)=\Sigma^{1/2}N(0,I_2)$.
+
+We recall that the condition of  Bessat et al. 1978 for the convergence of  $\sqrt(T)(\beta^*-\beta(true))$ is not satisfied. 
+
+
+
+
+\end{document}

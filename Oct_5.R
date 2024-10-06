@@ -42,6 +42,9 @@ estimate_beta <- function(X, y) {
   
   # 4. Iteratively Reweighted Least Squares (IRLS)
   beta_irls <- irls_lad(as.matrix(X), y)  # Your implemented IRLS function
+  # Correct the IRLS result to return a named vector
+  beta_irls <- as.vector(beta_irls)
+  names(beta_irls) <- c("(Intercept)", "t")
   
   return(list(rq = beta_rq, lad = beta_lad, br = beta_br, irls = beta_irls))
 }

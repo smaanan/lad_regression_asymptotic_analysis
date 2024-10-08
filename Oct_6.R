@@ -18,7 +18,7 @@ generate_data <- function(T, beta_true, sigma0) {
 }
 
 # List of sample sizes
-# sample_sizes <- c(1000, 5000, 10000, 20000, 50000)
+
 sample_sizes <- c(100, 200, 500, 1000, 2000)
 
 # True values of beta
@@ -26,6 +26,30 @@ beta_true <- c(1, 2)
 
 # Storage for results
 results <- list()
+
+# Function to estimate beta using the specified methods
+estimate_beta <- function(X, y) {
+  # Create a data frame for the rq and lad methods
+  data <- data.frame(y = y, t = 1:nrow(X))  # Create a data frame with y and t
+  
+  # 1. rq method with "br" option
+  rq_br_fit <- rq(y ~ t, data = data, tau = 0.5, method = "br")
+  beta_rq_br <- coef(rq_br_fit)
+  
+  # 2. rq method with "fn" option
+  rq_fn_fit <- rq(y ~ t, data = data, tau = 0.5, method = "fn")
+  beta_rq_fn <- coef(rq_fn_fit)
+  
+  # 3. rq method with "pfn" option
+  rq_pfn_fit <- rq(y ~ t, data = data, tau = 0.5, method = "pfn")
+  beta_rq_pfn <- coef(rq_pfn_fit)
+  
+  # 4. lad method with "EM" option from L1pack
+  lad_em_fit <- lad(y ~ t, data = data, method = "EM")
+  beta_lad_em <- coef(lad_em_fit)
+  
+  return(list(rq_br = beta_rq_br, rq_fn = beta_rq_fn, rq_pfn = beta_rq_pfn, lad_em = beta_lad_em))
+}
 
 # Number of simulations for each T
 N <- 1000  # Adjust N to a lower value for now
@@ -67,88 +91,6 @@ stopCluster(cl)
 ################ VISUALIZE THE RESULTS #########################################
 ################################################################################
 
-# Function to extract the relevant deltas for beta_1 and beta_2
-extract_deltas <- function(deltas_list, N) {
-  deltas_1 <- matrix(NA, nrow = N, ncol = 4)  # Storage for beta_1 results (for all 4 methods)
-  deltas_2 <- matrix(NA, nrow = N, ncol = 4)  # Storage for beta_2 results (for all 4 methods)
-  
-  for (i in 1:N) {
-    deltas_1[i, ] <- unlist(lapply(deltas_list[[i]], `[`, 1))  # Extract beta_1 deltas
-    deltas_2[i, ] <- unlist(lapply(deltas_list[[i]], `[`, 2))  # Extract beta_2 deltas
-  }
-  
-  return(list(deltas_1 = deltas_1, deltas_2 = deltas_2))
-}
-
-# Create empty lists to store results for each T
-all_deltas_1 <- list()
-all_deltas_2 <- list()
-
-# Loop over sample sizes to structure the results
-for (T in sample_sizes) {
-  deltas <- extract_deltas(results[[as.character(T)]], N)
-  all_deltas_1[[as.character(T)]] <- deltas$deltas_1  # Store beta_1 deltas
-  all_deltas_2[[as.character(T)]] <- deltas$deltas_2  # Store beta_2 deltas
-}
-
-
-# Function to compute means and standard deviations
-compute_summary_stats <- function(delta_matrix) {
-  means <- colMeans(delta_matrix)
-  sds <- apply(delta_matrix, 2, sd)
-  return(list(means = means, sds = sds))
-}
-
-# Calculate summary statistics for each T and method
-means_1 <- sapply(all_deltas_1, function(delta_matrix) compute_summary_stats(delta_matrix)$means)
-means_2 <- sapply(all_deltas_2, function(delta_matrix) compute_summary_stats(delta_matrix)$means)
-sds_1 <- sapply(all_deltas_1, function(delta_matrix) compute_summary_stats(delta_matrix)$sds)
-sds_2 <- sapply(all_deltas_2, function(delta_matrix) compute_summary_stats(delta_matrix)$sds)
-
-# Transpose the results for easier plotting
-means_1 <- t(means_1)
-means_2 <- t(means_2)
-sds_1 <- t(sds_1)
-sds_2 <- t(sds_2)
-
-# Set up colors for the different methods
-colors <- c("blue", "red", "green", "purple")
-
-# Plot for beta_1^*
-par(mfrow = c(1, 2))  # Set up 2 side-by-side plots
-
-plot(sample_sizes, abs(means_1[,1]), type = "b", col = colors[1], pch = 19, ylim = c(0, max(abs(means_1))),
-     xlab = "T", ylab = expression(sqrt(T) * (beta[1]^"*" - beta[1]^true)), 
-     main = expression(paste("Estimates of ", sqrt(T), "(beta[1]^* - beta[1]^true)")))
-
-# Add lines for other methods
-for (i in 2:4) {
-  lines(sample_sizes, abs(means_1[,i]), type = "b", col = colors[i], pch = 19)
-}
-
-# Add a legend
-legend("topright", legend = c("rq", "lad", "br", "irls"), col = colors, pch = 19)
-
-# Plot for beta_2^*
-plot(sample_sizes, abs(means_2[,1]), type = "b", col = colors[1], pch = 19, ylim = c(0, max(abs(means_2))),
-     xlab = "T", ylab = expression(sqrt(T) * (beta[2]^"*" - beta[2]^true)), 
-     main = expression(paste("Estimates of ", sqrt(T), "(beta[2]^* - beta[2]^true)")))
-
-# Add lines for other methods
-for (i in 2:4) {
-  lines(sample_sizes, abs(means_2[,i]), type = "b", col = colors[i], pch = 19)
-}
-
-# Add a legend
-legend("topright", legend = c("rq", "lad", "br", "irls"), col = colors, pch = 19)
-
-# Plot with error bars for beta_1^*
-plot(sample_sizes, abs(means_1[,1]), type = "b", col = colors[1], pch = 19, ylim = c(0, max(abs(means_1))),
-     xlab = "T", ylab = expression(sqrt(T) * (beta[1]^"*" - beta[1]^true)), 
-     main = expression(paste("Estimates of ", sqrt(T), "(beta[1]^* - beta[1]^true)")))
-arrows(sample_sizes, abs(means_1[,1] - sds_1[,1]), sample_sizes, abs(means_1[,1] + sds_1[,1]), 
-       angle = 90, code = 3, length = 0.1, col = colors[1])
-
-# Repeat for the other methods if necessary...
-
+deltas_1 <- sapply(results, function(d) sapply(d, `[`, 1))  # Extract beta_1 deltas
+deltas_2 <- sapply(results, function(d) sapply(d, `[`, 2))  # Extract beta_2 deltas
 

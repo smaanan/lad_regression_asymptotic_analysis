@@ -37,9 +37,9 @@ estimate_beta <- function(X, y) {
   beta_br <- coef(lad_br_fit)
   
   # 4. Iteratively Reweighted Least Squares (IRLS)
-  beta_irls <- irls_lad(as.matrix(X), y)  # Your implemented IRLS function
+  # beta_irls <- irls_lad(as.matrix(X), y)  # Your implemented IRLS function
   
-  return(list(rq = beta_rq, lad = beta_lad, br = beta_br, irls = beta_irls))
+  return(list(rq = beta_rq, lad = beta_lad, br = beta_br))
 }
 
 # List of sample sizes to simulate
@@ -49,7 +49,7 @@ sample_sizes <- c(1000, 5000, 10000, 20000, 50000)
 beta_true <- c(1, 2)
 
 # Number of simulations for each T
-N <- 100  # Adjust N to a lower value for quick results
+N <- 1000  # Adjust N to a lower value for quick results
 
 # Storage for results
 results <- list()
@@ -87,15 +87,15 @@ stopCluster(cl)
 deltas_df <- do.call(rbind, lapply(results, function(d) data.frame(deltas = d)))
 colnames(deltas_df) <- c("delta_1", "delta_2")
 
-# Calculate covariance and variance matrices
-cov_results <- sapply(results, function(d) cov(d))
+# Calculate the covariance matrices of the coefficient estimates
+cov_results <- lapply(results, function(x) cov(x))
 
-# Prepare data for plotting
+# Construct data frame to store results
 cov_df <- data.frame(
   T = sample_sizes,
-  cov_12 = sapply(cov_results, function(x) x[1, 2]),  # Extract cov(1,2)
-  var_1 = sapply(cov_results, function(x) x[1, 1]),   # Extract var(1)
-  var_2 = sapply(cov_results, function(x) x[2, 2])    # Extract var(2)
+  cov_12 = sapply(cov_results, function(x) if (is.matrix(x) && nrow(x) >= 2 && ncol(x) >= 2) x[1, 2] else NA),  # cov(Intercept, t)
+  var_1 = sapply(cov_results, function(x) if (is.matrix(x) && nrow(x) >= 1 && ncol(x) >= 1) x[1, 1] else NA),   # var(Intercept)
+  var_2 = sapply(cov_results, function(x) if (is.matrix(x) && nrow(x) >= 2 && ncol(x) >= 2) x[2, 2] else NA)    # var(t)
 )
 
 # Calculate the theoretical values
@@ -126,4 +126,3 @@ plot(cov_df$T, cov_df$diff_var_2, type = "b", col = "purple", pch = 19,
      xlab = "Sample Size (T)", ylab = "Difference C(2,2) - 12", 
      main = "Difference in Var(β2*)")
 abline(h = 0, col = "red", lty = 2)
-

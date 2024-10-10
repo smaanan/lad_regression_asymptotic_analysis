@@ -6,7 +6,6 @@ library(dplyr)
 library(doParallel)  # For parallel computing
 library(foreach)     # For running loops in parallel
 
-
 set.seed(123)
 
 # Function to generate the data with noise
@@ -27,21 +26,20 @@ sample_sizes <- c(1000, 5000, 10000, 20000, 50000)
 beta_true <- c(1, 2)
 
 # Number of simulations
-N <- 1000
+N <- 5000
 
 # Set up parallel backend with number of cores available
 cl <- makeCluster(detectCores() - 1) # Leave one core free
 registerDoParallel(cl)
 
-# Perform parallelized simulations for each T
-results_parallel <- foreach(t_idx = seq_along(sample_sizes), .packages = c('quantreg', 'L1pack')) %dopar% {
-  
-  T <- sample_sizes[t_idx]
-  cov_11 <- numeric(N)
-  cov_12 <- numeric(N)
-  cov_22 <- numeric(N)
-  
-  for (n in 1:N) {
+# Initialize a list to store results for each sample size
+results <- list()
+
+# Loop through different values of T
+for (T in sample_sizes) {
+  start_time <- Sys.time() 
+  # Perform parallelized simulations for each T
+  deltas_list <- foreach(sim = 1:N, .combine = 'rbind', .packages = c('quantreg', 'L1pack')) %dopar% {
     data <- generate_data(T, beta_true, sigma0 = 1)
     X <- data$X
     y <- data$y
@@ -54,21 +52,25 @@ results_parallel <- foreach(t_idx = seq_along(sample_sizes), .packages = c('quan
     delta_rq_1 <- sqrt(T) * (beta_rq[1] - beta_true[1])
     delta_rq_2 <- T^(3/2) * (beta_rq[2] - beta_true[2])
     
-    cov_11[n] <- delta_rq_1^2
-    cov_12[n] <- delta_rq_1 * delta_rq_2
-    cov_22[n] <- delta_rq_2^2
+    return(c(delta_rq_1, delta_rq_2))  # Return the deltas
   }
   
-  return(list(cov_11 = cov_11, cov_12 = cov_12, cov_22 = cov_22))
+  # Store the results for this sample size
+  results[[as.character(T)]] <- deltas_list
+  end_time <- Sys.time()
+  time_taken <- end_time - start_time
+  cat("Time taken for T =", T, "with N =", N, "iterations: ", time_taken, "\n")
 }
 
 # Stop the cluster
 stopCluster(cl)
 
-# Collect results and compute the empirical means across simulations
-mean_cov_11_parallel <- sapply(results_parallel, function(res) mean(res$cov_11))
-mean_cov_12_parallel <- sapply(results_parallel, function(res) mean(res$cov_12))
-mean_cov_22_parallel <- sapply(results_parallel, function(res) mean(res$cov_22))
+# Calculate the empirical covariances based on the collected results
+cov_11 <- sapply(results, function(x) mean(x[, 1]^2))  # Variance of delta_rq_1
+cov_12 <- sapply(results, function(x) mean(x[, 1] * x[, 2]))  # Covariance
+cov_22 <- sapply(results, function(x) mean(x[, 2]^2))  # Variance of delta_rq_2
+
+
 
 # Theoretical values
 theoretical_cov_11 <- 4
@@ -76,19 +78,19 @@ theoretical_cov_12 <- -6
 theoretical_cov_22 <- 12
 
 # Differences between empirical and theoretical values
-diff_11_parallel <- abs(mean_cov_11_parallel - theoretical_cov_11)
-diff_12_parallel <- abs(mean_cov_12_parallel - theoretical_cov_12)
-diff_22_parallel <- abs(mean_cov_22_parallel - theoretical_cov_22)
+diff_11 <- abs(cov_11 - theoretical_cov_11)
+diff_12 <- abs(cov_12 - theoretical_cov_12)
+diff_22 <- abs(cov_22 - theoretical_cov_22)
 
 # Combine data into a data frame for plotting
-plot_data_parallel <- data.frame(
+plot_data <- data.frame(
   T = rep(sample_sizes, 3),
-  Difference = c(diff_11_parallel, diff_12_parallel, diff_22_parallel),
+  Difference = c(diff_11, diff_12, diff_22),
   Term = factor(rep(c("C(1,1)", "C(1,2)", "C(2,2)"), each = length(sample_sizes)))
 )
 
 # Plot the differences using ggplot
-ggplot(plot_data_parallel, aes(x = T, y = Difference, color = Term)) +
+ggplot(plot_data, aes(x = T, y = Difference, color = Term)) +
   geom_line(linewidth = 1) +
   geom_point(size = 2) +
   facet_wrap(~Term, scales = "free_y", nrow = 1) +
@@ -96,3 +98,25 @@ ggplot(plot_data_parallel, aes(x = T, y = Difference, color = Term)) +
   labs(title = "Difference Between Empirical and Theoretical Covariance Terms (Parallel)",
        x = "T (log scale)", y = "Absolute Difference") +
   theme_minimal()
+
+
+par(mfrow = c(1, 3))
+
+# Plot 1: Absolute difference for Cov_11
+plot(sample_sizes, diff_11, type = "b", col = "black", pch = 19, lwd = 2, bg = "gray", lty = 2,
+     xlab = "Sample Size (T)", ylab = "Absolute Difference", 
+     main = expression(paste("|",C[11]-4,"|")))
+grid()
+# Plot 2: Absolute difference for Cov_22
+plot(sample_sizes, diff_12, type = "b", col = "black", pch = 19, lwd = 2, bg = "gray", lty = 2,
+     xlab = "Sample Size (T)", ylab = "Absolute Difference", 
+     main = expression(paste("|",C[12]+6,"|")))
+grid()
+# Plot 3: Absolute difference for Cov_12 (off-diagonal)
+plot(sample_sizes, diff_22, type = "b", col = "black", pch = 19, lwd = 2, bg = "gray", lty = 2,
+     xlab = "Sample Size (T)", ylab = "Absolute Difference", 
+     main = expression(paste("|",C[22]-12,"|")))
+grid()
+# Reset plotting layout
+par(mfrow = c(1, 1))
+

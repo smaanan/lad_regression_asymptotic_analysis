@@ -23,7 +23,7 @@ sample_sizes <- c(1000, 5000, 10000, 20000, 50000)
 beta_true <- c(1, 2)
 
 # Number of simulations
-N <- 500
+N <- 5000
 
 # Set up parallel backend with number of cores available
 cl <- makeCluster(detectCores() - 1) # Leave one core free

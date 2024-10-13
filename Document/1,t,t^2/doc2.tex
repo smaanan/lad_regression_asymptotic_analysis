@@ -1,0 +1,105 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage[margin=2cm]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{setspace}
+\onehalfspacing
+\title{\textbf{Limiting Behavior of the Inverse Covariance Matrix $(X'X)^{-1}$}}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+Given a model where the regressors are \( x_t = (1, t, t^2) \) for \( t = 1, 2, \dots, T \), the design matrix \( X \) is:
+	\[
+	X = \begin{pmatrix}
+		1 & 1 & 1^2 \\
+		1 & 2 & 2^2 \\
+		1 & 3 & 3^2 \\
+		\vdots & \vdots & \vdots \\
+		1 & T & T^2
+	\end{pmatrix}
+	\]
+The matrix \( X'X \) is the result of summing the products of the regressors. Define the sums:
+	
+	\[
+	S_0 = \sum_{t=1}^{T} 1 = T, \quad S_1 = \sum_{t=1}^{T} t = \frac{T(T+1)}{2}, \quad S_2 = \sum_{t=1}^{T} t^2 = \frac{T(T+1)(2T+1)}{6}
+	\]
+	
+	\[
+	S_3 = \sum_{t=1}^{T} t^3 = \frac{T^2(T+1)^2}{4}, \quad S_4 = \sum_{t=1}^{T} t^4 = \frac{T(T+1)(2T+1)(3T^2+3T-1)}{30}
+	\]
+The matrix \( X'X \) is then:
+	\[
+	X'X = \begin{pmatrix}
+		S_0 & S_1 & S_2 \\
+		S_1 & S_2 & S_3 \\
+		S_2 & S_3 & S_4
+	\end{pmatrix}
+	=
+	\begin{pmatrix}
+		T & \frac{T^2}{2} & \frac{T^3}{3} \\
+		\frac{T^2}{2} & \frac{T^3}{3} & \frac{T^4}{4} \\
+		\frac{T^3}{3} & \frac{T^4}{4} & \frac{T^5}{5}
+	\end{pmatrix}
+	\]	
+Given the matrix \( A = X'X \), we proceed to invert it by calculating the determinant and the adjugate matrix. The determinant of \( A \) is:
+	\[
+\det(A) = \left| \begin{matrix}
+	T & \frac{T^2}{2} & \frac{T^3}{3} \\
+	\frac{T^2}{2} & \frac{T^3}{3} & \frac{T^4}{4} \\
+	\frac{T^3}{3} & \frac{T^4}{4} & \frac{T^5}{5}
+\end{matrix} \right|
+\]
+Expanding the determinant along the first row, we get:
+
+\[
+\det(A) = T \cdot \left| \begin{matrix}
+	\frac{T^3}{3} & \frac{T^4}{4} \\
+	\frac{T^4}{4} & \frac{T^5}{5}
+\end{matrix} \right| 
+- \frac{T^2}{2} \cdot \left| \begin{matrix}
+	\frac{T^2}{2} & \frac{T^4}{4} \\
+	\frac{T^3}{3} & \frac{T^5}{5}
+\end{matrix} \right|
++ \frac{T^3}{3} \cdot \left| \begin{matrix}
+	\frac{T^2}{2} & \frac{T^3}{3} \\
+	\frac{T^3}{3} & \frac{T^4}{4}
+\end{matrix} \right|
+\]
+After simplification, this leads to the final result:
+\[
+\det(A) = \frac{T^9}{36}
+\]
+We compute the adjugate matrix of \( A \) by calculating the minors for each element:
+	\[
+	\text{adj}(A) =
+	\begin{pmatrix}
+		\frac{T^8}{60} & -\frac{T^7}{60} & \frac{T^6}{60} \\
+		-\frac{T^7}{60} & \frac{T^6}{30} & -\frac{T^5}{30} \\
+		\frac{T^6}{60} & -\frac{T^5}{30} & \frac{T^4}{12}
+	\end{pmatrix}
+	\]	
+The inverse of \( A \) is:
+	\[
+	A^{-1} = \frac{36}{T^9} \cdot
+	\begin{pmatrix}
+		\frac{T^8}{60} & -\frac{T^7}{60} & \frac{T^6}{60} \\
+		-\frac{T^7}{60} & \frac{T^6}{30} & -\frac{T^5}{30} \\
+		\frac{T^6}{60} & -\frac{T^5}{30} & \frac{T^4}{12}
+	\end{pmatrix}
+	=
+	\begin{pmatrix}
+		\frac{3}{5T} & -\frac{3}{5T^2} & \frac{3}{5T^3} \\
+		-\frac{3}{5T^2} & \frac{6}{5T^3} & -\frac{6}{5T^4} \\
+		\frac{3}{5T^3} & -\frac{6}{5T^4} & \frac{3}{T^5}
+	\end{pmatrix}
+	\]
+For $T\to\infty$, the dominant behavior is given by the term $T^{-1}$. Therefore, as \( T \to \infty \), the inverse matrix \( A^{-1} \) tends to a diagonal matrix with the form:
+	
+	\[
+	A^{-1} \sim \frac{3}{5T}I_3 \qquad \text{({\color{red}not sure})}
+	\]
+This shows that as \( T \to \infty \) the variances decrease with the rate \( O(T^{-1}) \), and the off-diagonal terms decay faster.
+\end{document}

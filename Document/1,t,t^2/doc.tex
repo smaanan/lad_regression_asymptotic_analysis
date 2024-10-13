@@ -1,0 +1,139 @@
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+
+\title{Matrix Inversion and Asymptotic Behavior of Covariance Matrix}
+\author{}
+\date{}
+
+\begin{document}
+	
+	\maketitle
+	
+	\section*{Answer 1}
+	
+	\textbf{Step 1: Formulate the Design Matrix \( X \)}
+	
+	We are given a model where the regressors are \( x_t = (1, t, t^2) \) for \( t = 1, 2, \dots, T \). The design matrix \( X \) is:
+	
+	\[
+	X = \begin{pmatrix}
+		1 & 1 & 1^2 \\
+		1 & 2 & 2^2 \\
+		1 & 3 & 3^2 \\
+		\vdots & \vdots & \vdots \\
+		1 & T & T^2
+	\end{pmatrix}
+	\]
+	
+	\textbf{Step 2: Compute the Sums}
+	
+	The matrix \( X'X \) is the result of summing the products of the regressors. Define the sums:
+	
+	\[
+	S_0 = \sum_{t=1}^{T} 1 = T, \quad S_1 = \sum_{t=1}^{T} t = \frac{T(T+1)}{2}, \quad S_2 = \sum_{t=1}^{T} t^2 = \frac{T(T+1)(2T+1)}{6}
+	\]
+	
+	\[
+	S_3 = \sum_{t=1}^{T} t^3 = \frac{T^2(T+1)^2}{4}, \quad S_4 = \sum_{t=1}^{T} t^4 = \frac{T(T+1)(2T+1)(3T^2+3T-1)}{30}
+	\]
+	
+	\textbf{Step 3: Write the \( X'X \) Matrix}
+	
+	The matrix \( X'X \) is then:
+	
+	\[
+	X'X = \begin{pmatrix}
+		S_0 & S_1 & S_2 \\
+		S_1 & S_2 & S_3 \\
+		S_2 & S_3 & S_4
+	\end{pmatrix}
+	=
+	\begin{pmatrix}
+		T & \frac{T^2}{2} & \frac{T^3}{3} \\
+		\frac{T^2}{2} & \frac{T^3}{3} & \frac{T^4}{4} \\
+		\frac{T^3}{3} & \frac{T^4}{4} & \frac{T^5}{5}
+	\end{pmatrix}
+	\]
+	
+	\textbf{Step 4: Invert the Matrix}
+	
+	The next step involves calculating the inverse of this \( 3 \times 3 \) matrix. This will be done in the next steps.
+	
+	\section*{Answer 2}
+	
+	\textbf{Step 1: Inversion of a \( 3 \times 3 \) Matrix}
+	
+	Given the matrix \( A = X'X \), we proceed to invert it by calculating the determinant and the adjugate matrix.
+	
+	\textbf{Step 2: Determinant of \( A \)}
+	
+	The determinant of \( A \) is:
+	
+	\[
+	\det(A) = \frac{T^9}{36}
+	\]
+	
+	\textbf{Step 3: Adjugate Matrix of \( A \)}
+	
+	We compute the adjugate matrix of \( A \) by calculating the minors for each element:
+	
+	\[
+	\text{adj}(A) =
+	\begin{pmatrix}
+		\frac{T^8}{60} & -\frac{T^7}{60} & \frac{T^6}{60} \\
+		-\frac{T^7}{60} & \frac{T^6}{30} & -\frac{T^5}{30} \\
+		\frac{T^6}{60} & -\frac{T^5}{30} & \frac{T^4}{12}
+	\end{pmatrix}
+	\]
+	
+	\textbf{Step 4: Limiting Behavior as \( T \to \infty \)}
+	
+	As \( T \to \infty \), each element of the adjugate matrix scales inversely with powers of \( T \). In the limit, the off-diagonal elements tend to zero and the diagonal elements scale as \( T^{-1} \).
+	
+	\section*{Answer 3}
+	
+	\textbf{Step 1: Compute the Inverse of \( A \)}
+	
+	The inverse of \( A \) is:
+	
+	\[
+	A^{-1} = \frac{36}{T^9} \cdot
+	\begin{pmatrix}
+		\frac{T^8}{60} & -\frac{T^7}{60} & \frac{T^6}{60} \\
+		-\frac{T^7}{60} & \frac{T^6}{30} & -\frac{T^5}{30} \\
+		\frac{T^6}{60} & -\frac{T^5}{30} & \frac{T^4}{12}
+	\end{pmatrix}
+	=
+	\begin{pmatrix}
+		\frac{3}{5T} & -\frac{3}{5T^2} & \frac{3}{5T^3} \\
+		-\frac{3}{5T^2} & \frac{6}{5T^3} & -\frac{6}{5T^4} \\
+		\frac{3}{5T^3} & -\frac{6}{5T^4} & \frac{3}{T^5}
+	\end{pmatrix}
+	\]
+	
+	\textbf{Step 2: Form the Adjugate Matrix}
+	
+	The adjugate matrix was computed in the previous section and used to calculate \( A^{-1} \).
+	
+	\textbf{Step 3: Compute \( A^{-1} \)}
+	
+	Using the determinant and adjugate matrix, we compute \( A^{-1} \) as shown above.
+	
+	\textbf{Step 4: Asymptotic Behavior as \( T \to \infty \)}
+	
+	As \( T \to \infty \), the inverse matrix tends to:
+	
+	\[
+	A^{-1} \sim
+	\begin{pmatrix}
+		O(T^{-1}) & O(T^{-2}) & O(T^{-3}) \\
+		O(T^{-2}) & O(T^{-3}) & O(T^{-4}) \\
+		O(T^{-3}) & O(T^{-4}) & O(T^{-5})
+	\end{pmatrix}
+	\]
+	
+	which implies that for large \( T \), the variances scale as \( T^{-1} \) and the off-diagonal correlations vanish.
+	
+\end{document}

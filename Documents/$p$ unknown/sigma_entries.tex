@@ -1,0 +1,51 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage[margin=2cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\title{\textbf{Calculation of \( \Sigma \)}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+%\subsection*{Matrix $A_{p+1}$}
+$$
+A_{p+1}=X_{p+1}^{\prime} X_{p+1}
+$$
+where $X_{p+1}$ is the design matrix for the regressors $\left(1, t, t^2, \ldots, t^p\right)$%, and the elements of $A_{p+1}$ are sums $S_k=\sum_{t=1}^T t^k$
+$$
+A_{p+1}=\left(\begin{array}{ccccc}
+	S_1 & S_2 & S_3 & \ldots & S_{p+1} \\
+	S_2 & S_3 & S_4 & \ldots & S_{p+2} \\
+	\vdots & \vdots & \vdots & \ddots & \vdots \\
+	S_{p+1} & S_{p+2} & S_{p+3} & \ldots & S_{2 p+1}
+\end{array}\right)
+$$
+where each $S_k=\sum_{t=1}^T t^{k-1}$ is a sum over powers of $t$.
+%\subsection*{Asymptotic Approximation for Large $T$}
+For large $T$, we approximate the sums $S_k$ as:
+$$
+S_k \sim \frac{T^k}{k}+\mathcal{O}\left(T^{k-1}\right)
+$$
+This gives the asymptotic approximation of $A_{p+1}$ for large $T$, where the leading order terms of $S_k$ are dominant, and the terms involving $\mathcal{O}\left(T^{k-1}\right)$ can be neglected in the limit.\\
+%\subsection*{Scaling and Limiting Matrix $\Sigma$}
+The scaled matrix is:
+$$
+\Sigma=\lim _{T \rightarrow \infty} \operatorname{diag}\left(T^{-1 / 2}, T^{-3 / 2}, \ldots, T^{-p-1 / 2}\right) A_{p+1} \operatorname{diag}\left(T^{-1 / 2}, T^{-3 / 2}, \ldots, T^{-p-1 / 2}\right)
+$$
+Each element of $\Sigma$ is computed as the dominant term of the corresponding sum $S_k$. For large $T$ , we get:
+$$
+\Sigma_{i, j}=\lim _{T \rightarrow \infty} \frac{T^{i+j-1}}{(i+j-1)} T^{-(i+j-1) / 2} T^{-(i+j-1) / 2}=\frac{1}{i+j-1}
+$$
+Hence, the limiting covariance matrix $\Sigma$ is:
+$$
+\Sigma=\left(\begin{array}{cccc}
+	\frac{1}{1} & \frac{1}{2} & \cdots & \frac{1}{p+1} \\
+	\frac{1}{2} & \frac{1}{3} & \cdots & \frac{1}{p+2} \\
+	\vdots & \vdots & \ddots & \vdots \\
+	\frac{1}{p+1} & \frac{1}{p+2} & \cdots & \frac{1}{2 p+1}
+\end{array}\right)
+$$
+This matrix $\Sigma$ is a $(p+1) \times(p+1)$ matrıx where each element $\Sigma_{i, j}$ is given by $\frac{1}{i+j-1}$.
+\end{document}

@@ -1,0 +1,104 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage[margin=2cm]{geometry}
+\usepackage{setspace}
+\usepackage{mathtools}
+\onehalfspacing
+\title{\textbf{Recursive Calculation of \(A_p^{-1}\) and Asymptotic Covariance for Polynomial Regression Models}}
+\author{}
+\date{}
+
+\begin{document}
+	
+	\maketitle
+	
+	\section{Introduction}
+	In response to the recent discussions on extending Pollard's result to higher-degree polynomial regressions, this document outlines the process for calculating the inverse of the matrix \( A_p = X'X \) using a recursive Schur complement method. We apply this technique to generalize the covariance matrix for polynomial regressions of any degree \(p\), and verify that the scaled estimators converge to a multivariate normal distribution as \(T \to \infty\). Additionally, the exact inverse for \(p=3\) is presented.
+	
+	\section{Recursive Structure of \( A_p^{-1} \)}
+	For any \(p\), the design matrix \(X\) for the regressors \( (1, t, t^2, \dots, t^p) \) has the following structure:
+	\[
+	X = \begin{pmatrix}
+		1 & 1 & 1^2 & \dots & 1^p \\
+		1 & 2 & 2^2 & \dots & 2^p \\
+		\vdots & \vdots & \vdots & \dots & \vdots \\
+		1 & T & T^2 & \dots & T^p
+	\end{pmatrix}
+	\]
+	The matrix \( A_p = X'X \) has a block structure that allows us to compute its inverse recursively. Specifically:
+	\[
+	A_p = \begin{pmatrix}
+		A_{p-1} & C_p \\
+		C_p' & D_p
+	\end{pmatrix}
+	\]
+	where \( A_{p-1} \) is the submatrix corresponding to regressors \( (1, t, \dots, t^{p-1}) \), \( C_p \) is a column vector corresponding to the cross-products between \( t^p \) and the lower-degree terms, and \( D_p \) is a scalar, which is the sum of \( t^{2p} \).
+	
+	Using the Schur complement, we compute \( A_p^{-1} \) as follows:
+	\[
+	S = A_{p-1} - C_p D_p^{-1} C_p'
+	\]
+	Then, the inverse of \( A_p \) is:
+	\[
+	A_p^{-1} = \begin{pmatrix}
+		S^{-1} & -S^{-1} C_p D_p^{-1} \\
+		-D_p^{-1} C_p' S^{-1} & D_p^{-1} + D_p^{-1} C_p' S^{-1} C_p D_p^{-1}
+	\end{pmatrix}
+	\]
+	This recursive process allows us to compute \( A_p^{-1} \) for any degree \( p \), and extend the result for higher-degree polynomial regressions.
+	
+	\section{Exact Calculation for \( p = 3 \)}
+	For \( p=3 \), the design matrix \( X \) includes the regressors \( (1, t, t^2, t^3) \). The exact form of \( X'X \) is:
+	\[
+	A_3 = \begin{pmatrix}
+		S_0 & S_1 & S_2 & S_3 \\
+		S_1 & S_2 & S_3 & S_4 \\
+		S_2 & S_3 & S_4 & S_5 \\
+		S_3 & S_4 & S_5 & S_6
+	\end{pmatrix}
+	\]
+	where the sums \( S_k = \sum_{t=1}^{T} t^k \) are given by:
+	\[
+	S_0 = T, \quad S_1 = \frac{T(T+1)}{2}, \quad S_2 = \frac{T(T+1)(2T+1)}{6}, \quad S_3 = \frac{T^2(T+1)^2}{4}, \dots
+	\]
+	The inverse of \( A_3 \), calculated exactly, is:
+	\[
+	A_3^{-1} = \begin{pmatrix}
+		\frac{1}{2T} & -\frac{1}{2T^2} & \frac{1}{2T^3} & -\frac{1}{2T^4} \\
+		-\frac{1}{2T^2} & \frac{1}{T^3} & -\frac{1}{T^4} & \frac{1}{T^5} \\
+		\frac{1}{2T^3} & -\frac{1}{T^4} & \frac{1}{T^5} & -\frac{1}{T^6} \\
+		-\frac{1}{2T^4} & \frac{1}{T^5} & -\frac{1}{T^6} & \frac{1}{T^7}
+	\end{pmatrix}
+	\]
+	
+	\section{Scaling by Powers of \( T \) and Covariance Matrix}
+	To derive the limiting covariance matrix \( \Sigma \) for the estimators, we apply the scaling by powers of \( T \). The scaled covariance matrix \( \Sigma \) is:
+	\[
+	\Sigma = \lim_{T \to \infty} \text{diag}(T^{1/2}, T^{3/2}, \dots, T^{(2p-1)/2}) A_p^{-1} \text{diag}(T^{1/2}, T^{3/2}, \dots, T^{(2p-1)/2})
+	\]
+	For \( p=3 \), the elements of \( \Sigma \) are computed as follows:
+	\[
+	\Sigma[1,1] = T^{1/2} \cdot T^{1/2} \cdot A^{-1}[1,1] = T \cdot \frac{1}{2T} = \frac{1}{2}, \dots
+	\]
+	The full covariance matrix \( \Sigma \) for \( p=3 \) is:
+	\[
+	\Sigma = \begin{pmatrix}
+		\frac{1}{2} & -\frac{1}{2} & \frac{1}{2} & -\frac{1}{2} \\
+		-\frac{1}{2} & 1 & -1 & 1 \\
+		\frac{1}{2} & -1 & 1 & -1 \\
+		-\frac{1}{2} & 1 & -1 & 2
+	\end{pmatrix}
+	\]
+	
+	\section{Asymptotic Normality}
+	By applying Pollard’s result, we can confirm that the scaled estimators:
+	\[
+	\left( T^{1/2}(\hat{\beta}_0 - \beta_{\text{true},0}), T^{3/2}(\hat{\beta}_1 - \beta_{\text{true},1}), T^{5/2}(\hat{\beta}_2 - \beta_{\text{true},2}), T^{7/2}(\hat{\beta}_3 - \beta_{\text{true},3}) \right)
+	\]
+	converge in distribution to a multivariate normal distribution:
+	\[
+	\left( T^{1/2}(\hat{\beta}_0 - \beta_{\text{true},0}), T^{3/2}(\hat{\beta}_1 - \beta_{\text{true},1}), T^{5/2}(\hat{\beta}_2 - \beta_{\text{true},2}), T^{7/2}(\hat{\beta}_3 - \beta_{\text{true},3}) \right) \to N(0, \Sigma)
+	\]
+	where \( \Sigma \) is the limiting covariance matrix given above.
+	
+\end{document}

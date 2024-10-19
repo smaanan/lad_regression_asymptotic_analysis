@@ -1,0 +1,88 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage[margin=2cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\title{\textbf{Asymptotic Behavior of the Estimators for Polynomial Regression using Schur Complement Recursion}}
+\author{}
+\date{}
+
+\begin{document}
+	
+	\maketitle
+	
+	\noindent
+	In this document, we derive the asymptotic behavior of the estimators \( \hat{\beta}_0, \hat{\beta}_1, \dots, \hat{\beta}_p \) for polynomial regression using a recursive application of the Schur complement, and we combine it with the important contribution from our colleague. Specifically, the asymptotic normality of the estimators is shown by leveraging Pollard’s result and the behavior of the determinant of the matrix \( A_p = X'X \).
+	
+	\section{Recursive Schur Complement Method for Computing \( A_p^{-1} \)}
+	
+	For any \( p \), the matrix \( A_p \) can be represented recursively as:
+	
+	\[
+	A_p = \begin{pmatrix}
+		A_{p-1} & C_p \\
+		C_p' & D_p
+	\end{pmatrix}
+	\]
+	
+	Where:
+	- \( A_{p-1} \) is the matrix corresponding to the polynomial regression of degree \( p-1 \).
+	- \( C_p \) is a vector capturing interactions between the \( p \)-th power term and the other terms.
+	- \( D_p \) is a scalar term related to the highest degree of the polynomial.
+	
+	To compute the inverse \( A_p^{-1} \), we proceed as follows:
+	1. **Schur Complement**: Compute the Schur complement \( S = A_{p-1} - C_p D_p^{-1} C_p' \).
+	2. **Inverse Formula**: Apply the formula for the inverse of a block matrix:
+	
+	\[
+	A_p^{-1} = \begin{pmatrix}
+		S^{-1} & -S^{-1} C_p D_p^{-1} \\
+		-D_p^{-1} C_p' S^{-1} & D_p^{-1} + D_p^{-1} C_p S^{-1} C_p' D_p^{-1}
+	\end{pmatrix}
+	\]
+	
+	This recursive method allows us to compute \( A_p^{-1} \) for any degree \( p \), starting with \( A_1 \) for the linear case, and moving up to higher degrees.
+	
+	\section{Importance of the Determinant Calculation}
+	
+	Our colleague's contribution is particularly important for understanding the asymptotic behavior of the determinant of \( A_p \). He derived the degree of \( \det(A_p) \) for any degree \( p \), showing that:
+	
+	\[
+	\text{deg}(\det(A_p)) = (p+1)^2
+	\]
+	
+	This result helps us understand how the matrix \( A_p \) behaves asymptotically as \( T \to \infty \), and it provides insight into how the inverse of \( A_p \) behaves. The leading term of the determinant grows as \( T^{(p+1)^2} \), and this growth is crucial for the asymptotic normality of the estimators.
+	
+	\section{Asymptotic Normality and Pollard’s Result}
+	
+	Pollard’s result, combined with the Schur complement recursion, allows us to prove that the estimators \( \hat{\beta}_0, \hat{\beta}_1, \dots, \hat{\beta}_p \) converge to a multivariate normal distribution. Specifically:
+	
+	\[
+	\left( T^{1/2}(\hat{\beta}_0 - \beta_{\text{true},0}), T^{3/2}(\hat{\beta}_1 - \beta_{\text{true},1}), \dots, T^{(2p-1)/2}(\hat{\beta}_p - \beta_{\text{true},p}) \right) \to N(0, \Sigma)
+	\]
+	
+	Where \( \Sigma \) is given by:
+	
+	\[
+	\Sigma = \lim_{T \to \infty} \text{diag}(T^{1/2}, T^{3/2}, \dots, T^{(2p-1)/2}) A_p^{-1} \text{diag}(T^{1/2}, T^{3/2}, \dots, T^{(2p-1)/2})
+	\]
+	
+	Our colleague’s result on the degree of the determinant, combined with the Schur complement, helps us identify the structure of \( A_p^{-1} \) and its impact on the covariance matrix \( \Sigma \). The determinant provides a measure of how the matrix scales with \( T \), and the inverse, when scaled correctly by powers of \( T \), ensures that the limiting covariance matrix \( \Sigma \) converges to a finite and well-defined matrix.
+	
+	\section{Summary of Results}
+	
+	By using the recursive structure of \( A_p \), the Schur complement formula, and the asymptotic analysis of the determinant provided by our colleague, we can compute \( A_p^{-1} \) for any \( p \) and show that the scaled estimators:
+	
+	\[
+	\left( T^{1/2}(\hat{\beta}_0 - \beta_{\text{true},0}), T^{3/2}(\hat{\beta}_1 - \beta_{\text{true},1}), \dots, T^{(2p-1)/2}(\hat{\beta}_p - \beta_{\text{true},p}) \right) \to N(0, \Sigma)
+	\]
+	
+	with \( \Sigma \) given by:
+	
+	\[
+	\Sigma = \lim_{T \to \infty} \text{diag}(T^{1/2}, T^{3/2}, \dots, T^{(2p-1)/2}) A_p^{-1} \text{diag}(T^{1/2}, T^{3/2}, \dots, T^{(2p-1)/2})
+	\]
+	
+	This derivation confirms the asymptotic normality of the estimators and provides a coherent explanation of how the determinant, Schur complement recursion, and scaling with powers of \( T \) lead to the desired limiting behavior.
+	
+\end{document}

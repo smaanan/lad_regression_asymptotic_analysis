@@ -1,0 +1,46 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage[margin=2cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\title{\textbf{Covariance Matrix for \( \hat{\beta}_1, \hat{\beta}_2, \hat{\beta}_3 \)}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\noindent		
+The matrix \( A^{-1} \), which is the inverse of the design matrix \( A = X'X \), is given by:
+	\[
+	A^{-1} = \begin{pmatrix}
+		\frac{3}{5T} & -\frac{3}{5T^2} & \frac{3}{5T^3} \\
+		-\frac{3}{5T^2} & \frac{6}{5T^3} & -\frac{6}{5T^4} \\
+		\frac{3}{5T^3} & -\frac{6}{5T^4} & \frac{3}{T^5}
+	\end{pmatrix}
+	\]
+For each coefficient \( \hat{\beta}_i \), we scale by powers of \( T \) to investigate their asymptotic distribution:
+	\[
+	T^{1/2}(\hat{\beta}_1 - \beta_{\text{true},1}), \quad T^{3/2}(\hat{\beta}_2 - \beta_{\text{true},2}), \quad T^{5/2}(\hat{\beta}_3 - \beta_{\text{true},3})
+	\]	
+We multiply each element of \( A^{-1} \) by the scaling factors associated with each coefficient (both $\hat{\beta}_1$ and $\beta_{true,1}$ are scaled by $T^{1/2}$, so we multiply the corresponding element $A^{-1}[1,1]$ by $T^{1/2}\cdot T^{1/2}=T$). We get: \\
+$\Sigma[1,1] = T^{1/2} \cdot T^{1/2} \cdot A^{-1}[1,1] = T \cdot \frac{3}{5T} = \frac{3}{5}$\\
+$\Sigma[2,2] = T^{3/2} \cdot T^{3/2} \cdot A^{-1}[2,2] = T^3 \cdot \frac{6}{5T^3} = \frac{6}{5}$\\
+$\Sigma[3,3] = T^{5/2} \cdot T^{5/2} \cdot A^{-1}[3,3] = T^5 \cdot \frac{3}{T^5} = 3$\\
+$\Sigma[1,2] = T^{1/2} \cdot T^{3/2} \cdot A^{-1}[1,2] = T^2 \cdot -\frac{3}{5T^2} = -\frac{3}{5}$\\
+$\Sigma[1,3] = T^{1/2} \cdot T^{5/2} \cdot A^{-1}[1,3] = T^3 \cdot \frac{3}{5T^3} = \frac{3}{5}$\\
+$\Sigma[2,3] = T^{3/2} \cdot T^{5/2} \cdot A^{-1}[2,3] = T^4 \cdot -\frac{6}{5T^4} = -\frac{6}{5}$\\
+The limiting covariance matrix \( \Sigma \) as \( T \to \infty \) is therefore:
+	\[
+	\Sigma = \begin{pmatrix}
+		\frac{3}{5} & -\frac{3}{5} & \frac{3}{5} \\
+		-\frac{3}{5} & \frac{6}{5} & -\frac{6}{5} \\
+		\frac{3}{5} & -\frac{6}{5} & 3
+	\end{pmatrix}
+	\]
+Thus, the scaled estimators \( T^{1/2}(\hat{\beta}_1 - \beta_{\text{true},1}), T^{3/2}(\hat{\beta}_2 - \beta_{\text{true},2}), T^{5/2}(\hat{\beta}_3 - \beta_{\text{true},3}) \) converge in distribution to a multivariate normal distribution:
+	\[
+	\left( T^{1/2}(\hat{\beta}_1 - \beta_{\text{true},1}), T^{3/2}(\hat{\beta}_2 - \beta_{\text{true},2}), T^{5/2}(\hat{\beta}_3 - \beta_{\text{true},3}) \right) \to N(0, \Sigma)
+	\]
+where \( \Sigma \) is the limiting covariance matrix.
+	
+\end{document}

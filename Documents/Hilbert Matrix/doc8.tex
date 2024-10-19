@@ -1,0 +1,59 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage[margin=2cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\title{\textbf{Verifying Pollard Condition via Hilbert Approximation}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\noindent
+From the structure of the sums $S_k=\sum_{t=1}^T t^{k-1}$, we can approximate:
+$$
+S_k \approx \frac{T^k}{k}+\mathcal{O}\left(T^{k-1}\right)
+$$
+Thus, the matrix $A_{p+1}=X_{p+1}^{\prime} X_{p+1}$ is composed of these sums $S_k$, and its elements can be approximated for large $T$. Specifically, we have:
+$$
+A_{p+1}[i, j] \sim \frac{T^{i+j-1}}{i+j-1}+\mathcal{O}\left(T^{i+j-2}\right)
+$$
+This approximation shows that, up to a leading term, $A_{p+1}$ behaves like the Hilbert matrix for large $T$. Therefore, we can approximate:
+$$
+A_{p+1} \sim T^{p+1} H+\mathcal{O}\left(T^p\right)
+$$
+where $H$ is the Hilbert matrix of order $p+1$. Given the relationship between $A_{p+1}$ and $H$, we can now approximate the inverse of $A_{p+1}$ for large $T$. Using our previous result: 
+$$
+A_{p+1}^{-1} \approx \operatorname{diag}\left(T^{-1 / 2}, T^{-3 / 2}, \ldots, T^{-p-1 / 2}\right) H^{-1} \operatorname{diag}\left(T^{-1 / 2}, T^{-3 / 2}, \ldots, T^{-p-1 / 2}\right)+\mathcal{O}(1 / T)
+$$
+This approximation shows that the inverse of $A_{p+1}$ behaves asymptotically like the scaled inverse of the Hilbert matrix $H^{-1}$ for large $T$.\\
+Now, let's verify Pollard's condition:
+$$
+\max _{t=1, \ldots, T}\left(1, t, t^2, \ldots, t^p\right) A_{p+1}^{-1}\left(1, t, t^2, \ldots, t^p\right)^{\prime} \rightarrow 0 \quad \text { as } \quad T \rightarrow \infty
+$$
+Substitute the approximation of $A_{p+1}^{-1}$ into this expression:
+\begin{multline*}
+\left(1, t, \ldots, t^p\right) A_{p+1}^{-1}\left(1, t, \ldots, t^p\right)^{\prime} \approx\left(1, t, \ldots, t^p\right) \operatorname{diag}\left(T^{-1 / 2}, \ldots, T^{-p-1 / 2}\right) H^{-1}\\ \operatorname{diag}\left(T^{-1 / 2}, \ldots, T^{-p-1 / 2}\right)\left(1, t, \ldots, t^p\right)^{\prime}
+\end{multline*}
+Let's denote the vector $v_t=\left(1, t, \ldots, t^p\right)$. We can now rewrite this expression as:
+$$
+v_t^{\prime} \operatorname{diag}\left(T^{-1 / 2}, \ldots, T^{-p-1 / 2}\right) H^{-1} \operatorname{diag}\left(T^{-1 / 2}, \ldots, T^{-p-1 / 2}\right) v_t
+$$
+The terms involving $T$ can be factored out, so we have:
+$$
+v_t^{\prime} \operatorname{diag}\left(T^{-1}, T^{-3}, \ldots, T^{-(2 p+1)}\right) H^{-1} v_t
+$$
+Now expand the quadratic form in terms of $H^{-1}[i, j]$ elements:
+$$
+\sum_{i, j=0}^p H^{-1}[i, j] t^i t^j T^{-(i+j+1) / 2}
+$$
+Since $H^{-1}$ is fixed and the powers of $t^i t^j$ grow slowly compared to the decay in $T^{-(i+j+1) / 2}$, each term in the summation is dominated by the decay of $T^{-(i+j+1) / 2}$ as $T \rightarrow \infty$. Thus, the highest-order terms vanish as $T \rightarrow \infty$, leading to:
+$$
+\max _{t=1, \ldots, T}\left(1, t, \ldots, t^p\right) A_{p+1}^{-1}\left(1, t, \ldots, t^p\right)^{\prime} \rightarrow 0
+$$
+This confirms Pollard's condition. The quadratic form involving $A_{p+1}^{-1}$ decays to zero as $T \rightarrow \infty$, ensuring that the rescaled estimators converge to a multivariate normal distribution. From this, we can conclude that the scaled estimators $\beta^*$ satisfy:
+$$
+\left(T^{1 / 2}\left(\hat{\beta}_0-\beta_{\text {true }, 0}\right), \ldots, T^{(2 p+1) / 2}\left(\hat{\beta}_p-\beta_{\text {true }, p}\right)\right) \rightarrow N\left(0, H^{-1}\right)
+$$
+where $H^{-1}$ is the inverse of the Hilbert matrix, which governs the asymptotic covariance of the estimators.
+\end{document}

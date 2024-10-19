@@ -1,0 +1,55 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage[margin=2cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\title{\textbf{Verification of Pollard's Condition}}
+\author{}
+\date{}
+
+\begin{document}
+	
+	\maketitle
+	
+	\noindent
+	We are tasked with verifying Pollard's condition, which states:
+	\[
+	\max_{t=1, \dots, T} (1, t, \dots, t^p) A_{p+1}^{-1} (1, t, \dots, t^p)' \to 0 \quad \text{as} \quad T \to \infty
+	\]
+	where \( A_{p+1}^{-1} \) is the inverse of the Gram matrix \( A_{p+1} = X_{p+1}'X_{p+1} \), with \( X_{p+1} \) being the design matrix for the regressors \( (1, t, t^2, \dots, t^p) \). From the previous derivation, we know that for large \( T \), the inverse of \( A_{p+1} \) can be approximated as:
+	\[
+	A_{p+1}^{-1} \sim \text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) \Sigma^{-1} \text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) + o(T)
+	\]
+	where \( \Sigma^{-1} \) is the limiting inverse covariance matrix.\\
+	We now consider the quadratic form:
+	\[
+	q_T(t) = (1, t, \dots, t^p) A_{p+1}^{-1} (1, t, \dots, t^p)'
+	\]
+	Substituting the approximation for \( A_{p+1}^{-1} \), we get:
+	\[
+	q_T(t) = (1, t, \dots, t^p) \text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) \Sigma^{-1} \text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) (1, t, \dots, t^p)'
+	\]
+	Expanding the above expression, we have:
+	\[
+	q_T(t) = \sum_{i,j=0}^p \Sigma^{-1}[i,j] \cdot T^{-(i+1)/2} \cdot t^i \cdot T^{-(j+1)/2} \cdot t^j
+	\]
+	which simplifies to:
+	\[
+	q_T(t) = \sum_{i,j=0}^p \Sigma^{-1}[i,j] \cdot t^i \cdot t^j \cdot T^{-(i+j+1)/2}
+	\]	
+	As \( T \to \infty \), the terms involving powers of \( T^{-(i+j+1)/2} \) decay rapidly. Even though the terms \( t^i t^j \) can grow as \( t \) increases, the decay caused by \( T^{-(i+j+1)/2} \) dominates. Therefore, for large \( T \), the overall expression tends to zero.\\
+	% (since $i+j+1\geq1$, every term in the summation is of order $T^{-(i+j+1)/2}$, which tends to $0$ as $T\to\infty$)
+	We now take the maximum of this expression over \( t \in \{1, 2, \dots, T\} \):
+	\[
+	\max_{t=1,\dots,T} q_T(t) = \max_{t=1,\dots,T} \sum_{i,j=0}^p \Sigma^{-1}[i,j] \cdot t^i \cdot t^j \cdot T^{-(i+j+1)/2}
+	\]
+	Even though \( t^i t^j \) grows with \( t \), the decay of \( T^{-(i+j+1)/2} \) ensures that the maximum also tends to zero. Hence:
+	\[
+	\max_{t=1,\dots,T} q_T(t) \to 0 \quad \text{as} \quad T \to \infty
+	\]
+	This verifies Pollard's condition, showing that the quadratic form tends to zero as \( T \to \infty \). Consequently, the rescaled estimators \( T^{1/2}(\hat{\beta}_0 - \beta_{\text{true},0}), \dots, T^{(2p+1)/2}(\hat{\beta}_p - \beta_{\text{true},p}) \) converge in distribution to a multivariate normal distribution:
+	\[
+	\left( T^{1/2}(\hat{\beta}_0 - \beta_{\text{true},0}), \dots, T^{(2p+1)/2}(\hat{\beta}_p - \beta_{\text{true},p}) \right) \to N(0, \Sigma)
+	\]
+	where the covariance matrix \( \Sigma \) is the limiting inverse of the scaled Gram matrix.
+\end{document}

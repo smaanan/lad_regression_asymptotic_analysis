@@ -1,0 +1,66 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage[margin=2cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\title{\textbf{Asymptotic Behavior of the Quadratic Form \( q_T(t) = (1, t, t^2) A^{-1} (1, t, t^2)' \)}}
+\author{}
+\date{}
+
+\begin{document}
+	
+	\maketitle
+	\noindent
+We are tasked with showing that
+	\[
+	\max_{t=1,\dots,T} (1, t, t^2)A^{-1}(1, t, t^2)' \to 0 \quad \text{as} \quad T \to \infty
+	\]
+where the matrix \( A = X'X \) is the design matrix for the regressors \( x_t = (1, t, t^2) \), and \( A^{-1} \) is its inverse. The matrix \( A = X'X \) is given by:
+	\[
+	A = \begin{pmatrix}
+		S_0 & S_1 & S_2 \\
+		S_1 & S_2 & S_3 \\
+		S_2 & S_3 & S_4
+	\end{pmatrix}
+	=
+	\begin{pmatrix}
+		T & \frac{T^2}{2} & \frac{T^3}{3} \\
+		\frac{T^2}{2} & \frac{T^3}{3} & \frac{T^4}{4} \\
+		\frac{T^3}{3} & \frac{T^4}{4} & \frac{T^5}{5}
+	\end{pmatrix}
+	\]
+where \( S_0, S_1, S_2, S_3, S_4 \) are sums of powers of \( t \).	From previous calculations, the inverse of \( A \), denoted \( A^{-1} \), is:
+	\[
+	A^{-1} = \begin{pmatrix}
+		\frac{3}{5T} & -\frac{3}{5T^2} & \frac{3}{5T^3} \\
+		-\frac{3}{5T^2} & \frac{6}{5T^3} & -\frac{6}{5T^4} \\
+		\frac{3}{5T^3} & -\frac{6}{5T^4} & \frac{3}{T^5}
+	\end{pmatrix}
+	\]	
+We compute the quadratic form \( q_T(t) = (1, t, t^2) A^{-1} (1, t, t^2)' \). Expanding this gives:
+	\[
+	q_T(t) = (1, t, t^2) \begin{pmatrix}
+		\frac{3}{5T} & -\frac{3}{5T^2} & \frac{3}{5T^3} \\
+		-\frac{3}{5T^2} & \frac{6}{5T^3} & -\frac{6}{5T^4} \\
+		\frac{3}{5T^3} & -\frac{6}{5T^4} & \frac{3}{T^5}
+	\end{pmatrix} \begin{pmatrix}
+		1 \\
+		t \\
+		t^2
+	\end{pmatrix}
+	\]	
+This results in:
+	\[
+	q_T(t) = \frac{3}{5T} - \frac{6t}{5T^2} + \frac{12t^2}{5T^3} - \frac{12t^3}{5T^4} + \frac{12t^4}{5T^5}
+	\]
+The maximum of \( q_T(t) \) occurs at the boundary values \( t = 1 \) and \( t = T \). Evaluating \( q_T(1) \) and \( q_T(T) \):	
+	\[
+	q_T(1) = \frac{3}{5T} - \frac{6}{5T^2} + \frac{12}{5T^3} - \frac{12}{5T^4} + \frac{12}{5T^5} \sim \frac{3}{5T} \quad \text{as} \quad T \to \infty
+	\]
+	
+	\[
+	q_T(T) = \frac{3}{5T} - \frac{6T}{5T^2} + \frac{12T^2}{5T^3} - \frac{12T^3}{5T^4} + \frac{12T^4}{5T^5} = \frac{12}{5T} \quad \text{as} \quad T \to \infty
+	\]
+Thus, \( \max_{t=1,\dots,T} q_T(t) \to 0 \) as \( T \to \infty \), showing that the quadratic form tends to zero in the limit.
+	
+\end{document}

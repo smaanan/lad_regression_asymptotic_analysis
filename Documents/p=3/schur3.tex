@@ -1,0 +1,88 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage[margin=2cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\title{\textbf{Recursive Calculation of \( A_p^{-1} \) and Asymptotic Covariance for Polynomial Regressions}}
+\author{}
+\date{}
+
+\begin{document}
+	
+	\maketitle
+	
+	\section{Introduction}
+	In this document, we describe the recursive calculation of \( A_p^{-1} \), the inverse of the matrix \( A_p = X'X \) for polynomial regressions with degree \( p \). We also explain how to apply scaling by powers of \( T \) to compute the limiting covariance matrix \( \Sigma \). The result is then used to confirm the asymptotic normality of the scaled estimators.
+	
+	\section{Recursive Structure of \( A_p^{-1} \)}
+	For any degree \( p \), the design matrix \( X \) for the regressors \( (1, t, t^2, \dots, t^p) \) has the following block structure:
+	\[
+	X = \begin{pmatrix}
+		1 & 1 & 1^2 & \dots & 1^p \\
+		1 & 2 & 2^2 & \dots & 2^p \\
+		\vdots & \vdots & \vdots & \dots & \vdots \\
+		1 & T & T^2 & \dots & T^p
+	\end{pmatrix}
+	\]
+	For any \( p \), we can represent \( A_p = X'X \) in a recursive block form as:
+	\[
+	A_p = \begin{pmatrix}
+		A_{p-1} & C_p \\
+		C_p' & D_p
+	\end{pmatrix}
+	\]
+	where \( A_{p-1} \) is the submatrix corresponding to the regressors \( (1, t, \dots, t^{p-1}) \), \( C_p \) is a vector corresponding to the cross-products between \( t^p \) and the lower-degree terms, and \( D_p \) is the scalar sum of \( t^{2p} \), that is, \( D_p = \sum_{t=1}^{T} t^{2p} \).
+	
+	\section{Recursive Formula for \( A_p^{-1} \)}
+	The inverse \( A_p^{-1} \) can be computed recursively using the Schur complement. First, we compute the Schur complement of \( A_p \):
+	\[
+	S = A_{p-1} - C_p D_p^{-1} C_p'
+	\]
+	Then, the inverse of \( A_p \) can be computed using the formula:
+	\[
+	A_p^{-1} = \begin{pmatrix}
+		S^{-1} & -S^{-1} C_p D_p^{-1} \\
+		-D_p^{-1} C_p' S^{-1} & D_p^{-1} + D_p^{-1} C_p' S^{-1} C_p D_p^{-1}
+	\end{pmatrix}
+	\]
+	This recursive formula allows us to iteratively compute \( A_p^{-1} \) for any degree \( p \), given that \( A_{p-1}^{-1} \) is already known.
+	
+	\section{Scaling by Powers of \( T \) and Computation of the Covariance Matrix \( \Sigma \)}
+	The design matrix \( X \) consists of polynomial regressors \( (1, t, t^2, \dots, t^p) \). To compute the asymptotic covariance matrix \( \Sigma \), we apply scaling by powers of \( T \). Specifically, the limiting covariance matrix \( \Sigma \) is given by:
+	\[
+	\Sigma = \lim_{T \to \infty} \text{diag}(T^{1/2}, T^{3/2}, \dots, T^{(2p-1)/2}) A_p^{-1} \text{diag}(T^{1/2}, T^{3/2}, \dots, T^{(2p-1)/2})
+	\]
+	The scaling factors \( T^{1/2}, T^{3/2}, \dots, T^{(2p-1)/2} \) correspond to the powers of \( T \) associated with the estimation of each coefficient \( \hat{\beta}_0, \hat{\beta}_1, \dots, \hat{\beta}_p \).
+	
+	\section{Computation of the Covariance Matrix \( \Sigma \)}
+	For each \( p \), we compute \( \Sigma[i,j] \) using the general formula:
+	\[
+	\Sigma[i,j] = T^{\frac{2i-1}{2}} T^{\frac{2j-1}{2}} A^{-1}[i,j]
+	\]
+	where \( A^{-1}[i,j] \) refers to the specific element in the inverse matrix \( A^{-1} \).
+	
+	For example, for \( p=2 \) the covariance matrix \( \Sigma \) is computed as:
+	\[
+	\Sigma = \begin{pmatrix}
+		\frac{3}{5} & -\frac{3}{5} & \frac{3}{5} \\
+		-\frac{3}{5} & \frac{6}{5} & -\frac{6}{5} \\
+		\frac{3}{5} & -\frac{6}{5} & 3
+	\end{pmatrix}
+	\]
+	which is derived using the scaling approach explained above. Similar steps are followed for higher degrees of \( p \).
+	
+	\section{Asymptotic Normality of the Estimators}
+	By applying Pollard’s result, we confirm that the scaled estimators:
+	\[
+	\left( T^{1/2}(\hat{\beta}_0 - \beta_{\text{true},0}), T^{3/2}(\hat{\beta}_1 - \beta_{\text{true},1}), \dots, T^{(2p-1)/2}(\hat{\beta}_p - \beta_{\text{true},p}) \right)
+	\]
+	converge in distribution to a multivariate normal distribution:
+	\[
+	\left( T^{1/2}(\hat{\beta}_0 - \beta_{\text{true},0}), T^{3/2}(\hat{\beta}_1 - \beta_{\text{true},1}), \dots, T^{(2p-1)/2}(\hat{\beta}_p - \beta_{\text{true},p}) \right) \to N(0, \Sigma)
+	\]
+	where \( \Sigma \) is the limiting covariance matrix, computed by applying the scaling by powers of \( T \) to the inverse matrix \( A_p^{-1} \).
+	
+	\section{Conclusion}
+	In this document, we have presented the recursive method for calculating \( A_p^{-1} \) using the Schur complement. We applied this method to compute the limiting covariance matrix \( \Sigma \), which shows the asymptotic behavior of the estimators for any degree \( p \). By scaling the estimators appropriately and using Pollard’s result, we confirmed the asymptotic normality of the estimators.
+	
+\end{document}

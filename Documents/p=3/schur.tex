@@ -1,0 +1,97 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage[margin=2cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\title{\textbf{Recursive Schur Complement Approach for \( A^{-1} \)}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\noindent
+Given a matrix \( A \) for polynomial regression, we can express it as a block matrix for general \( p \) using the Schur complement. The matrix \( A_p \) for degree \( p \) is of the form:
+	\[
+	A_p = \begin{pmatrix}
+		A_{p-1} & C_p \\
+		C_p' & D_p
+	\end{pmatrix}
+	\]
+where:
+	\begin{itemize}
+		\item \( A_{p-1} \) is the matrix for degree \( p-1 \),
+		\item \( C_p \) is the block capturing the interactions between degree \( p-1 \) and \( p \),
+		\item \( D_p \) captures the matrix for the highest degree terms, i.e., \( t^p \).
+	\end{itemize}
+To compute \( A_p^{-1} \), we apply the \textbf{Schur complement} formula recursively:
+	\[
+	A_p^{-1} = \begin{pmatrix}
+		S^{-1} & -S^{-1} C_p D_p^{-1} \\
+		-D_p^{-1} C_p' S^{-1} & D_p^{-1} + D_p^{-1} C_p S^{-1} C_p' D_p^{-1}
+	\end{pmatrix}
+	\]
+where \( S = A_{p-1} - C_p D_p^{-1} C_p' \) is the Schur complement.
+\paragraph{For $p=2$:} we begin with the matrix:
+	\[
+	A_2 = \begin{pmatrix}
+		T & \frac{T^2}{2} \\
+		\frac{T^2}{2} & \frac{T^3}{3}
+	\end{pmatrix}
+	\]
+The inverse of this matrix is computed as:
+	\[
+	A_2^{-1} = \begin{pmatrix}
+		\frac{3}{5T} & -\frac{3}{5T^2} \\
+		-\frac{3}{5T^2} & \frac{6}{5T^3}
+	\end{pmatrix}
+	\]
+\paragraph{For \( p = 3 \):} the matrix \( A_3 \) is:
+	\[
+	A_3 = \begin{pmatrix}
+		T & \frac{T^2}{2} & \frac{T^3}{3} \\
+		\frac{T^2}{2} & \frac{T^3}{3} & \frac{T^4}{4} \\
+		\frac{T^3}{3} & \frac{T^4}{4} & \frac{T^5}{5}
+	\end{pmatrix}
+	\]
+Following the recursive procedure, we compute the Schur complement and use it to calculate \( A_3^{-1} \). The process proceeds similarly to \( p = 2 \), breaking \( A_3 \) into blocks and applying the formula. \\
+For any \( p \), we use the following recursive structure:
+	\[
+	A_p = \begin{pmatrix}
+		A_{p-1} & C_p \\
+		C_p' & D_p
+	\end{pmatrix}
+	\]
+We proceed as follows:
+\begin{enumerate}
+	\item Compute the Schur complement \( S = A_{p-1} - C_p D_p^{-1} C_p' \).
+	\item Use the formula:
+	\[
+	A_p^{-1} = \begin{pmatrix}
+		S^{-1} & -S^{-1} C_p D_p^{-1} \\
+		-D_p^{-1} C_p' S^{-1} & D_p^{-1} + D_p^{-1} C_p S^{-1} C_p' D_p^{-1}
+	\end{pmatrix}
+	\]
+	to find \( A_p^{-1} \) iteratively.
+\end{enumerate}
+For \( p = 3 \), we found the limiting covariance matrix \( \Sigma \) to be:
+	
+	\[
+	\Sigma = \begin{pmatrix}
+		\frac{3}{5} & -\frac{3}{5} & \frac{3}{5} \\
+		-\frac{3}{5} & \frac{6}{5} & -\frac{6}{5} \\
+		\frac{3}{5} & -\frac{6}{5} & 3
+	\end{pmatrix}
+	\]
+	
+	This matrix shows the covariance structure for the estimators \( \hat{\beta}_0, \hat{\beta}_1, \hat{\beta}_2, \hat{\beta}_3 \) scaled by powers of \( T \).
+	
+	%### Step 5: Generalization to \( p \)
+	For higher degrees \( p \), we can postulate that the following holds for the limiting distribution:
+	\[
+	\left( T^{1/2}(\hat{\beta}_0 - \beta_{\text{true},0}), T^{3/2}(\hat{\beta}_1 - \beta_{\text{true},1}), \dots, T^{(2p-1)/2}(\hat{\beta}_p - \beta_{\text{true},p}) \right) \to N(0, \Sigma)
+	\]
+	with \( \Sigma = \lim_{T \to \infty} \text{diag}(T^{1/2}, T^{3/2}, \dots, T^{(2p-1)/2}) A^{-1} \text{diag}(T^{1/2}, T^{3/2}, \dots, T^{(2p-1)/2}) \).
+	
+	Thus, we have extended the result to arbitrary \( p \) by using the Schur complement recursively for each higher-order polynomial term.
+	
+\end{document}

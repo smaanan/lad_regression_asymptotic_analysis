@@ -1,0 +1,187 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage[margin=2cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\title{\textbf{Asymptotic Behavior of Estimators with Hilbert and Cauchy Matrix Generalizations}}
+\author{}
+\date{}
+
+\begin{document}
+	\maketitle
+	
+	\section*{Introduction}
+	In this article, we analyze the asymptotic behavior of least squares estimators when the design matrix takes a particular structured form. We study two cases: the classical Hilbert matrix case, which arises when the regressors are polynomial terms \( (1, t, t^2, \dots, t^p) \), and a generalization to the Cauchy matrix, where the regressors take the form \( t^{\gamma_k} \) for \( \gamma_k > 0 \). In both cases, we verify Pollard’s condition, which guarantees that the scaled estimators converge to a multivariate normal distribution. Finally, we apply these theoretical findings to a numerical example involving climate data, regressing on polynomials of orders 1, 2, and 3.
+	
+	\section*{Hilbert Matrix Case}
+	In the first case, we consider the design matrix for regressors \( (1, t, t^2, \dots, t^p) \). The design matrix \( X_{p+1} \) is of size \( T \times (p+1) \) and is given by:
+	\[
+	X_{p+1} = \begin{pmatrix}
+		1 & 1 & 1^2 & \dots & 1^p \\
+		1 & 2 & 2^2 & \dots & 2^p \\
+		\vdots & \vdots & \vdots & \dots & \vdots \\
+		1 & T & T^2 & \dots & T^p
+	\end{pmatrix}
+	\]
+	The matrix \( A_{p+1} = X_{p+1}^{\prime} X_{p+1} \) consists of sums of powers \( S_k = \sum_{t=1}^{T} t^k \), and can be approximated as:
+	\[
+	S_k \sim \frac{T^{k+1}}{k+1} + \mathcal{O}(T^k)
+	\]
+	Thus, the elements of \( A_{p+1} \) are:
+	\[
+	A_{p+1}[i,j] \sim \frac{T^{i+j-1}}{i+j-1} + \mathcal{O}(T^{i+j-2})
+	\]
+	We perform diagonal scaling by multiplying \( A_{p+1} \) on both sides by \( \text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) \), leading to:
+	\[
+	\text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) A_{p+1} \text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) \sim H + \mathcal{O}(T^{-1})
+	\]
+	where \( H \) is the Hilbert matrix, defined as:
+	\[
+	H[i,j] = \frac{1}{i+j-1}
+	\]
+	Now, we verify Pollard’s condition, which requires showing that:
+	\[
+	\max_{t=1,\dots, T} \left( 1, t, t^2, \dots, t^p \right) A_{p+1}^{-1} \left( 1, t, t^2, \dots, t^p \right)^{\prime} \to 0 \quad \text{as} \quad T \to \infty
+	\]
+	Using the approximation \( A_{p+1}^{-1} \sim \text{diag}(T^{-1/2}, \dots, T^{-p-1/2}) H^{-1} \text{diag}(T^{-1/2}, \dots, T^{-p-1/2}) + \mathcal{O}(T^{-1}) \), we express the quadratic form as:
+	\[
+	v_t^{\prime} \text{diag}(T^{-1}, T^{-3}, \dots, T^{-(2p+1)}) H^{-1} v_t + \mathcal{O}(T^{-1})
+	\]
+	where \( v_t = \left(1, t, \dots, t^p\right) \). Expanding the sum:
+	\[
+	\sum_{i,j=0}^p H^{-1}[i,j] t^i t^j T^{-(i+j+1)} + \mathcal{O}(T^{-1})
+	\]
+	Since the terms \( t^i t^j \) grow slowly compared to the decay of \( T^{-(i+j+1)} \), Pollard’s condition holds. Therefore, the scaled estimators satisfy:
+	\[
+	\left( T^{1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), \dots, T^{(2p+1)/2} (\hat{\beta}_p - \beta_{\text{true},p}) \right) \to N(0, H^{-1})
+	\]
+	
+	\section*{Cauchy Matrix Generalization}
+	Next, we generalize to the case where the regressors are \( t^{\gamma_k} \) with \( \gamma_k > 0 \). The design matrix for these regressors is:
+	\[
+	X_{p+1} = \begin{pmatrix}
+		1 & 1^{\gamma_1} & \dots & 1^{\gamma_p} \\
+		1 & 2^{\gamma_1} & \dots & 2^{\gamma_p} \\
+		\vdots & \vdots & \dots & \vdots \\
+		1 & T^{\gamma_1} & \dots & T^{\gamma_p}
+	\end{pmatrix}
+	\]
+	The matrix \( A_{p+1} = X_{p+1}^{\prime} X_{p+1} \) contains sums of the form:
+	\[
+	A_{p+1}[i,j] = \sum_{t=1}^{T} t^{\gamma_i + \gamma_j}
+	\]
+	Using the approximation for large \( T \):
+	\[
+	S_k \approx \frac{T^{k+1}}{k+1} + \mathcal{O}(T^k)
+	\]
+	the elements of \( A_{p+1} \) behave like a scaled **Cauchy matrix**:
+	\[
+	A_{p+1}[i,j] \approx \frac{T^{\gamma_i + \gamma_j + 1}}{\gamma_i + \gamma_j + 1} + \mathcal{O}(T^{\gamma_i + \gamma_j})
+	\]
+	Thus, we have:
+	\[
+	A_{p+1} \sim T^{\gamma_{\max} + 1} C + \mathcal{O}(T^{\gamma_{\max}})
+	\]
+	where \( C \) is the Cauchy matrix with elements:
+	\[
+	C_{i,j} = \frac{1}{x_i - y_j}
+	\]
+
+\section*{Cauchy Matrix Generalization}
+Next, we generalize to the case where the regressors are \( t^{\gamma_k} \) with \( \gamma_k > 0 \). The design matrix for these regressors is:
+\[
+X_{p+1} = \begin{pmatrix}
+	1 & 1^{\gamma_1} & \dots & 1^{\gamma_p} \\
+	1 & 2^{\gamma_1} & \dots & 2^{\gamma_p} \\
+	\vdots & \vdots & \dots & \vdots \\
+	1 & T^{\gamma_1} & \dots & T^{\gamma_p}
+\end{pmatrix}
+\]
+This matrix is of size \( T \times (p+1) \). The matrix \( A_{p+1} = X_{p+1}^{\prime} X_{p+1} \) contains sums of powers of integers in the form:
+\[
+A_{p+1}[i,j] = \sum_{t=1}^{T} t^{\gamma_i + \gamma_j}
+\]
+For large \( T \), these sums can be approximated as:
+\[
+S_k \approx \frac{T^{k+1}}{k+1} + \mathcal{O}(T^k)
+\]
+where \( k = \gamma_i + \gamma_j \). Therefore, each element of \( A_{p+1} \) can be approximated as:
+\[
+A_{p+1}[i,j] \sim \frac{T^{\gamma_i + \gamma_j + 1}}{\gamma_i + \gamma_j + 1} + \mathcal{O}(T^{\gamma_i + \gamma_j})
+\]
+This shows that, up to a leading term, \( A_{p+1} \) behaves like a scaled **Cauchy matrix**. The Cauchy matrix \( C \) is defined with elements:
+\[
+C_{i,j} = \frac{1}{x_i - y_j}
+\]
+where \( x_i - y_j = \gamma_i + \gamma_j + 1 \).
+
+Thus, for large \( T \), we can write:
+\[
+A_{p+1} \sim T^{\gamma_{\max} + 1} C + \mathcal{O}(T^{\gamma_{\max}})
+\]
+where \( \gamma_{\max} = \max(\gamma_1, \gamma_2, \ldots, \gamma_p) \), and \( C \) is the Cauchy matrix of order \( p+1 \).
+
+\subsection*{Diagonal Scaling and Pollard’s Condition}
+As in the Hilbert matrix case, we apply diagonal scaling to \( A_{p+1} \). We scale \( A_{p+1} \) by multiplying it on both sides by \( \text{diag}(T^{-\gamma_1-1/2}, T^{-\gamma_2-1/2}, \dots, T^{-\gamma_p-1/2}) \), giving:
+\[
+\text{diag}(T^{-\gamma_1-1/2}, \dots, T^{-\gamma_p-1/2}) A_{p+1} \text{diag}(T^{-\gamma_1-1/2}, \dots, T^{-\gamma_p-1/2})
+\]
+Each element of this scaled matrix is:
+\[
+T^{-\gamma_i-\gamma_j-1} A_{p+1}[i,j]
+\]
+Substituting the approximation for \( A_{p+1}[i,j] \), we get:
+\[
+T^{-\gamma_i-\gamma_j-1} \left( \frac{T^{\gamma_i + \gamma_j + 1}}{\gamma_i + \gamma_j + 1} + \mathcal{O}(T^{\gamma_i + \gamma_j}) \right)
+\]
+Simplifying the leading term:
+\[
+T^{-\gamma_i - \gamma_j - 1} \frac{T^{\gamma_i + \gamma_j + 1}}{\gamma_i + \gamma_j + 1} = \frac{1}{\gamma_i + \gamma_j + 1}
+\]
+which corresponds to the element \( C_{i,j} \) of the Cauchy matrix \( C \). The lower-order terms scale as:
+\[
+T^{-\gamma_i - \gamma_j - 1} \mathcal{O}(T^{\gamma_i + \gamma_j}) = \mathcal{O}(T^{-1})
+\]
+Thus, the scaled matrix behaves as:
+\[
+\text{diag}(T^{-\gamma_1-1/2}, \dots, T^{-\gamma_p-1/2}) A_{p+1} \text{diag}(T^{-\gamma_1-1/2}, \dots, T^{-\gamma_p-1/2}) \sim C + \mathcal{O}(T^{-1})
+\]
+
+\subsection*{Pollard's Condition}
+Now, we verify Pollard’s condition for the Cauchy matrix case. We need to show that:
+\[
+\max_{t=1, \dots, T} \left( 1, t^{\gamma_1}, t^{\gamma_2}, \dots, t^{\gamma_p} \right) A_{p+1}^{-1} \left( 1, t^{\gamma_1}, t^{\gamma_2}, \dots, t^{\gamma_p} \right)' \to 0 \quad \text{as} \quad T \to \infty
+\]
+Substitute the approximation for \( A_{p+1}^{-1} \):
+\[
+A_{p+1}^{-1} \approx \text{diag}(T^{-\gamma_1-1/2}, \dots, T^{-\gamma_p-1/2}) C^{-1} \text{diag}(T^{-\gamma_1-1/2}, \dots, T^{-\gamma_p-1/2}) + \mathcal{O}(T^{-1})
+\]
+We now substitute this into the quadratic form:
+\[
+\left( 1, t^{\gamma_1}, \dots, t^{\gamma_p} \right) A_{p+1}^{-1} \left( 1, t^{\gamma_1}, \dots, t^{\gamma_p} \right)'
+\]
+This becomes:
+\begin{multline*}
+	\left( 1, t^{\gamma_1}, \dots, t^{\gamma_p} \right) \text{diag}(T^{-\gamma_1-1/2}, \dots, T^{-\gamma_p-1/2}) C^{-1} \text{diag}(T^{-\gamma_1-1/2}, \dots, T^{-\gamma_p-1/2}) \\
+	\left( 1, t^{\gamma_1}, \dots, t^{\gamma_p} \right)' + \mathcal{O}(T^{-1})
+\end{multline*}
+Let \( v_t = \left( 1, t^{\gamma_1}, \dots, t^{\gamma_p} \right) \). We can now rewrite this expression as:
+\[
+v_t^{\prime} \text{diag}(T^{-\gamma_1-1}, \dots, T^{-\gamma_p-1}) C^{-1} v_t + \mathcal{O}(T^{-1})
+\]
+Expanding the quadratic form in terms of \( C^{-1}[i,j] \):
+\[
+\sum_{i,j=0}^{p} C^{-1}[i,j] t^{\gamma_i} t^{\gamma_j} T^{-(\gamma_i + \gamma_j + 1)} + \mathcal{O}(T^{-1})
+\]
+As in the Hilbert case, \( C^{-1} \) is fixed, and the terms \( t^{\gamma_i} t^{\gamma_j} \) grow more slowly than the decay caused by \( T^{-(\gamma_i + \gamma_j + 1)} \). Therefore, each term in the summation tends to zero as \( T \to \infty \), and Pollard’s condition is satisfied:
+\[
+\max_{t=1, \dots, T} \left( 1, t^{\gamma_1}, t^{\gamma_2}, \dots, t^{\gamma_p} \right) A_{p+1}^{-1} \left( 1, t^{\gamma_1}, t^{\gamma_2}, \dots, t^{\gamma_p} \right)' \to 0
+\]
+
+\subsection*{Conclusion of the Cauchy Generalization}
+We have extended the result of the Hilbert matrix to the case where the regressors are \( t^{\gamma_k} \) with \( \gamma_k > 0 \). After diagonal scaling, \( A_{p+1} \) behaves asymptotically like the Cauchy matrix \( C \), with lower-order terms decaying at a rate of \( \mathcal{O}(T^{-1}) \). Therefore, the scaled estimators \( \beta^* \) satisfy:
+\[
+\left( T^{\gamma_1 + 1/2} \left( \hat{\beta}_0 - \beta_{\text{true},0} \right), \dots, T^{\gamma_p + 1/2} \left( \hat{\beta}_p - \beta_{\text{true},p} \right) \right) \to N(0, C^{-1})
+\]
+where \( C^{-1} \) governs the asymptotic covariance of the estimators.
+\end{document}

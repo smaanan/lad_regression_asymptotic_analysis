@@ -1,0 +1,54 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage[margin=2cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\title{\textbf{Proof of Uniform Decay of Lower Order Terms}}
+\author{}
+\date{}
+
+\begin{document}
+	\maketitle
+	\noindent
+	Each element of \( A_{p+1} \) is given by:
+	\[
+	A_{p+1}[i,j] = \sum_{t=1}^{T} t^{i+j-2}
+	\]
+	Using the known approximation for the sums of powers of integers:
+	\[
+	S_k = \sum_{t=1}^{T} t^k \sim \frac{T^{k+1}}{k+1} + \mathcal{O}(T^k)
+	\]
+	we can approximate each element of \( A_{p+1} \) as:
+	\[
+	A_{p+1}[i,j] \sim \frac{T^{i+j-1}}{i+j-1} + \mathcal{O}(T^{i+j-2})
+	\]
+	We apply diagonal scaling as follows:
+	\[
+	\text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) A_{p+1} \text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2})
+	\]
+	Each element of the scaled matrix is:
+	\[
+	T^{-(i+j-1)} A_{p+1}[i,j]
+	\]
+	Substituting the approximation for \( A_{p+1}[i,j] \), we get:
+	\[
+	T^{-(i+j-1)} \left( \frac{T^{i+j-1}}{i+j-1} + \mathcal{O}(T^{i+j-2}) \right)
+	\]
+	Simplifying the leading term:
+	\[
+	T^{-(i+j-1)} \frac{T^{i+j-1}}{i+j-1} = \frac{1}{i+j-1}
+	\]
+	which corresponds to the element \( H[i,j] \) of the Hilbert matrix \( H \).\\
+	The lower-order terms \( \mathcal{O}(T^{i+j-2}) \) are scaled as:
+	\[
+	T^{-(i+j-1)} \mathcal{O}(T^{i+j-2}) = \mathcal{O}(T^{-1})
+	\]
+	
+	\section*{Conclusion}
+	This shows that, after diagonal scaling, the matrix \( A_{p+1} \) behaves asymptotically like the Hilbert matrix \( H \), with the lower-order terms uniformly decaying at a rate of \( \mathcal{O}(1/T) \). This result confirms the original assumption that:
+	\[
+	\text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) A_{p+1} \text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) \sim H + \mathcal{O}(1/T)
+	\]
+	This uniform decay rate plays a key role in verifying Pollard’s condition and establishing the asymptotic properties of the rescaled estimators.
+	
+\end{document}

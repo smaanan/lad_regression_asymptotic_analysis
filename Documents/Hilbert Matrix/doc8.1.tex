@@ -1,0 +1,81 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage[margin=2cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\title{\textbf{Verifying Pollard Condition via Hilbert Approximation}}
+\author{}
+\date{}
+
+\begin{document}
+	\maketitle
+	\noindent
+	From the structure of the sums \( S_k = \sum_{t=1}^{T} t^k \), we approximate:
+	\[
+	S_k \sim \frac{T^{k+1}}{k+1} + \mathcal{O}(T^k)
+	\]
+	Thus, the matrix \( A_{p+1} = X_{p+1}^{\prime} X_{p+1} \) is composed of these sums \( S_k \), and its elements can be approximated for large \( T \) as:
+	\[
+	A_{p+1}[i, j] \sim \frac{T^{i+j-1}}{i+j-1} + \mathcal{O}\left(T^{i+j-2}\right)
+	\]
+	We apply diagonal scaling as follows:
+	\[
+	\text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) A_{p+1} \text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2})
+	\]
+	Each element of the scaled matrix is:
+	\[
+	T^{-(i+j-1)} A_{p+1}[i,j]
+	\]
+	Substituting the approximation for \( A_{p+1}[i,j] \), we get:
+	\[
+	T^{-(i+j-1)} \left( \frac{T^{i+j-1}}{i+j-1} + \mathcal{O}(T^{i+j-2}) \right)
+	\]
+	Simplifying the leading term:
+	\[
+	T^{-(i+j-1)} \frac{T^{i+j-1}}{i+j-1} = \frac{1}{i+j-1}
+	\]
+	which corresponds to the element \( H[i,j] \) of the Hilbert matrix \( H \).\\
+	The lower-order terms \( \mathcal{O}(T^{i+j-2}) \) are scaled as:
+	\[
+	T^{-(i+j-1)} \mathcal{O}(T^{i+j-2}) = \mathcal{O}(T^{-1})
+	\]
+	Thus, we have the result:
+	\[
+	\text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) A_{p+1} \text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) \sim H + \mathcal{O}(T^{-1})
+	\]
+	Now, let's verify Pollard's condition:
+	\[
+	\max _{t=1, \ldots, T} \left(1, t, t^2, \ldots, t^p\right) A_{p+1}^{-1} \left(1, t, t^2, \ldots, t^p\right)^{\prime} \rightarrow 0 \quad \text{as} \quad T \rightarrow \infty
+	\]
+	Substitute the approximation of \( A_{p+1}^{-1} \):
+	\[
+	A_{p+1}^{-1} \approx \text{diag}\left(T^{-1/2}, \dots, T^{-p-1/2}\right) H^{-1} \text{diag}\left(T^{-1/2}, \dots, T^{-p-1/2}\right) + \mathcal{O}(T^{-1})
+	\]
+	Now, substitute this into the quadratic form:
+	\[
+	\left(1, t, \ldots, t^p\right) A_{p+1}^{-1} \left(1, t, \ldots, t^p\right)^{\prime}
+	\]
+	This expression becomes:
+	\begin{multline*}
+		\left(1, t, \ldots, t^p\right) \text{diag}(T^{-1/2}, \ldots, T^{-p-1/2}) H^{-1} \text{diag}(T^{-1/2}, \ldots, T^{-p-1/2}) \left(1, t, \ldots, t^p\right)^{\prime} \\
+		+ \mathcal{O}(T^{-1})
+	\end{multline*}
+	Let \( v_t = \left(1, t, \ldots, t^p\right) \). We can rewrite this as:
+	\[
+	v_t^{\prime} \text{diag}(T^{-1}, T^{-3}, \dots, T^{-(2p+1)}) H^{-1} v_t + \mathcal{O}(T^{-1})
+	\]
+	Expanding the quadratic form in terms of \( H^{-1}[i,j] \), we get:
+	\[
+	\sum_{i,j=0}^p H^{-1}[i,j] t^i t^j T^{-(i+j+1)} + \mathcal{O}(T^{-1})
+	\]
+	Since \( H^{-1} \) is fixed and the powers \( t^i t^j \) grow more slowly compared to the decay in \( T^{-(i+j+1)} \), each term in the summation is dominated by the decay of \( T^{-(i+j+1)} \) as \( T \to \infty \). Thus, Pollard's condition is satisfied:
+	\[
+	\max _{t=1, \ldots, T} \left(1, t, \ldots, t^p\right) A_{p+1}^{-1} \left(1, t, \ldots, t^p\right)^{\prime} \rightarrow 0
+	\]
+	\section*{Conclusion}
+	Thus, Pollard's condition holds with \( A_{p+1} \) behaving asymptotically like the Hilbert matrix \( H \) after diagonal scaling, and the lower-order terms decaying at a rate of \( \mathcal{O}(T^{-1}) \). Therefore, the scaled estimators \( \beta^* \) satisfy:
+	\[
+	\left(T^{1/2} \left( \hat{\beta}_0 - \beta_{\text{true},0} \right), \dots, T^{(2p+1)/2} \left( \hat{\beta}_p - \beta_{\text{true},p} \right)\right) \to N(0, H^{-1})
+	\]
+	where \( H^{-1} \) governs the asymptotic covariance of the estimators.
+\end{document}

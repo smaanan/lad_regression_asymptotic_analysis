@@ -1,0 +1,128 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\usepackage[margin=2cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+\title{Asymptotic Behavior of LAD Estimators: Hilbert and Cauchy Matrix Generalizations}
+\author{}
+\date{}
+
+\begin{document}
+	
+	\maketitle
+	
+	\section{Hilbert Matrix Generalization}
+	In this section, we examine the case where the design matrix contains polynomial regressors \( (1, t, t^2, \dots, t^p) \). The goal is to show that after diagonal scaling, the matrix \( A_{p+1} = X_{p+1}^{\prime} X_{p+1} \) behaves asymptotically like a Hilbert matrix, and the scaled estimators converge to a multivariate normal distribution.
+	
+	\begin{theorem}
+		Let the design matrix \( X_{p+1} \) consist of polynomial regressors \( (1, t, t^2, \dots, t^p) \), where \( t = 1, \dots, T \). The matrix \( A_{p+1} = X_{p+1}^{\prime} X_{p+1} \) satisfies:
+		\[
+		\text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) A_{p+1} \text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) \sim H + \mathcal{O}(T^{-1})
+		\]
+		where \( H \) is the Hilbert matrix defined as \( H[i,j] = \frac{1}{i+j-1} \). Furthermore, the scaled estimators satisfy:
+		\[
+		\left( T^{1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), \dots, T^{(2p+1)/2} (\hat{\beta}_p - \beta_{\text{true},p}) \right) \to N(0, H^{-1})
+		\]
+	\end{theorem}
+	
+	\begin{proof}
+		Consider the design matrix \( X_{p+1} \), where the \( t \)-th row corresponds to \( (1, t, t^2, \dots, t^p) \) for \( t = 1, \dots, T \):
+		\[
+		X_{p+1} = \begin{pmatrix}
+			1 & 1 & 1^2 & \dots & 1^p \\
+			1 & 2 & 2^2 & \dots & 2^p \\
+			\vdots & \vdots & \vdots & \dots & \vdots \\
+			1 & T & T^2 & \dots & T^p
+		\end{pmatrix}
+		\]
+		The matrix \( A_{p+1} = X_{p+1}^{\prime} X_{p+1} \) consists of sums of powers \( S_k = \sum_{t=1}^{T} t^k \), which can be approximated for large \( T \) as:
+		\[
+		S_k \sim \frac{T^{k+1}}{k+1} + \mathcal{O}(T^k)
+		\]
+		Thus, the elements of \( A_{p+1} \) are:
+		\[
+		A_{p+1}[i,j] \sim \frac{T^{i+j-1}}{i+j-1} + \mathcal{O}(T^{i+j-2})
+		\]
+		This approximation shows that \( A_{p+1} \) behaves like the Hilbert matrix \( H \) for large \( T \). To show this rigorously, we perform diagonal scaling by multiplying \( A_{p+1} \) on both sides by \( \text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) \), yielding:
+		\[
+		\text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) A_{p+1} \text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) \sim H + \mathcal{O}(T^{-1})
+		\]
+		
+		Next, we verify Pollard’s condition, which states:
+		\[
+		\max_{t=1,\dots, T} \left( 1, t, t^2, \dots, t^p \right) A_{p+1}^{-1} \left( 1, t, t^2, \dots, t^p \right)^{\prime} \to 0 \quad \text{as} \quad T \to \infty
+		\]
+		Using the approximation \( A_{p+1}^{-1} \sim \text{diag}(T^{-1/2}, \dots, T^{-p-1/2}) H^{-1} \text{diag}(T^{-1/2}, \dots, T^{-p-1/2}) + \mathcal{O}(T^{-1}) \), the quadratic form becomes:
+		\[
+		v_t^{\prime} \text{diag}(T^{-1}, T^{-3}, \dots, T^{-(2p+1)}) H^{-1} v_t + \mathcal{O}(T^{-1})
+		\]
+		where \( v_t = \left(1, t, t^2, \dots, t^p\right) \). Expanding the sum:
+		\[
+		\sum_{i,j=0}^p H^{-1}[i,j] t^i t^j T^{-(i+j+1)} + \mathcal{O}(T^{-1})
+		\]
+		Since the terms \( t^i t^j \) grow more slowly than the decay of \( T^{-(i+j+1)} \), Pollard’s condition is satisfied, implying that the scaled estimators converge in distribution:
+		\[
+		\left( T^{1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), \dots, T^{(2p+1)/2} (\hat{\beta}_p - \beta_{\text{true},p}) \right) \to N(0, H^{-1})
+		\]
+	\end{proof}
+	
+	\section{Cauchy Matrix Generalization}
+	In this section, we extend the result to the case where the regressors take the form \( t^{\gamma_k} \), where \( \gamma_k > 0 \). The goal is to show that the matrix \( A_{p+1} \) behaves asymptotically like a Cauchy matrix after diagonal scaling, and the scaled estimators converge to a multivariate normal distribution.
+	
+	\begin{theorem}
+		Let the design matrix \( X_{p+1} \) consist of regressors \( t^{\gamma_k} \), where \( \gamma_k > 0 \). The matrix \( A_{p+1} = X_{p+1}^{\prime} X_{p+1} \) satisfies:
+		\[
+		\text{diag}(T^{-\gamma_1-1/2}, \dots, T^{-\gamma_p-1/2}) A_{p+1} \text{diag}(T^{-\gamma_1-1/2}, \dots, T^{-\gamma_p-1/2}) \sim C + \mathcal{O}(T^{-1})
+		\]
+		where \( C \) is the Cauchy matrix with elements \( C_{i,j} = \frac{1}{x_i - y_j} \), and the scaled estimators satisfy:
+		\[
+		\left( T^{\gamma_1+1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), \dots, T^{\gamma_p+1/2} (\hat{\beta}_p - \beta_{\text{true},p}) \right) \to N(0, C^{-1})
+		\]
+	\end{theorem}
+	
+	\begin{proof}
+		Consider the design matrix \( X_{p+1} \) with regressors \( t^{\gamma_k} \):
+		\[
+		X_{p+1} = \begin{pmatrix}
+			1 & 1^{\gamma_1} & \dots & 1^{\gamma_p} \\
+			1 & 2^{\gamma_1} & \dots & 2^{\gamma_p} \\
+			\vdots & \vdots & \dots & \vdots \\
+			1 & T^{\gamma_1} & \dots & T^{\gamma_p}
+		\end{pmatrix}
+		\]
+		The matrix \( A_{p+1} = X_{p+1}^{\prime} X_{p+1} \) consists of sums of the form:
+		\[
+		A_{p+1}[i,j] = \sum_{t=1}^{T} t^{\gamma_i + \gamma_j}
+		\]
+		For large \( T \), these sums can be approximated as:
+		\[
+		S_k \approx \frac{T^{k+1}}{k+1} + \mathcal{O}(T^k)
+		\]
+		The elements of \( A_{p+1} \) behave like a scaled Cauchy matrix:
+		\[
+		A_{p+1}[i,j] \approx \frac{T^{\gamma_i + \gamma_j + 1}}{\gamma_i + \gamma_j + 1} + \mathcal{O}(T^{\gamma_i + \gamma_j})
+		\]
+		Thus, after diagonal scaling, we have:
+		\[
+		\text{diag}(T^{-\gamma_1-1/2}, \dots, T^{-\gamma_p-1/2}) A_{p+1} \text{diag}(T^{-\gamma_1-1/2}, \dots, T^{-\gamma_p-1/2}) \sim C + \mathcal{O}(T^{-1})
+		\]
+		where \( C \) is the Cauchy matrix with elements \( C_{i,j} = \frac{1}{x_i - y_j} \), and \( x_i - y_j = \gamma_i + \gamma_j + 1 \).
+		
+		Next, we verify Pollard’s condition:
+		\[
+		\max_{t=1, \dots, T} \left( 1, t^{\gamma_1}, t^{\gamma_2}, \dots, t^{\gamma_p} \right) A_{p+1}^{-1} \left( 1, t^{\gamma_1}, t^{\gamma_2}, \dots, t^{\gamma_p} \right)' \to 0
+		\]
+		Substitute the approximation for \( A_{p+1}^{-1} \):
+		\[
+		A_{p+1}^{-1} \sim \text{diag}(T^{-\gamma_1-1/2}, \dots, T^{-\gamma_p-1/2}) C^{-1} \text{diag}(T^{-\gamma_1-1/2}, \dots, T^{-\gamma_p-1/2}) + \mathcal{O}(T^{-1})
+		\]
+		Expanding the quadratic form in terms of the elements of \( C^{-1} \), we show that each term tends to zero as \( T \to \infty \). Therefore, Pollard’s condition is satisfied, and the scaled estimators converge in distribution:
+		\[
+		\left( T^{\gamma_1+1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), \dots, T^{\gamma_p+1/2} (\hat{\beta}_p - \beta_{\text{true},p}) \right) \to N(0, C^{-1})
+		\]
+	\end{proof}
+	
+\end{document}

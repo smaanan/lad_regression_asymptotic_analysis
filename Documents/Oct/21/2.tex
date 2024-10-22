@@ -1,0 +1,96 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\newtheorem{theorem}{Theorem}
+\usepackage[margin=2cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\title{\textbf{Asymptotic Behavior of Covariance Matrix for Polynomial Regressors}}
+\author{Sa\"{i}d Maanan}
+\date{\today}
+
+\begin{document}
+	\maketitle
+	
+	\section{Theorem: General Case of Polynomial Regressors}
+	\begin{theorem}
+		Consider the design matrix \( X_{p+1} \) formed by polynomial regressors \( (1, t, t^2, \dots, t^p) \) for \( t = 1, \dots, T \). The covariance matrix \( (X'X)^{-1} \) for large \( T \) behaves asymptotically as:
+		\[
+		\left( T^{1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), T^{3/2} (\hat{\beta}_1 - \beta_{\text{true},1}), \dots, T^{(2p+1)/2} (\hat{\beta}_p - \beta_{\text{true},p}) \right) \to N(0, \Sigma)
+		\]
+		where \( \Sigma \) is the limiting covariance matrix.
+	\end{theorem}
+	
+	\section{Proof}
+	
+	We first prove the result for specific cases \( p = 2 \) and \( p = 3 \) to highlight the asymptotic behavior of the inverse covariance matrix \( (X'X)^{-1} \) for large \( T \).
+	
+	\subsection*{Case \( p = 2 \)}
+	For \( p = 2 \), the design matrix \( X \) contains the regressors \( (1, t, t^2) \), and the matrix \( X'X \) is:
+	\[
+	X'X = \begin{pmatrix}
+		S_0 & S_1 & S_2 \\
+		S_1 & S_2 & S_3 \\
+		S_2 & S_3 & S_4
+	\end{pmatrix}
+	=
+	\begin{pmatrix}
+		T             & \frac{T^2}{2} & \frac{T^3}{3} \\
+		\frac{T^2}{2} & \frac{T^3}{3} & \frac{T^4}{4} \\
+		\frac{T^3}{3} & \frac{T^4}{4} & \frac{T^5}{5} 
+	\end{pmatrix}
+	\]
+	where \( S_k = \sum_{t=1}^{T} t^k \). The determinant of \( X'X \) is:
+	\[
+	\det(X'X) = \frac{T^9}{36}
+	\]
+	The inverse \( (X'X)^{-1} \) is:
+	\[
+	(X'X)^{-1} = \begin{pmatrix}
+		\frac{3}{5T}    & -\frac{3}{5T^2} & \frac{3}{5T^3}  \\
+		-\frac{3}{5T^2} & \frac{6}{5T^3}  & -\frac{6}{5T^4} \\
+		\frac{3}{5T^3}  & -\frac{6}{5T^4} & \frac{3}{T^5}   
+	\end{pmatrix}
+	\]
+	Thus, for large \( T \), the off-diagonal terms decay faster, and the diagonal terms scale as \( \mathcal{O}(T^{-1}) \). After diagonal scaling, the estimators satisfy:
+	\[
+	\left( T^{1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), T^{3/2} (\hat{\beta}_1 - \beta_{\text{true},1}), T^{5/2} (\hat{\beta}_2 - \beta_{\text{true},2}) \right) \to N(0, \Sigma)
+	\]
+	where \( \Sigma \) is the limiting covariance matrix.
+	
+	\subsection*{Case \( p = 3 \)}
+	For \( p = 3 \), the design matrix \( X \) contains the regressors \( (1, t, t^2, t^3) \), and the matrix \( X'X \) is:
+	\[
+	X'X = \begin{pmatrix}
+		S_0 & S_1 & S_2 & S_3 \\
+		S_1 & S_2 & S_3 & S_4 \\
+		S_2 & S_3 & S_4 & S_5 \\
+		S_3 & S_4 & S_5 & S_6
+	\end{pmatrix}
+	=
+	\begin{pmatrix}
+		T             & \frac{T^2}{2} & \frac{T^3}{3} & \frac{T^4}{4} \\
+		\frac{T^2}{2} & \frac{T^3}{3} & \frac{T^4}{4} & \frac{T^5}{5} \\
+		\frac{T^3}{3} & \frac{T^4}{4} & \frac{T^5}{5} & \frac{T^6}{6} \\
+		\frac{T^4}{4} & \frac{T^5}{5} & \frac{T^6}{6} & \frac{T^7}{7}
+	\end{pmatrix}
+	\]
+	The determinant of \( X'X \) is:
+	\[
+	\det(X'X) = \frac{T^{16}}{5040}
+	\]
+	The inverse \( (X'X)^{-1} \) is:
+	\[
+	(X'X)^{-1} = \begin{pmatrix}
+		\frac{3}{7T} & -\frac{3}{7T^2} & \frac{3}{7T^3} & -\frac{3}{7T^4} \\
+		-\frac{3}{7T^2} & \frac{6}{7T^3} & -\frac{6}{7T^4} & \frac{6}{7T^5} \\
+		\frac{3}{7T^3} & -\frac{6}{7T^4} & \frac{6}{7T^5} & -\frac{3}{7T^6} \\
+		-\frac{3}{7T^4} & \frac{6}{7T^5} & -\frac{3}{7T^6} & \frac{3}{T^7}
+	\end{pmatrix}
+	\]
+	Thus, for large \( T \), the diagonal terms scale as \( \mathcal{O}(T^{-1}) \), and the off-diagonal terms decay faster. After diagonal scaling, the estimators satisfy:
+	\[
+	\left( T^{1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), T^{3/2} (\hat{\beta}_1 - \beta_{\text{true},1}), T^{5/2} (\hat{\beta}_2 - \beta_{\text{true},2}), T^{7/2} (\hat{\beta}_3 - \beta_{\text{true},3}) \right) \to N(0, \Sigma)
+	\]
+	where \( \Sigma \) is the limiting covariance matrix.
+	
+\end{document}

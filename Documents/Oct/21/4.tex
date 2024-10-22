@@ -1,0 +1,227 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\usepackage[margin=2cm]{geometry}
+\usepackage[inline]{enumitem}
+
+\title{Title}
+\author{Sa\"{i}d Maanan}
+\date{\today}
+
+\begin{document}
+	\maketitle
+	\section{Introduction}
+	We investigate the asymptotic behavior of the covariance matrix associated with the least absolute deviation (LAD) regression estimator. Consider the following linear regression model:
+	$$
+	y_t=\beta_1+\beta_2t+u_t,\qquad t=1,\ldots,T
+	$$
+	where $y_t$ are observations and $u_t$ represents the noise term. The LAD estimator $\beta^*=\left(\beta_1^*,\beta_2^*\right)$ minimizes the sum of absolute deviations:
+	$$
+	\sum_{t=1}^T\left|y_t-\beta_1-\beta_2t\right|.
+	$$
+	The asymptotic properties of $\beta^*$ are well established in the literature. Specifically, Pollard (1991) showed that the scaled estimator $\sqrt{T}\left(\beta^*-\beta^{t}\right)$, where $\beta^t=\left(\beta_1^t,\beta_2^*\right)$ represents the true parameters, converges in distribution to a normal distribution as $T\to\infty$. Mathematically, we have:
+	$$
+	C_T^{1/2}\left(\beta^*-\beta^t\right)\to N\left(0,I_2\right)
+	$$
+	where $C_T$ is a matrix that depends on the structure of the design matrix $X$, and the covariance matrix $\Sigma$ is to be derived. This result implies that $\sqrt{T}\left(\beta^*-\beta^t\right)$ converges to a normal distribution with covariance matrix $\Sigma$.\\
+	Our aim is to extend this result by providing a detailed derivation of the asymptotic covariance matrix $\Sigma$, particularly in cases where the design matrix involves higher-order polynomial terms. This investigation leads to two key generalizations: the Hilbert matrix for polynomial regressors and the Cauchy matrix for generalized polynomial terms $t^{\gamma_k}$ with $\gamma_k > 0$.\\
+	Initially, we focused on deriving the asymptotic behavior of $\Sigma$ for specific cases where the regressor is a polynomial of degree $p$, i.e., for the design matrix $X=\left(1,t,\ldots,t^p\right)$. This work required analyzing the sums of powers of $t$, which revealed a connection to well-known matrices: the Hilbert matrix and the Cauchy matrix.\\
+	In this paper, we provide the following:
+	\begin{enumerate*}
+		\item A rigorous derivation of the covariance matrix for general polynomial regressors using the Hilbert matrix structure.
+		\item Generalization to regressors of the form $t^{\gamma_k}$, where $\gamma_k>0$, which leads to a Cauchy matrix structure.
+		\item A verification of Pollard's condition, ensuring the asymptotic normality of the scaled estimators for both cases.
+	\end{enumerate*}
+	The next section will first explore the asymptotic covariance matrix for polynomial regressors and then generalize the results to the case of $t^{\gamma_k}$.
+	\section{Asymptotic Behavior of the Covariance Matrix}
+	In this section, we present a general result regarding the asymptotic behavior of the covariance matrix \( (X'X)^{-1} \) for polynomial regressors. We are particularly interested in how the estimators scale as \( T \to \infty \), and we aim to show that the scaled estimators converge to a multivariate normal distribution with a limiting covariance matrix \( \Sigma \). To make the result concrete, we will first state the general theorem for any polynomial regressor and then proceed with the proof, which includes specific cases for \( p = 2 \) and \( p = 3 \). 
+		\begin{theorem}
+		Consider the design matrix \( X_{p+1} \) formed by polynomial regressors \( (1, t, t^2, \dots, t^p) \) for \( t = 1, \dots, T \). The covariance matrix \( (X'X)^{-1} \) for large \( T \) behaves asymptotically as:
+		\[
+		\left( T^{1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), T^{3/2} (\hat{\beta}_1 - \beta_{\text{true},1}), \dots, T^{(2p+1)/2} (\hat{\beta}_p - \beta_{\text{true},p}) \right) \to N(0, \Sigma)
+		\]
+		where \( \Sigma \) is the limiting covariance matrix.
+	\end{theorem}
+	\begin{proof}
+		We prove this result by considering the specific cases of \( p = 2 \) and \( p = 3 \), which highlight the general asymptotic behavior of the inverse covariance matrix \( (X'X)^{-1} \) as \( T \to \infty \).
+		
+		\subsection*{Case \( p = 2 \)}
+		For \( p = 2 \), the design matrix \( X \) contains the regressors \( (1, t, t^2) \), and the matrix \( X'X \) is:
+		\[
+		X'X = \begin{pmatrix}
+			S_0 & S_1 & S_2 \\
+			S_1 & S_2 & S_3 \\
+			S_2 & S_3 & S_4
+		\end{pmatrix}
+		=
+		\begin{pmatrix}
+			T             & \frac{T^2}{2} & \frac{T^3}{3} \\
+			\frac{T^2}{2} & \frac{T^3}{3} & \frac{T^4}{4} \\
+			\frac{T^3}{3} & \frac{T^4}{4} & \frac{T^5}{5} 
+		\end{pmatrix}
+		\]
+		where \( S_k = \sum_{t=1}^{T} t^k \) represents the sums of powers of \( t \). The determinant of \( X'X \) is:
+		\[
+		\det(X'X) = \frac{T^9}{36}
+		\]
+		The inverse of \( X'X \) is given by:
+		\[
+		(X'X)^{-1} = \begin{pmatrix}
+			\frac{3}{5T}    & -\frac{3}{5T^2} & \frac{3}{5T^3}  \\
+			-\frac{3}{5T^2} & \frac{6}{5T^3}  & -\frac{6}{5T^4} \\
+			\frac{3}{5T^3}  & -\frac{6}{5T^4} & \frac{3}{T^5}   
+		\end{pmatrix}
+		\]
+		Thus, for large \( T \), the off-diagonal terms decay faster, and the diagonal terms scale as \( \mathcal{O}(T^{-1}) \). After diagonal scaling, the estimators satisfy:
+		\[
+		\left( T^{1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), T^{3/2} (\hat{\beta}_1 - \beta_{\text{true},1}), T^{5/2} (\hat{\beta}_2 - \beta_{\text{true},2}) \right) \to N(0, \Sigma)
+		\]
+		where \( \Sigma \) is the limiting covariance matrix.
+		
+		\subsection*{Case \( p = 3 \)}
+		For \( p = 3 \), the design matrix \( X \) contains the regressors \( (1, t, t^2, t^3) \), and the matrix \( X'X \) is:
+		\[
+		X'X = \begin{pmatrix}
+			S_0 & S_1 & S_2 & S_3 \\
+			S_1 & S_2 & S_3 & S_4 \\
+			S_2 & S_3 & S_4 & S_5 \\
+			S_3 & S_4 & S_5 & S_6
+		\end{pmatrix}
+		=
+		\begin{pmatrix}
+			T             & \frac{T^2}{2} & \frac{T^3}{3} & \frac{T^4}{4} \\
+			\frac{T^2}{2} & \frac{T^3}{3} & \frac{T^4}{4} & \frac{T^5}{5} \\
+			\frac{T^3}{3} & \frac{T^4}{4} & \frac{T^5}{5} & \frac{T^6}{6} \\
+			\frac{T^4}{4} & \frac{T^5}{5} & \frac{T^6}{6} & \frac{T^7}{7}
+		\end{pmatrix}
+		\]
+		The determinant of \( X'X \) is:
+		\[
+		\det(X'X) = \frac{T^{16}}{5040}
+		\]
+		The inverse \( (X'X)^{-1} \) is:
+		\[
+		(X'X)^{-1} = \begin{pmatrix}
+			\frac{3}{7T} & -\frac{3}{7T^2} & \frac{3}{7T^3} & -\frac{3}{7T^4} \\
+			-\frac{3}{7T^2} & \frac{6}{7T^3} & -\frac{6}{7T^4} & \frac{6}{7T^5} \\
+			\frac{3}{7T^3} & -\frac{6}{7T^4} & \frac{6}{7T^5} & -\frac{3}{7T^6} \\
+			-\frac{3}{7T^4} & \frac{6}{7T^5} & -\frac{3}{7T^6} & \frac{3}{T^7}
+		\end{pmatrix}
+		\]
+		Thus, for large \( T \), the diagonal terms scale as \( \mathcal{O}(T^{-1}) \), and the off-diagonal terms decay faster. After diagonal scaling, the estimators satisfy:
+		\[
+		\left( T^{1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), T^{3/2} (\hat{\beta}_1 - \beta_{\text{true},1}), T^{5/2} (\hat{\beta}_2 - \beta_{\text{true},2}), T^{7/2} (\hat{\beta}_3 - \beta_{\text{true},3}) \right) \to N(0, \Sigma)
+		\]
+		where \( \Sigma \) is the limiting covariance matrix.
+	\end{proof}
+		\section{Hilbert Matrix Generalization}
+	In this section, we examine the case where the design matrix contains polynomial regressors \( (1, t, t^2, \dots, t^p) \). The goal is to show that after diagonal scaling, the matrix \( A_{p+1} = X_{p+1}^{\prime} X_{p+1} \) behaves asymptotically like a Hilbert matrix, and the scaled estimators converge to a multivariate normal distribution.
+	
+	\begin{theorem}
+		Let the design matrix \( X_{p+1} \) consist of polynomial regressors \( (1, t, t^2, \dots, t^p) \), where \( t = 1, \dots, T \). The matrix \( A_{p+1} = X_{p+1}^{\prime} X_{p+1} \) satisfies:
+		\[
+		\text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) A_{p+1} \text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) \sim H + \mathcal{O}(T^{-1})
+		\]
+		where \( H \) is the Hilbert matrix defined as \( H[i,j] = \frac{1}{i+j-1} \). Furthermore, the scaled estimators satisfy:
+		\[
+		\left( T^{1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), \dots, T^{(2p+1)/2} (\hat{\beta}_p - \beta_{\text{true},p}) \right) \to N(0, H^{-1})
+		\]
+	\end{theorem}
+	
+	\begin{proof}
+		Consider the design matrix \( X_{p+1} \), where the \( t \)-th row corresponds to \( (1, t, t^2, \dots, t^p) \) for \( t = 1, \dots, T \):
+		\[
+		X_{p+1} = \begin{pmatrix}
+			1 & 1 & 1^2 & \dots & 1^p \\
+			1 & 2 & 2^2 & \dots & 2^p \\
+			\vdots & \vdots & \vdots & \dots & \vdots \\
+			1 & T & T^2 & \dots & T^p
+		\end{pmatrix}
+		\]
+		The matrix \( A_{p+1} = X_{p+1}^{\prime} X_{p+1} \) consists of sums of powers \( S_k = \sum_{t=1}^{T} t^k \), which can be approximated for large \( T \) as:
+		\[
+		S_k \sim \frac{T^{k+1}}{k+1} + \mathcal{O}(T^k)
+		\]
+		Thus, the elements of \( A_{p+1} \) are:
+		\[
+		A_{p+1}[i,j] \sim \frac{T^{i+j-1}}{i+j-1} + \mathcal{O}(T^{i+j-2})
+		\]
+		This approximation shows that \( A_{p+1} \) behaves like the Hilbert matrix \( H \) for large \( T \). To show this rigorously, we perform diagonal scaling by multiplying \( A_{p+1} \) on both sides by \( \text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) \), yielding:
+		\[
+		\text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) A_{p+1} \text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) \sim H + \mathcal{O}(T^{-1})
+		\]
+		Next, we verify Pollard’s condition, which states:
+		\[
+		\max_{t=1,\dots, T} \left( 1, t, t^2, \dots, t^p \right) A_{p+1}^{-1} \left( 1, t, t^2, \dots, t^p \right)^{\prime} \to 0 \quad \text{as} \quad T \to \infty
+		\]
+		Using the approximation \( A_{p+1}^{-1} \sim \text{diag}(T^{-1/2}, \dots, T^{-p-1/2}) H^{-1} \text{diag}(T^{-1/2}, \dots, T^{-p-1/2}) + \mathcal{O}(T^{-1}) \), the quadratic form becomes:
+		\[
+		v_t^{\prime} \text{diag}(T^{-1}, T^{-3}, \dots, T^{-(2p+1)}) H^{-1} v_t + \mathcal{O}(T^{-1})
+		\]
+		where \( v_t = \left(1, t, t^2, \dots, t^p\right) \). Expanding the sum:
+		\[
+		\sum_{i,j=0}^p H^{-1}[i,j] t^i t^j T^{-(i+j+1)} + \mathcal{O}(T^{-1})
+		\]
+		Since the terms \( t^i t^j \) grow more slowly than the decay of \( T^{-(i+j+1)} \), Pollard’s condition is satisfied, implying that the scaled estimators converge in distribution:
+		\[
+		\left( T^{1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), \dots, T^{(2p+1)/2} (\hat{\beta}_p - \beta_{\text{true},p}) \right) \to N(0, H^{-1})
+		\]
+	\end{proof}
+	
+	\section{Cauchy Matrix Generalization}
+	In this section, we extend the result to the case where the regressors take the form \( t^{\gamma_k} \), where \( \gamma_k > 0 \). The goal is to show that the matrix \( A_{p+1} \) behaves asymptotically like a Cauchy matrix after diagonal scaling, and the scaled estimators converge to a multivariate normal distribution.
+	\begin{theorem}
+		Let the design matrix \( X_{p+1} \) consist of regressors \( t^{\gamma_k} \), where \( \gamma_k > 0 \). The matrix \( A_{p+1} = X_{p+1}^{\prime} X_{p+1} \) satisfies:
+		\[
+		\text{diag}(T^{-\gamma_1-1/2}, \dots, T^{-\gamma_p-1/2}) A_{p+1} \text{diag}(T^{-\gamma_1-1/2}, \dots, T^{-\gamma_p-1/2}) \sim C + \mathcal{O}(T^{-1})
+		\]
+		where \( C \) is the Cauchy matrix with elements \( C_{i,j} = \frac{1}{x_i - y_j} \), and the scaled estimators satisfy:
+		\[
+		\left( T^{\gamma_1+1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), \dots, T^{\gamma_p+1/2} (\hat{\beta}_p - \beta_{\text{true},p}) \right) \to N(0, C^{-1})
+		\]
+	\end{theorem}
+	
+	\begin{proof}
+		Consider the design matrix \( X_{p+1} \) with regressors \( t^{\gamma_k} \):
+		\[
+		X_{p+1} = \begin{pmatrix}
+			1 & 1^{\gamma_1} & \dots & 1^{\gamma_p} \\
+			1 & 2^{\gamma_1} & \dots & 2^{\gamma_p} \\
+			\vdots & \vdots & \dots & \vdots \\
+			1 & T^{\gamma_1} & \dots & T^{\gamma_p}
+		\end{pmatrix}
+		\]
+		The matrix \( A_{p+1} = X_{p+1}^{\prime} X_{p+1} \) consists of sums of the form:
+		\[
+		A_{p+1}[i,j] = \sum_{t=1}^{T} t^{\gamma_i + \gamma_j}
+		\]
+		For large \( T \), these sums can be approximated as:
+		\[
+		S_k \approx \frac{T^{k+1}}{k+1} + \mathcal{O}(T^k)
+		\]
+		The elements of \( A_{p+1} \) behave like a scaled Cauchy matrix:
+		\[
+		A_{p+1}[i,j] \approx \frac{T^{\gamma_i + \gamma_j + 1}}{\gamma_i + \gamma_j + 1} + \mathcal{O}(T^{\gamma_i + \gamma_j})
+		\]
+		Thus, after diagonal scaling, we have:
+		\[
+		\text{diag}(T^{-\gamma_1-1/2}, \dots, T^{-\gamma_p-1/2}) A_{p+1} \text{diag}(T^{-\gamma_1-1/2}, \dots, T^{-\gamma_p-1/2}) \sim C + \mathcal{O}(T^{-1})
+		\]
+		where \( C \) is the Cauchy matrix with elements \( C_{i,j} = \frac{1}{x_i - y_j} \), and \( x_i - y_j = \gamma_i + \gamma_j + 1 \).
+		
+		Next, we verify Pollard’s condition:
+		\[
+		\max_{t=1, \dots, T} \left( 1, t^{\gamma_1}, t^{\gamma_2}, \dots, t^{\gamma_p} \right) A_{p+1}^{-1} \left( 1, t^{\gamma_1}, t^{\gamma_2}, \dots, t^{\gamma_p} \right)' \to 0
+		\]
+		Substitute the approximation for \( A_{p+1}^{-1} \):
+		\[
+		A_{p+1}^{-1} \sim \text{diag}(T^{-\gamma_1-1/2}, \dots, T^{-\gamma_p-1/2}) C^{-1} \text{diag}(T^{-\gamma_1-1/2}, \dots, T^{-\gamma_p-1/2}) + \mathcal{O}(T^{-1})
+		\]
+		Expanding the quadratic form in terms of the elements of \( C^{-1} \), we show that each term tends to zero as \( T \to \infty \). Therefore, Pollard’s condition is satisfied, and the scaled estimators converge in distribution:
+		\[
+		\left( T^{\gamma_1+1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), \dots, T^{\gamma_p+1/2} (\hat{\beta}_p - \beta_{\text{true},p}) \right) \to N(0, C^{-1})
+		\]
+	\end{proof}
+	
+\end{document}

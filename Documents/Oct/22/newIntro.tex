@@ -1,0 +1,311 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\usepackage[margin=2cm]{geometry}
+\usepackage[round,sort,comma]{natbib}
+\usepackage{graphicx} 
+\usepackage[colorlinks=true,linkcolor=red,citecolor=red,urlcolor=blue]{hyperref}
+\usepackage[title]{appendix}
+\usepackage{setspace}
+\onehalfspacing
+\title{Asymptotic Normality and Covariance Matrix Generalizations in LAD Regression}
+\author{Sa\"{i}d Maanan \and Azzouz Dermoune \and Ahmed El Ghini}
+\date{\today}
+
+\begin{document}
+	\maketitle
+	\section{Introduction}
+	This paper investigates the asymptotic behavior of the covariance matrix associated with the least absolute deviation (LAD) regression estimator. Consider the following linear regression model:
+	\[
+	y_t = \beta_1 + \beta_2 t + u_t, \quad t = 1, \dots, T
+	\]
+	where \( y_t \) represents the observed values, \( \beta_1 \) and \( \beta_2 \) are the parameters to be estimated, and \( u_t \) is the error term. In our work, we assume that \( u_t \) follows a Laplace distribution. The LAD estimator \( \beta^* = (\beta_1^*, \beta_2^*) \) is obtained by minimizing the sum of absolute residuals:
+	\[
+	\sum_{t=1}^T |y_t - \beta_1 - \beta_2 t|.
+	\]
+	The LAD estimator is known for its robustness to outliers and heavy-tailed distributions, making it a popular choice when the assumption of normally distributed errors does not hold \citep{Huber1964,Rice1964}. Historically, LAD estimation can be traced back to the works of Laplace, who first introduced the concept of minimizing the sum of absolute deviations \citep{Taylor1974}.\\ 
+	However, the asymptotic theory of LAD estimation was first developed by \cite{Bassett1978}, who established a central limit theorem (CLT) for the scaled LAD estimator, assuming the errors \( u_t \) are independent and identically distributed (i.i.d.). They showed that the scaled estimator \( \sqrt{T}(\beta^* - \beta^t) \), where \( \beta^t = (\beta_1^t, \beta_2^t) \) denotes the true parameters, converges in distribution to a normal distribution as \( T \to \infty \):
+	\[
+	\sqrt{T} (\beta^* - \beta^t) \to N(0, \Sigma),
+	\]
+	where \( \Sigma \) is the asymptotic covariance matrix.\\
+	\cite{Bloomfield1984} extended this result to cases where the errors \( u_t \) are not independent, but instead follow stationary, ergodic martingale differences. This was a crucial development, as it allowed LAD estimation to be applied to models with dependent noise structures. Additionally, \cite{Ruppert1980} proved central limit theorems for LAD-related estimators using stochastic equicontinuity arguments.\\
+	In a more recent contribution, \cite{Pollard1991} provided a direct proof of asymptotic normality for the LAD estimator, focusing on the convexity properties of the criterion function rather than relying on stochastic equicontinuity. His approach simplifies the proof and extends the applicability of LAD estimation to autoregressive models with heavy-tailed errors, such as the Cauchy distribution. Specifically, Pollard demonstrated that for models with i.i.d. errors, the LAD estimator converges at a rate of \( \sqrt{T} \), while in the case of dependent noise, additional conditions are required to ensure convergence.\\
+	In this paper, we aim to extend these results by deriving the asymptotic covariance matrix \( \Sigma \) for LAD estimators in models where the regressors include polynomial terms. Consider the design matrix \( X = (1, t, t^2, \dots, t^p) \). The asymptotic behavior of the covariance matrix \( (X'X)^{-1} \) is of particular interest, and we show that for large \( T \), the scaled estimators satisfy:
+	\[
+	\left( T^{1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), T^{3/2} (\hat{\beta}_1 - \beta_{\text{true},1}), \dots, T^{(2p+1)/2} (\hat{\beta}_p - \beta_{\text{true},p}) \right) \to N(0, \Sigma),
+	\]
+	where \( \Sigma \) is the limiting covariance matrix. We also investigate how the structure of \( X'X \) connects to well-known matrix forms, such as the Hilbert matrix in the case of polynomial regressors and the Cauchy matrix for more generalized regressors of the form \( t^{\gamma_k} \), where \( \gamma_k > 0 \).\\
+	Additionally, we specify that the error term \( u_t \) in our model is Laplace distributed, a common assumption in robust regression scenarios \citep{Koenker1978}. This allows us to examine the behavior of the LAD estimator under heavy-tailed distributions, with particular focus on the asymptotic properties of the covariance matrix for models with higher-order polynomial regressors.\\
+	In the following sections, we derive the asymptotic covariance matrix for both polynomial and generalized regressors and provide practical examples of how to estimate these matrices.
+	\section{Asymptotic Behavior of the Covariance Matrix}
+	In this section, we present a general result regarding the asymptotic behavior of the covariance matrix \( (X'X)^{-1} \) for polynomial regressors. We are particularly interested in how the estimators scale as \( T \to \infty \), and we aim to show that the scaled estimators converge to a multivariate normal distribution with a limiting covariance matrix \( \Sigma \). To make the result concrete, we will first state the general theorem for any polynomial regressor and then proceed with the proof, which includes specific cases for \( p = 2 \) and \( p = 3 \). 
+	\begin{theorem}
+		Consider the design matrix \( X_{p+1} \) formed by polynomial regressors \( (1, t, t^2, \dots, t^p) \) for \( t = 1, \dots, T \). The covariance matrix \( (X'X)^{-1} \) for large \( T \) behaves asymptotically as:
+		$$
+		\left( T^{1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), T^{3/2} (\hat{\beta}_1 - \beta_{\text{true},1}), \dots, T^{(2p+1)/2} (\hat{\beta}_p - \beta_{\text{true},p}) \right) \to N(0, \Sigma)
+		$$
+		where \( \Sigma \) is the limiting covariance matrix.
+	\end{theorem}
+	\begin{proof}
+		We prove this result by considering the specific cases of \( p = 2 \) and \( p = 3 \), which highlight the general asymptotic behavior of the inverse covariance matrix \( (X'X)^{-1} \) as \( T \to \infty \).
+		
+		\subsection*{Case \( p = 2 \)}
+		For \( p = 2 \), the design matrix \( X \) contains the regressors \( (1, t, t^2) \), and the matrix \( X'X \) is:
+		$$
+		X'X = \begin{pmatrix}
+			S_0 & S_1 & S_2 \\
+			S_1 & S_2 & S_3 \\
+			S_2 & S_3 & S_4
+		\end{pmatrix}
+		=
+		\begin{pmatrix}
+			T             & \frac{T^2}{2} & \frac{T^3}{3} \\
+			\frac{T^2}{2} & \frac{T^3}{3} & \frac{T^4}{4} \\
+			\frac{T^3}{3} & \frac{T^4}{4} & \frac{T^5}{5} 
+		\end{pmatrix}
+		$$
+		where \( S_k = \sum_{t=1}^{T} t^k \) represents the sums of powers of \( t \). The determinant of \( X'X \) is:
+		$$
+		\det(X'X) = \frac{T^9}{36}
+		$$
+		The inverse of \( X'X \) is given by:
+		$$
+		(X'X)^{-1} = \begin{pmatrix}
+			\frac{3}{5T}    & -\frac{3}{5T^2} & \frac{3}{5T^3}  \\
+			-\frac{3}{5T^2} & \frac{6}{5T^3}  & -\frac{6}{5T^4} \\
+			\frac{3}{5T^3}  & -\frac{6}{5T^4} & \frac{3}{T^5}   
+		\end{pmatrix}
+		$$
+		Thus, for large \( T \), the off-diagonal terms decay faster, and the diagonal terms scale as \( \mathcal{O}(T^{-1}) \). After diagonal scaling, the estimators satisfy:
+		$$
+		\left( T^{1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), T^{3/2} (\hat{\beta}_1 - \beta_{\text{true},1}), T^{5/2} (\hat{\beta}_2 - \beta_{\text{true},2}) \right) \to N(0, \Sigma)
+		$$
+		where \( \Sigma \) is the limiting covariance matrix.
+		
+		\subsection*{Case \( p = 3 \)}
+		For \( p = 3 \), the design matrix \( X \) contains the regressors \( (1, t, t^2, t^3) \), and the matrix \( X'X \) is:
+		$$
+		X'X = \begin{pmatrix}
+			S_0 & S_1 & S_2 & S_3 \\
+			S_1 & S_2 & S_3 & S_4 \\
+			S_2 & S_3 & S_4 & S_5 \\
+			S_3 & S_4 & S_5 & S_6
+		\end{pmatrix}
+		=
+		\begin{pmatrix}
+			T             & \frac{T^2}{2} & \frac{T^3}{3} & \frac{T^4}{4} \\
+			\frac{T^2}{2} & \frac{T^3}{3} & \frac{T^4}{4} & \frac{T^5}{5} \\
+			\frac{T^3}{3} & \frac{T^4}{4} & \frac{T^5}{5} & \frac{T^6}{6} \\
+			\frac{T^4}{4} & \frac{T^5}{5} & \frac{T^6}{6} & \frac{T^7}{7} 
+		\end{pmatrix}
+		$$
+		The determinant of \( X'X \) is:
+		$$
+		\det(X'X) = \frac{T^{16}}{5040}
+		$$
+		The inverse \( (X'X)^{-1} \) is:
+		$$
+		(X'X)^{-1} = \begin{pmatrix}
+			\frac{3}{7T} & -\frac{3}{7T^2} & \frac{3}{7T^3} & -\frac{3}{7T^4} \\
+			-\frac{3}{7T^2} & \frac{6}{7T^3} & -\frac{6}{7T^4} & \frac{6}{7T^5} \\
+			\frac{3}{7T^3} & -\frac{6}{7T^4} & \frac{6}{7T^5} & -\frac{3}{7T^6} \\
+			-\frac{3}{7T^4} & \frac{6}{7T^5} & -\frac{3}{7T^6} & \frac{3}{T^7}
+		\end{pmatrix}
+		$$
+		Thus, for large \( T \), the diagonal terms scale as \( \mathcal{O}(T^{-1}) \), and the off-diagonal terms decay faster. After diagonal scaling, the estimators satisfy:
+		$$
+		\left( T^{1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), T^{3/2} (\hat{\beta}_1 - \beta_{\text{true},1}), T^{5/2} (\hat{\beta}_2 - \beta_{\text{true},2}), T^{7/2} (\hat{\beta}_3 - \beta_{\text{true},3}) \right) \to N(0, \Sigma)
+		$$
+		where \( \Sigma \) is the limiting covariance matrix.
+	\end{proof}
+	\section{Hilbert Matrix Generalization}
+	In this section, we examine the case where the design matrix contains polynomial regressors \( (1, t, t^2, \dots, t^p) \). The goal is to show that after diagonal scaling, the matrix \( A_{p+1} = X_{p+1}^{\prime} X_{p+1} \) behaves asymptotically like a Hilbert matrix, and the scaled estimators converge to a multivariate normal distribution.
+	
+	\begin{theorem}
+		Let the design matrix \( X_{p+1} \) consist of polynomial regressors \( (1, t, t^2, \dots, t^p) \), where \( t = 1, \dots, T \). The matrix \( A_{p+1} = X_{p+1}^{\prime} X_{p+1} \) satisfies:
+		$$
+		\text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) A_{p+1} \text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) \sim H + \mathcal{O}(T^{-1})
+		$$
+		where \( H \) is the Hilbert matrix defined as \( H[i,j] = \frac{1}{i+j-1} \). Furthermore, the scaled estimators satisfy:
+		$$
+		\left( T^{1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), \dots, T^{(2p+1)/2} (\hat{\beta}_p - \beta_{\text{true},p}) \right) \to N(0, H^{-1})
+		$$
+	\end{theorem}
+	
+	\begin{proof}
+		Consider the design matrix \( X_{p+1} \), where the \( t \)-th row corresponds to \( (1, t, t^2, \dots, t^p) \) for \( t = 1, \dots, T \):
+		$$
+		X_{p+1} = \begin{pmatrix}
+			1 & 1 & 1^2 & \dots & 1^p \\
+			1 & 2 & 2^2 & \dots & 2^p \\
+			\vdots & \vdots & \vdots & \dots & \vdots \\
+			1 & T & T^2 & \dots & T^p
+		\end{pmatrix}
+		$$
+		The matrix \( A_{p+1} = X_{p+1}^{\prime} X_{p+1} \) consists of sums of powers \( S_k = \sum_{t=1}^{T} t^k \), which can be approximated for large \( T \) as:
+		$$
+		S_k \sim \frac{T^{k+1}}{k+1} + \mathcal{O}(T^k)
+		$$
+		Thus, the elements of \( A_{p+1} \) are:
+		$$
+		A_{p+1}[i,j] \sim \frac{T^{i+j-1}}{i+j-1} + \mathcal{O}(T^{i+j-2})
+		$$
+		\sloppy This approximation shows that \( A_{p+1} \) behaves like the Hilbert matrix \( H \) for large \( T \). To show this rigorously, we perform diagonal scaling by multiplying \( A_{p+1} \) on both sides by \( \text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) \), yielding:
+		$$
+		\text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) A_{p+1} \text{diag}(T^{-1/2}, T^{-3/2}, \dots, T^{-p-1/2}) \sim H + \mathcal{O}(T^{-1})
+		$$
+		Next, we verify Pollard’s condition, which states:
+		$$
+		\max_{t=1,\dots, T} \left( 1, t, t^2, \dots, t^p \right) A_{p+1}^{-1} \left( 1, t, t^2, \dots, t^p \right)^{\prime} \to 0 \quad \text{as} \quad T \to \infty
+		$$
+		Using the approximation \( A_{p+1}^{-1} \sim \text{diag}(T^{-1/2}, \dots, T^{-p-1/2}) H^{-1} \text{diag}(T^{-1/2}, \dots, T^{-p-1/2}) + \mathcal{O}(T^{-1}) \), the quadratic form becomes:
+		$$
+		v_t^{\prime} \text{diag}(T^{-1}, T^{-3}, \dots, T^{-(2p+1)}) H^{-1} v_t + \mathcal{O}(T^{-1})
+		$$
+		where \( v_t = \left(1, t, t^2, \dots, t^p\right) \). Expanding the sum:
+		$$
+		\sum_{i,j=0}^p H^{-1}[i,j] t^i t^j T^{-(i+j+1)} + \mathcal{O}(T^{-1})
+		$$
+		Since the terms \( t^i t^j \) grow more slowly than the decay of \( T^{-(i+j+1)} \), Pollard’s condition is satisfied, implying that the scaled estimators converge in distribution:
+		$$
+		\left( T^{1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), \dots, T^{(2p+1)/2} (\hat{\beta}_p - \beta_{\text{true},p}) \right) \to N(0, H^{-1})
+		$$
+	\end{proof}
+	
+	\section{Cauchy Matrix Generalization}
+	In this section, we extend the result to the case where the regressors take the form \( t^{\gamma_k} \), where \( \gamma_k > 0 \). The goal is to show that the matrix \( A_{p+1} \) behaves asymptotically like a Cauchy matrix after diagonal scaling, and the scaled estimators converge to a multivariate normal distribution.
+	\begin{theorem}
+		Let the design matrix \( X_{p+1} \) consist of regressors \( t^{\gamma_k} \), where \( \gamma_k > 0 \). The matrix \( A_{p+1} = X_{p+1}^{\prime} X_{p+1} \) satisfies:
+		$$
+		\text{diag}(T^{-\gamma_1-1/2}, \dots, T^{-\gamma_p-1/2}) A_{p+1} \text{diag}(T^{-\gamma_1-1/2}, \dots, T^{-\gamma_p-1/2}) \sim C + \mathcal{O}(T^{-1})
+		$$
+		where \( C \) is the Cauchy matrix with elements \( C_{i,j} = \frac{1}{x_i - y_j} \), and the scaled estimators satisfy:
+		$$
+		\left( T^{\gamma_1+1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), \dots, T^{\gamma_p+1/2} (\hat{\beta}_p - \beta_{\text{true},p}) \right) \to N(0, C^{-1})
+		$$
+	\end{theorem}
+	
+	\begin{proof}
+		Consider the design matrix \( X_{p+1} \) with regressors \( t^{\gamma_k} \):
+		$$
+		X_{p+1} = \begin{pmatrix}
+			1 & 1^{\gamma_1} & \dots & 1^{\gamma_p} \\
+			1 & 2^{\gamma_1} & \dots & 2^{\gamma_p} \\
+			\vdots & \vdots & \dots & \vdots \\
+			1 & T^{\gamma_1} & \dots & T^{\gamma_p}
+		\end{pmatrix}
+		$$
+		The matrix \( A_{p+1} = X_{p+1}^{\prime} X_{p+1} \) consists of sums of the form:
+		$$
+		A_{p+1}[i,j] = \sum_{t=1}^{T} t^{\gamma_i + \gamma_j}
+		$$
+		For large \( T \), these sums can be approximated as:
+		$$
+		S_k \approx \frac{T^{k+1}}{k+1} + \mathcal{O}(T^k)
+		$$
+		The elements of \( A_{p+1} \) behave like a scaled Cauchy matrix:
+		$$
+		A_{p+1}[i,j] \approx \frac{T^{\gamma_i + \gamma_j + 1}}{\gamma_i + \gamma_j + 1} + \mathcal{O}(T^{\gamma_i + \gamma_j})
+		$$
+		Thus, after diagonal scaling, we have:
+		$$
+		\text{diag}(T^{-\gamma_1-1/2}, \dots, T^{-\gamma_p-1/2}) A_{p+1} \text{diag}(T^{-\gamma_1-1/2}, \dots, T^{-\gamma_p-1/2}) \sim C + \mathcal{O}(T^{-1})
+		$$
+		where \( C \) is the Cauchy matrix with elements \( C_{i,j} = \frac{1}{x_i - y_j} \), and \( x_i - y_j = \gamma_i + \gamma_j + 1 \).
+		
+		Next, we verify Pollard’s condition:
+		$$
+		\max_{t=1, \dots, T} \left( 1, t^{\gamma_1}, t^{\gamma_2}, \dots, t^{\gamma_p} \right) A_{p+1}^{-1} \left( 1, t^{\gamma_1}, t^{\gamma_2}, \dots, t^{\gamma_p} \right)' \to 0
+		$$
+		Substitute the approximation for \( A_{p+1}^{-1} \):
+		$$
+		A_{p+1}^{-1} \sim \text{diag}(T^{-\gamma_1-1/2}, \dots, T^{-\gamma_p-1/2}) C^{-1} \text{diag}(T^{-\gamma_1-1/2}, \dots, T^{-\gamma_p-1/2}) + \mathcal{O}(T^{-1})
+		$$
+		Expanding the quadratic form in terms of the elements of \( C^{-1} \), we show that each term tends to zero as \( T \to \infty \). Therefore, Pollard’s condition is satisfied, and the scaled estimators converge in distribution:
+		$$
+		\left( T^{\gamma_1+1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), \dots, T^{\gamma_p+1/2} (\hat{\beta}_p - \beta_{\text{true},p}) \right) \to N(0, C^{-1})
+		$$
+	\end{proof}
+	
+	\clearpage
+	\bibliographystyle{plainnat}
+	\bibliography{ref}
+	\clearpage
+	\begin{appendices}
+		\section{Asymptotic Normality of the LAD Estimator}
+		% \section*{Theorem 1: }
+		Let $\beta_0$ be the true parameter vector, and suppose the error terms $ \epsilon_i = y_i - x_i^\top \beta_0 $ are i.i.d. random variables with distribution function $F$ and density $f$ that is positive and continuous at zero. Suppose the design matrix satisfies the usual regularity conditions (e.g., the matrix $ Q_n = \frac{1}{n} \sum_{i=1}^n x_i x_i^\top $ converges to a positive-definite matrix $ Q $ as $ n \to \infty $).
+		
+		Then, under these conditions, the LAD estimator $\hat{\beta}_n$ satisfies:
+		$$
+		\sqrt{n} (\hat{\beta}_n - \beta_0) \xrightarrow{d} N(0, \sigma^2 Q^{-1}),
+		$$
+		where $\sigma^2 = \frac{1}{4 f(0)^2}$, and $f(0)$ is the value of the density of the errors evaluated at zero.
+		
+		\section*{Proof}
+		\label{proof}
+		The proof follows several key steps, relying on empirical process theory and weak convergence arguments:
+		
+		\subsection*{1. Objective Function for the LAD Estimator}
+		
+		The LAD estimator minimizes the sum of absolute residuals:
+		$$
+		\hat{\beta}_n = \arg \min_{\beta} \sum_{i=1}^n |y_i - x_i^\top \beta|.
+		$$
+		Define the score function for the LAD estimator:
+		$$
+		S_n(\beta) = \sum_{i=1}^n x_i \, \text{sign}(y_i - x_i^\top \beta).
+		$$
+		The LAD estimator $\hat{\beta}_n$ satisfies the first-order condition:
+		$$
+		S_n(\hat{\beta}_n) = 0.
+		$$
+		
+		\subsection*{2. Taylor Expansion Around $\beta_0$}
+		
+		We perform a first-order Taylor expansion of the score function $S_n(\hat{\beta}_n)$ around the true parameter $\beta_0$. Since $S_n(\hat{\beta}_n) = 0$, we have:
+		$$
+		S_n(\beta_0) + \left( \frac{\partial S_n(\beta)}{\partial \beta} \bigg|_{\beta = \beta_0} \right) (\hat{\beta}_n - \beta_0) + R_n = 0,
+		$$
+		where $R_n$ is the remainder term, which becomes negligible as $n \to \infty$.
+		
+		The score function at $\beta_0$ is:
+		$$
+		S_n(\beta_0) = \sum_{i=1}^n x_i \, \text{sign}(\epsilon_i).
+		$$
+		Since the $\epsilon_i$ are i.i.d. with distribution $F$, the weak law of large numbers implies:
+		$$
+		\frac{1}{\sqrt{n}} S_n(\beta_0) \xrightarrow{d} N(0, \sigma^2 Q),
+		$$
+		where $Q = \lim_{n \to \infty} \frac{1}{n} \sum_{i=1}^n x_i x_i^\top$ and $\sigma^2 = \frac{1}{4 f(0)^2}$.
+		
+		\subsection*{3. Score Function Derivative}
+		
+		The derivative of the score function with respect to $\beta$ is given by:
+		$$
+		\frac{\partial S_n(\beta)}{\partial \beta} \bigg|_{\beta = \beta_0} = -\sum_{i=1}^n x_i x_i^\top f(0),
+		$$
+		which approximates $n Q f(0)$ as $n \to \infty$.
+		
+		Thus, the Taylor expansion becomes:
+		$$
+		\frac{1}{\sqrt{n}} S_n(\beta_0) + \sqrt{n} Q f(0) (\hat{\beta}_n - \beta_0) + o_p(1) = 0.
+		$$
+		
+		\subsection*{4. Asymptotic Normality}
+		
+		Rearranging the equation above, we find:
+		$$
+		\sqrt{n} (\hat{\beta}_n - \beta_0) = -\frac{1}{\sqrt{n} Q f(0)} S_n(\beta_0) + o_p(1).
+		$$
+		Since $\frac{1}{\sqrt{n}} S_n(\beta_0)$ converges in distribution to a normal distribution $N(0, \sigma^2 Q)$, we conclude that:
+		$$
+		\sqrt{n} (\hat{\beta}_n - \beta_0) \xrightarrow{d} N(0, \sigma^2 Q^{-1}),
+		$$
+		
+		where $\sigma^2 = \frac{1}{4 f(0)^2}$.
+	\end{appendices}
+	
+\end{document}

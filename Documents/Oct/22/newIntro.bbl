@@ -1,0 +1,67 @@
+\begin{thebibliography}{8}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Bassett and Koenker(1978)]{Bassett1978}
+Gilbert Bassett and Roger Koenker.
+\newblock Asymptotic theory of least absolute error regression.
+\newblock \emph{Journal of the American Statistical Association}, 73\penalty0
+  (363):\penalty0 618--622, 1978.
+\newblock \doi{10.1080/01621459.1978.10480065}.
+\newblock URL
+  \url{https://www.tandfonline.com/doi/abs/10.1080/01621459.1978.10480065}.
+
+\bibitem[Bloomfield and Steiger(1984)]{Bloomfield1984}
+Peter Bloomfield and William~L. Steiger.
+\newblock \emph{Least Absolute Deviations}.
+\newblock Birkhäuser Boston, 1984.
+\newblock ISBN 9781468485745.
+\newblock \doi{10.1007/978-1-4684-8574-5}.
+
+\bibitem[Huber(1964)]{Huber1964}
+Peter~J. Huber.
+\newblock Robust estimation of a location parameter.
+\newblock \emph{The Annals of Mathematical Statistics}, 35\penalty0
+  (1):\penalty0 73--101, March 1964.
+\newblock ISSN 0003-4851.
+\newblock \doi{10.1214/aoms/1177703732}.
+
+\bibitem[Koenker and Bassett(1978)]{Koenker1978}
+Roger Koenker and Gilbert Bassett.
+\newblock Regression quantiles.
+\newblock \emph{Econometrica}, 46\penalty0 (1):\penalty0 33, January 1978.
+\newblock ISSN 0012-9682.
+\newblock \doi{10.2307/1913643}.
+
+\bibitem[Pollard(1991)]{Pollard1991}
+David Pollard.
+\newblock Asymptotics for least absolute deviation regression estimators.
+\newblock \emph{Econometric Theory}, 7\penalty0 (2):\penalty0 186–199, 1991.
+\newblock \doi{10.1017/S0266466600004394}.
+
+\bibitem[Rice and White(1964)]{Rice1964}
+John~R. Rice and John~S. White.
+\newblock Norms for smoothing and estimation.
+\newblock \emph{SIAM Review}, 6\penalty0 (3):\penalty0 243--256, July 1964.
+\newblock ISSN 1095-7200.
+\newblock \doi{10.1137/1006061}.
+
+\bibitem[Ruppert and Carroll(1980)]{Ruppert1980}
+David Ruppert and Raymond~J. Carroll.
+\newblock Trimmed least squares estimation in the linear model.
+\newblock \emph{Journal of the American Statistical Association}, 75\penalty0
+  (372):\penalty0 828--838, December 1980.
+\newblock ISSN 1537-274X.
+\newblock \doi{10.1080/01621459.1980.10477560}.
+
+\bibitem[Taylor(1974)]{Taylor1974}
+Lester~D. Taylor.
+\newblock Estimation by minimizing the sum of absolute errors.
+\newblock In Paul Zarembka, editor, \emph{Frontiers in Econometrics},
+  chapter~6, pages 169--190. Academic Press, 1974.
+\newblock ISBN 0127761500.
+
+\end{thebibliography}

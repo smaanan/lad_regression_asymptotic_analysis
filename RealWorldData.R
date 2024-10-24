@@ -84,3 +84,33 @@ aic_results <- data.frame(
 )
 
 print(aic_results)
+
+
+
+# Manually calculate BIC for each model
+calculate_bic <- function(fit, n) {
+  k <- length(coef(fit))  # Number of parameters
+  logLik <- -sum(abs(residuals(fit)))  # Negative of the sum of absolute residuals (approximates log-likelihood)
+  bic <- -2 * logLik + k * log(n)
+  return(bic)
+}
+
+# Number of observations
+n <- nrow(TempAnom)
+
+# Calculate BIC for each model
+bic_poly0 <- calculate_bic(fit_poly0, n)
+bic_poly1 <- calculate_bic(fit_poly1, n)
+bic_poly2 <- calculate_bic(fit_poly2, n)
+bic_poly3 <- calculate_bic(fit_poly3, n)
+bic_poly4 <- calculate_bic(fit_poly4, n)
+bic_gamma <- calculate_bic(fit_gamma, n)
+
+# Display AIC and BIC values for comparison
+comparison_results <- data.frame(
+  Model = c("Gamma (t^(1/2))", "Linear (t)", "Quadratic (t^2)", "Cubic (t^3)", "4th-order (t^4)"),
+  AIC = c(aic_gamma, aic_poly1, aic_poly2, aic_poly3, aic_poly4),
+  BIC = c(bic_gamma, bic_poly1, bic_poly2, bic_poly3, bic_poly4)
+)
+
+print(comparison_results)

@@ -95,6 +95,15 @@ calculate_bic <- function(fit, n) {
   return(bic)
 }
 
+calculate_bic <- function(fit, n) {
+  k <- length(coef(fit))  # Number of parameters
+  residuals_abs <- abs(residuals(fit))
+  b <- median(residuals_abs)  # Estimation of the scale parameter for Laplace
+  logLik <- -sum(residuals_abs / b) - n * log(2 * b)  # Adjusted log-likelihood
+  bic <- -2 * logLik + k * log(n)
+  return(bic)
+}
+
 # Number of observations
 n <- nrow(TempAnom)
 

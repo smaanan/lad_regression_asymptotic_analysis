@@ -1,0 +1,131 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\usepackage[margin=2cm]{geometry}
+\usepackage[round,sort,comma]{natbib}
+\usepackage{graphicx} 
+\usepackage[colorlinks=true,linkcolor=red,citecolor=red,urlcolor=blue]{hyperref}
+\usepackage[title]{appendix}
+\usepackage{setspace}
+\onehalfspacing
+\title{Asymptotic Normality and Covariance Matrix Generalizations in LAD Regression}
+\author{Sa\"{i}d Maanan \and Azzouz Dermoune \and Ahmed El Ghini}
+\date{\today}
+
+\begin{document}
+%\section{Experimental Results}
+%
+%This section presents the results from a series of simulations designed to verify the asymptotic properties of the Least Absolute Deviation (LAD) estimator in polynomial regression models. The experiments were conducted for polynomial degrees \( p = 1 \), \( p = 2 \), \( p = 3 \), and \( p = 4 \), with corresponding true coefficient vectors denoted by \( \beta_{\text{true}} \). For each polynomial degree, the simulations were run across multiple sample sizes \( T \) to examine the convergence properties of the LAD estimator. The measures used to assess the estimator's performance are explained in detail below.
+%
+%\subsection{Data Generation and Model Setup}
+%
+%For each value of \( p \), the true coefficient vector \( \beta_{\text{true}} \) was specified as follows:
+%\begin{itemize}
+%	\item \( p = 1 \): \( \beta_{\text{true}} = (1, 2) \)
+%	\item \( p = 2 \): \( \beta_{\text{true}} = (1, 2, 3) \)
+%	\item \( p = 3 \): \( \beta_{\text{true}} = (1, 2, 3, 4) \)
+%	\item \( p = 4 \): \( \beta_{\text{true}} = (1, 2, 3, 4, 5) \)
+%\end{itemize}
+%
+%The design matrix \( X \) for each model was constructed using polynomial regressors of degrees up to \( p \), resulting in columns \( 1, t, t^2, \dots, t^p \) for \( t = 1, \dots, T \). The response variable \( y \) was generated according to:
+%\[
+%y_t = X \beta_{\text{true}} + u_t,
+%\]
+%where the error terms \( u_t \) follow a Laplace distribution to introduce robustness against heavy-tailed errors. Specifically, Laplace-distributed noise was simulated with the formula \( u_t = \text{Laplace}(0, 1) \), where each error was computed as the difference of two exponential random variables, ensuring zero mean and unit scale.
+%
+%\subsection{LAD Estimation and Scaling of Coefficients}
+%
+%The LAD estimator \( \beta^* \) was calculated by minimizing the sum of absolute residuals:
+%\[
+%\sum_{t=1}^T |y_t - X \beta|,
+%\]
+%for each sample size \( T \). Since the scaling properties of the estimators are key to understanding their asymptotic behavior, the estimated coefficients were scaled according to powers of \( T \), specifically \( T^{(2k+1)/2} \) for each polynomial coefficient \( k \). This scaling is essential to ensure that the estimator differences converge to a limiting normal distribution as \( T \to \infty \), as predicted by asymptotic theory.
+%
+%\subsection{Performance Measures and Evaluation}
+%
+%Three primary measures were used to evaluate the performance of the LAD estimator: Frobenius norm, Euclidean norm, and average residual errors.
+%
+%\paragraph{Frobenius Norm}
+%The Frobenius norm provides a measure of the difference between the empirical covariance matrix of the scaled estimator differences and the theoretical covariance matrix. Specifically, it is computed as follows:
+%\[
+%\|A_{\text{empirical}} - A_{\text{theoretical}}\|_F = \sqrt{\sum_{i,j} (A_{\text{empirical}}[i,j] - A_{\text{theoretical}}[i,j])^2}.
+%\]
+%A decreasing Frobenius norm with increasing \( T \) indicates convergence of the empirical covariance matrix towards the theoretical one. For this experiment, the Frobenius norm was recorded for each sample size and each polynomial degree \( p \). Results show a substantial reduction in the norm as \( T \) increases, confirming the expected asymptotic convergence. For example, with \( p=1 \), the norm decreased from 21.94 at \( T = 10 \) to 0.83 at \( T = 1000 \).
+%
+%\paragraph{Euclidean Norm of Scaled Differences}
+%To capture the average behavior of the scaled estimator differences, the Euclidean norm was calculated across all simulations. This norm is defined as the mean of the Euclidean norms of the scaled coefficient differences for each iteration:
+%\[
+%\frac{1}{N} \sum_{i=1}^{N} \sqrt{\sum_{k=0}^{p} (T^{(2k+1)/2} (\beta_k^* - \beta_{\text{true}, k}))^2}.
+%\]
+%A decreasing Euclidean norm indicates that the scaled estimator differences are converging towards zero, which is consistent with the asymptotic normality of the LAD estimator. Observed values, such as a decrease from 4.78 to 3.41 for \( p=1 \), support the theory that the scaled differences approach zero as \( T \) grows.
+%
+%\paragraph{Average Residual Errors}
+%The average residual error provides insight into the LAD estimator’s goodness-of-fit across different sample sizes. For each sample size \( T \), the mean absolute error was computed as:
+%\[
+%\text{Average Residual Error} = \frac{1}{T} \sum_{t=1}^{T} |y_t - X \beta^*|.
+%\]
+%This measure helps determine how well the model fits the data and remains stable across simulations. Interestingly, the average residual errors approach 1 as \( T \) increases, likely due to the Laplace-distributed noise. For instance, the residual error for \( p = 1 \) increases from 0.85 at \( T = 10 \) to 0.99 at \( T = 1000 \).
+%\subsection{Results and Observations}
+%The goal of this experiment is to verify that the scaled LAD estimator differences, specifically
+%\[
+%\left( T^{1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), \dots, T^{(2p+1)/2} (\hat{\beta}_p - \beta_{\text{true},p}) \right),
+%\]
+%converge in distribution to a multivariate normal distribution \( N(0, H^{-1}) \) as \( T \) increases, where \( H^{-1} \) denotes the inverse Hilbert matrix serving as the theoretical asymptotic covariance matrix. This convergence is assessed through metrics designed to measure the closeness between empirical and theoretical covariance structures.\\
+%For each polynomial degree \( p \), the Frobenius norm—a measure of the difference between the empirical covariance of the scaled differences and the inverse Hilbert matrix \( H^{-1} \)—exhibits a noticeable decrease as sample size \( T \) grows. This trend is evident across all degrees of \( p \), confirming that as \( T \) increases, the empirical covariance matrix approximates the theoretical covariance structure more closely, aligning with the predicted normal convergence towards \( H^{-1} \).\\
+%Similarly, the Euclidean norm of the scaled estimator differences declines consistently as \( T \) grows, indicating that the scaled discrepancies between the estimated and true parameter values become increasingly small. This pattern holds across all degrees of \( p \), supporting the expected convergence to zero in distribution and verifying the asymptotic normality of the LAD estimator.\\
+%Additionally, the average residual errors stabilize near a value of 1 as \( T \) increases. This convergence is consistent with the expectation that the LAD estimator remains robust under Laplace-distributed errors, where the mean absolute error aligns with the properties of the heavy-tailed distribution.\\
+%In summary, the observed trends in the Frobenius norm, Euclidean norm, and residual errors collectively validate the anticipated asymptotic behavior of the LAD estimator. The results confirm that the empirical covariance of the scaled estimator differences approximates the inverse Hilbert matrix \( H^{-1} \) as \( T \) increases, thereby supporting the theoretical model for asymptotic normality in LAD regression for polynomial models.
+%\clearpage
+\section{Experimental Results}
+This section presents a series of simulation results aimed at verifying the asymptotic properties of the Least Absolute Deviation (LAD) estimator in polynomial regression models. Simulations were conducted for polynomial degrees \( p = 1 \), \( p = 2 \), \( p = 3 \), and \( p = 4 \), each with a corresponding true coefficient vector \( \beta_{\text{true}} \). For each polynomial degree, the simulations were run across varying sample sizes \( T \) to examine the convergence properties of the LAD estimator, using a range of performance measures detailed below.
+\subsection{Data Generation and Model Setup}
+For each polynomial degree \( p \), the true coefficient vector \( \beta_{\text{true}} \) was defined as follows:
+\begin{itemize}
+	\item \( p = 1 \): \( \beta_{\text{true}} = (1, 2) \)
+	\item \( p = 2 \): \( \beta_{\text{true}} = (1, 2, 3) \)
+	\item \( p = 3 \): \( \beta_{\text{true}} = (1, 2, 3, 4) \)
+	\item \( p = 4 \): \( \beta_{\text{true}} = (1, 2, 3, 4, 5) \)
+\end{itemize}
+The design matrix \( X \) was constructed using polynomial regressors up to degree \( p \), resulting in columns \( 1, t, t^2, \dots, t^p \) for \( t = 1, \dots, T \). The response variable \( y \) was then generated as follows:
+\[
+y_t = X \beta_{\text{true}} + u_t,
+\]
+where \( u_t \) represents the error term following a Laplace distribution. This distribution introduces robustness against heavy-tailed errors and is simulated here as the difference of two exponential random variables with zero mean and unit scale.
+\subsection{LAD Estimation and Scaling of Coefficients}
+The LAD estimator \( \beta^* \) was computed by minimizing the sum of absolute residuals:
+\[
+\sum_{t=1}^T |y_t - X \beta|,
+\]
+for each sample size \( T \). To examine asymptotic properties, the estimated coefficients were scaled according to powers of \( T \), specifically \( T^{(2k+1)/2} \) for each polynomial coefficient \( k \). This scaling is crucial for testing the predicted convergence of the estimator differences toward a limiting normal distribution as \( T \) grows, aligning with asymptotic theory.
+\subsection{Performance Measures and Evaluation}
+Three main performance measures were used to evaluate the LAD estimator: Frobenius norm, Euclidean norm, and average residual errors.
+\paragraph{Frobenius Norm}
+The Frobenius norm measures the difference between the empirical covariance matrix of the scaled estimator differences and the theoretical covariance matrix (the inverse Hilbert matrix \( H^{-1} \)). It is calculated as:
+\[
+\|A_{\text{empirical}} - H^{-1}\|_F = \sqrt{\sum_{i,j} (A_{\text{empirical}}[i,j] - H^{-1}[i,j])^2}.
+\]
+A decreasing Frobenius norm with increasing \( T \) indicates convergence of the empirical covariance matrix toward \( H^{-1} \). In our simulations, the Frobenius norm values consistently decrease across all polynomial degrees as \( T \) increases, supporting the expected asymptotic behavior.
+\paragraph{Euclidean Norm of Scaled Differences}
+To capture the average behavior of the scaled estimator differences, the Euclidean norm was calculated for each iteration, then averaged over all simulations. This norm is defined as:
+\[
+\frac{1}{N} \sum_{i=1}^{N} \sqrt{\sum_{k=0}^{p} (T^{(2k+1)/2} (\beta_k^* - \beta_{\text{true}, k}))^2}.
+\]
+A decrease in this norm with increasing \( T \) indicates that the scaled estimator differences are converging to zero, consistent with the predicted asymptotic normality of the LAD estimator. Observed values confirm this trend across all values of \( p \).
+\paragraph{Average Residual Errors}
+The average residual error provides a measure of model fit across different sample sizes and is defined as:
+\[
+\text{Average Residual Error} = \frac{1}{T} \sum_{t=1}^{T} |y_t - X \beta^*|.
+\]
+This measure assesses the LAD estimator’s goodness-of-fit, with values stabilizing around 1 as \( T \) increases, likely reflecting the Laplace-distributed error structure. Results show a convergence of residual errors towards 1 across all values of \( p \) and \( T \), supporting the robustness of LAD estimation under heavy-tailed errors.
+\subsection{Results and Observations}
+The objective of these experiments is to verify that the scaled LAD estimator differences
+\[
+\left( T^{1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), \dots, T^{(2p+1)/2} (\hat{\beta}_p - \beta_{\text{true},p}) \right)
+\]
+converge in distribution to a multivariate normal distribution \( N(0, H^{-1}) \) as \( T \to \infty \), where \( H^{-1} \) is the theoretical covariance matrix (the inverse Hilbert matrix) expected under asymptotic conditions.\\
+For each polynomial degree \( p \), the Frobenius norm demonstrates a marked decrease with increasing sample size \( T \), indicating convergence of the empirical covariance matrix to the theoretical structure given by \( H^{-1} \). This decrease is observed consistently across all values of \( p \), reinforcing the theoretical predictions for normal convergence.\\
+Similarly, the Euclidean norm of the scaled estimator differences exhibits a steady decline as \( T \) grows, confirming that the scaled differences between estimated and true parameters approach zero in distribution. This behavior aligns with the theoretical expectation of asymptotic normality.\\
+Finally, the average residual errors converge towards 1 with increasing \( T \), consistent with the LAD estimator’s expected performance under Laplace-distributed noise. This stability across sample sizes and polynomial degrees suggests that the LAD estimator remains effective in capturing the model’s structure in the presence of heavy-tailed errors.\\
+In summary, the decreasing trends in the Frobenius norm, Euclidean norm, and residual errors collectively support the anticipated asymptotic behavior of the LAD estimator. The results confirm that, as \( T \) increases, the empirical covariance of the scaled estimator differences approaches the theoretical inverse Hilbert matrix \( H^{-1} \), validating the asymptotic normality framework for LAD regression with polynomial regressors.
+\end{document}

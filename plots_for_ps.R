@@ -164,3 +164,42 @@ plot(sample_sizes, avg_residual_errors_p1, type = "b", col = "purple", pch = 19,
      main = expression(paste("Residual Error for ", p, "= ", 4)))
 grid()
 dev.off()
+
+
+
+# Load necessary libraries
+library(ggplot2)
+library(dplyr)
+
+# Sample sizes (T values)
+sample_sizes <- c(10, 50, 100, 500, 1000)
+
+# Combine all results into a single data frame
+results_combined <- data.frame(
+  T = rep(sample_sizes, times = 4 * 3),  # 4 sets of p, each with 3 measures
+  Measure = rep(c("Frobenius Norm", "Euclidean Norm", "Residual Errors"), each = 5, times = 4),
+  Value = c(frobenius_results_p1, mean_scaled_diff_whole_p1, avg_residual_errors_p1,
+            frobenius_results_p2, mean_scaled_diff_whole_p2, avg_residual_errors_p2,
+            frobenius_results_p3, mean_scaled_diff_whole_p3, avg_residual_errors_p3,
+            frobenius_results_p4, mean_scaled_diff_whole_p4, avg_residual_errors_p4),
+  p = rep(c("p=1", "p=2", "p=3", "p=4"), each = 15)
+)
+
+# Convert p and Measure to factor for ordered display in facet grid
+results_combined$p <- factor(results_combined$p, levels = c("p=1", "p=2", "p=3", "p=4"))
+results_combined$Measure <- factor(results_combined$Measure, levels = c("Frobenius Norm", "Euclidean Norm", "Residual Errors"))
+png("12plots.png", width = 1200, height = 800, res = 120)
+# Plot with facet grid
+ggplot(results_combined, aes(x = T, y = Value)) +
+  geom_line(color = "black") +
+  geom_point(shape = 19, color = "black") +
+  scale_x_continuous(trans = 'log10', breaks = sample_sizes) +
+  labs(title = "", x = "Sample Size (T)", y = "Measure Value") +
+  #labs(title = "Comparison of Measures Across p Values", x = "Sample Size (T)", y = "Measure Value") +
+  ggh4x::facet_grid2(rows = vars(p), cols = vars(Measure), scales = "free_y", independent = "y") +
+  #facet_grid(rows = vars(p), cols = vars(Measure), scales = "free_y") +
+  theme_bw() +
+  theme(panel.grid.minor = element_blank(),
+        panel.grid.major = element_line(color = "gray90"),
+        strip.text = element_text(face = "bold"))
+dev.off()

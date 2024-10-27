@@ -1,9 +1,10 @@
 # Load necessary libraries
 library(quantreg)  # For LAD regression
 library(stats)      # For optimization functions
-library(ggplot2)    # For plotting
-library(dplyr)      # For data manipulation
+library(dplyr)
+library(tidyr)
 
+set.seed(123)
 # Set true parameters
 beta_true <- c(1, 2)  # beta_1 = 1, beta_2 = 2
 
@@ -37,14 +38,10 @@ estimate_mle_differences <- function(y, T) {
   return(mle_beta2)
 }
 
-# 3. MLE of Lagged Differences for beta_2
+# 3. Median of Lagged Differences for beta_2
 estimate_mle_lagged <- function(y, T) {
   lagged_diffs <- y[-1] - y[-T]  # y_t - y_{t-1} for t = 2,...,T
-  nll <- function(beta2) {
-    -sum(dexp(abs(lagged_diffs - beta2), rate = 1, log = TRUE))
-  }
-  mle_beta2_lagged <- optim(par = 1, fn = nll, method = "BFGS")$par
-  return(mle_beta2_lagged)
+  return(median(lagged_diffs))
 }
 
 # Run the simulation for different sample sizes and return estimates
@@ -68,7 +65,7 @@ run_simulation <- function(sample_sizes, beta_true, N = 1000) {
     # Store means and variances for each estimator
     results <- rbind(results, data.frame(
       T = T,
-      Method = rep(c("LAD", "MLE Differences", "MLE Lagged"), each = N),
+      Method = rep(c("LAD", "MLE Differences", "Median Lagged Differences"), each = N),
       Estimate = c(beta2_lad, beta2_mle_diff, beta2_mle_lagged)
     ))
   }
@@ -87,8 +84,8 @@ summary_stats <- simulation_data %>%
   group_by(T, Method) %>%
   summarise(Mean_Abs_Error = abs(mean(Estimate) - beta_true[2]), Variance = var(Estimate))
 
-png("three_estimators.png", width = 900, height = 600, res = 120)
-# Base R Plotting
+# Plotting using base R
+png("three_estimators_two.png", width = 900, height = 600, res = 120)
 par(mfrow = c(1, 2))  # Set layout for side-by-side plots
 
 # Plot Mean Absolute Error
@@ -96,15 +93,15 @@ plot(summary_stats$T[summary_stats$Method == "LAD"],
      summary_stats$Mean_Abs_Error[summary_stats$Method == "LAD"], 
      type = "b", pch = 16, lty = 1, ylim = range(summary_stats$Mean_Abs_Error),
      log = "x", xlab = "Sample Size (T)", ylab = "MAE", 
-     main = expression("MAE of " ~ beta[2] ~ "Estimates"), col = "black")
+     main = expression("MAE of " ~ beta[2] ~ " Estimates"), col = "black")
 lines(summary_stats$T[summary_stats$Method == "MLE Differences"], 
       summary_stats$Mean_Abs_Error[summary_stats$Method == "MLE Differences"], 
       type = "b", pch = 17, lty = 2, col = "black")
-lines(summary_stats$T[summary_stats$Method == "MLE Lagged"], 
-      summary_stats$Mean_Abs_Error[summary_stats$Method == "MLE Lagged"], 
+lines(summary_stats$T[summary_stats$Method == "Median Lagged Differences"], 
+      summary_stats$Mean_Abs_Error[summary_stats$Method == "Median Lagged Differences"], 
       type = "b", pch = 8, lty = 3, col = "black")
 grid()
-legend("topright", legend = c("LAD", "MLE Differences", "MLE Lagged"), 
+legend("topright", legend = c("LAD", "MLE Diff.", "Median Lagged Diff."), 
        pch = c(16, 17, 8), lty = c(1, 2, 3), col = "black")
 
 # Plot Variance
@@ -112,14 +109,14 @@ plot(summary_stats$T[summary_stats$Method == "LAD"],
      summary_stats$Variance[summary_stats$Method == "LAD"], 
      type = "b", pch = 16, lty = 1, ylim = range(summary_stats$Variance),
      log = "x", xlab = "Sample Size (T)", ylab = "Variance", 
-     main = expression("Variance of " ~ beta[2] ~ "Estimates"), col = "black")
+     main = expression("Variance of " ~ beta[2] ~ " Estimates"), col = "black")
 lines(summary_stats$T[summary_stats$Method == "MLE Differences"], 
       summary_stats$Variance[summary_stats$Method == "MLE Differences"], 
       type = "b", pch = 17, lty = 2, col = "black")
-lines(summary_stats$T[summary_stats$Method == "MLE Lagged"], 
-      summary_stats$Variance[summary_stats$Method == "MLE Lagged"], 
+lines(summary_stats$T[summary_stats$Method == "Median Lagged Differences"], 
+      summary_stats$Variance[summary_stats$Method == "Median Lagged Differences"], 
       type = "b", pch = 8, lty = 3, col = "black")
 grid()
-legend("topright", legend = c("LAD", "MLE Differences", "MLE Lagged"), 
+legend("topright", legend = c("LAD", "MLE Diff.", "Median Lagged Diff."), 
        pch = c(16, 17, 8), lty = c(1, 2, 3), col = "black")
 dev.off()

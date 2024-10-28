@@ -103,8 +103,8 @@ run_simulation <- function(sample_sizes, beta_true, N = 1000) {
 
 # Set parameters for the simulation
 sample_sizes <- c(10, 50, 100, 500, 1000)
-N <- 1000  # Number of iterations for each sample size
-
+# N <- 1000  # Number of iterations for each sample size
+N <- 10
 # Run simulation and collect results
 simulation_data <- run_simulation(sample_sizes, beta_true, N)
 

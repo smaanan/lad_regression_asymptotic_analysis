@@ -45,30 +45,61 @@ estimate_mle_lagged <- function(y, T) {
 }
 
 # 4. MLE Approximation for beta_2 using Azzouz's suggested likelihood approximation
+# estimate_mle_approx <- function(y, T, N = 1000) {
+#   # Generate sample from Laplace for v_samples
+#   v_samples <- rexp(N, rate = 1) - rexp(N, rate = 1)
+#   
+#   # Compute differences y_t - y_{t-1}
+#   y_diff <- diff(y)
+#   
+#   # Define the approximate likelihood function
+#   approximate_likelihood <- function(beta2) {
+#     likelihoods <- sapply(v_samples, function(v) {
+#       sum_term <- abs(v + y_diff[1] - beta2)
+#       for (t in 2:length(y_diff)) {
+#         sum_term <- sum_term + abs(v + sum(y_diff[1:t] - beta2))
+#       }
+#       exp(-sum_term)
+#     })
+#     mean(likelihoods) * 2^-(T - 1)
+#   }
+#   
+#   # Minimize negative likelihood approximation
+#   nll_approx <- function(beta2) -approximate_likelihood(beta2)
+#   optim_result <- optim(par = 1, fn = nll_approx, method = "BFGS")$par
+#   
+#   return(optim_result)
+# }
+
+# Revised MLE Approximation for beta_2 using Azzouz's suggested likelihood approximation with `optimize`
 estimate_mle_approx <- function(y, T, N = 1000) {
-  # Generate sample from Laplace for v_samples
+  # Generate sample from Laplace for v_samples to approximate integration over e_1
   v_samples <- rexp(N, rate = 1) - rexp(N, rate = 1)
   
   # Compute differences y_t - y_{t-1}
   y_diff <- diff(y)
   
-  # Define the approximate likelihood function
-  approximate_likelihood <- function(beta2) {
-    likelihoods <- sapply(v_samples, function(v) {
+  # Define the approximate log-likelihood function
+  approximate_log_likelihood <- function(beta2) {
+    log_likelihoods <- sapply(v_samples, function(v) {
       sum_term <- abs(v + y_diff[1] - beta2)
       for (t in 2:length(y_diff)) {
         sum_term <- sum_term + abs(v + sum(y_diff[1:t] - beta2))
       }
-      exp(-sum_term)
+      -sum_term  # Returning negative sum for log-likelihood
     })
-    mean(likelihoods) * 2^-(T - 1)
+    mean_log_likelihood <- mean(log_likelihoods) - (T - 1) * log(2)  # Scale by 2^-(T - 1) in log form
+    return(mean_log_likelihood)
   }
   
-  # Minimize negative likelihood approximation
-  nll_approx <- function(beta2) -approximate_likelihood(beta2)
-  optim_result <- optim(par = 1, fn = nll_approx, method = "BFGS")$par
+  # Define the negative log-likelihood for optimization
+  nll_approx <- function(beta2) -approximate_log_likelihood(beta2)
   
-  return(optim_result)
+  # Run optimization using `optimize`
+  optim_result <- optimize(nll_approx, interval = c(1, 3), tol = 1e-8)  # Adjust interval as needed
+  
+  # Return the optimized beta_2 estimate
+  return(optim_result$minimum)
 }
 
 # Run the simulation for different sample sizes and return estimates
@@ -114,7 +145,7 @@ summary_stats <- simulation_data %>%
   summarise(Mean_Abs_Error = abs(mean(Estimate) - beta_true[2]), Variance = var(Estimate))
 
 # Plotting using base R
-png("four_estimators.png", width = 900, height = 600, res = 120)
+png("four_estimators_function_7.png", width = 900, height = 600, res = 120)
 par(mfrow = c(1, 2))  # Set layout for side-by-side plots
 
 # Plot Mean Absolute Error
@@ -156,34 +187,3 @@ legend("topright", legend = c("LAD", "MLE Diff.", "Median Lagged Diff.", "MLE Ap
        pch = c(16, 17, 8, 18), lty = c(1, 2, 3, 4), col = "black")
 dev.off()
 
-#==============================================================================#
-
-
-# 4. MLE Approximation for beta_2 using Azzouz's suggested likelihood approximation
-estimate_mle_approx <- function(y, T, N = 1000) {
-  # Generate sample from Laplace for v_samples to approximate integration over e_1
-  v_samples <- rexp(N, rate = 1) - rexp(N, rate = 1)
-  
-  # Compute differences y_t - y_{t-1}
-  y_diff <- diff(y)
-  
-  # Define the approximate likelihood function
-  approximate_likelihood <- function(beta2) {
-    likelihoods <- sapply(v_samples, function(v) {
-      # Initialize cumulative sum term for likelihood computation
-      sum_term <- abs(v + y_diff[1] - beta2)
-      for (t in 2:length(y_diff)) {
-        cumulative_sum <- sum(y_diff[1:t] - beta2)
-        sum_term <- sum_term + abs(v + cumulative_sum)
-      }
-      exp(-sum_term)  # Return exponential of negative sum for likelihood
-    })
-    mean(likelihoods) * 2^-(T - 1)  # Average over samples, as per approximation
-  }
-  
-  # Minimize negative likelihood approximation
-  nll_approx <- function(beta2) -approximate_likelihood(beta2)
-  optim_result <- optim(par = 1, fn = nll_approx, method = "BFGS")$par
-  
-  return(optim_result)
-}

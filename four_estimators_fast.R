@@ -83,48 +83,9 @@ estimate_mle_approx <- function(y, T, N = 1000) {
 cl <- makeCluster(detectCores() - 1) # Leave one core free
 registerDoParallel(cl)
 
-# Run the simulation for different sample sizes and return estimates, with time tracking
-# run_simulation <- function(sample_sizes, beta_true, N = 1000) {
-#   results <- data.frame()
-#   time_results <- data.frame() # For storing timing information
-#   
-#   for (T in sample_sizes) {
-#     # Using foreach to parallelize estimation
-#     sim_results <- foreach(sim = 1:N, .combine = 'rbind') %dopar% {
-#       y <- generate_data(T, beta_true)
-#       
-#       # Measure computation time for each method
-#       time_lad <- system.time(beta2_lad <- estimate_lad(y, T))["elapsed"]
-#       time_mle_diff <- system.time(beta2_mle_diff <- estimate_mle_differences(y, T))["elapsed"]
-#       time_mle_lagged <- system.time(beta2_mle_lagged <- estimate_mle_lagged(y, T))["elapsed"]
-#       time_mle_approx <- system.time(beta2_mle_approx <- estimate_mle_approx(y, T))["elapsed"]
-#       
-#       # Return estimates and time for each iteration
-#       data.frame(
-#         T = T,
-#         LAD = beta2_lad,
-#         MLE_Differences = beta2_mle_diff,
-#         Median_Lagged_Differences = beta2_mle_lagged,
-#         MLE_Approximation = beta2_mle_approx,
-#         Time_LAD = time_lad,
-#         Time_MLE_Differences = time_mle_diff,
-#         Time_MLE_Lagged = time_mle_lagged,
-#         Time_MLE_Approximation = time_mle_approx
-#       )
-#     }
-#     
-#     # Append the results
-#     results <- rbind(results, sim_results)
-#     
-#     # Average timing results for each sample size T
-#     time_means <- colMeans(sim_results[ , c("Time_LAD", "Time_MLE_Differences", "Time_MLE_Lagged", "Time_MLE_Approximation")])
-#     time_results <- rbind(time_results, data.frame(T = T, time_means))
-#   }
-#   
-#   stopCluster(cl) # Stop parallel backend
-#   
-#   list(results = results, time_results = time_results)
-# }
+# Export required functions and objects to each worker in the cluster
+# clusterExport(cl, c("generate_data", "estimate_lad", "estimate_mle_differences", 
+#                     "estimate_mle_lagged", "estimate_mle_approx", "beta_true"))
 
 
 # Export required functions and objects to each worker in the cluster
@@ -139,7 +100,7 @@ run_simulation <- function(sample_sizes, beta_true, N = 1000) {
   
   for (T in sample_sizes) {
     # Using foreach to parallelize estimation, with required packages specified
-    sim_results <- foreach(sim = 1:N, .combine = 'rbind', .packages = c("quantreg")) %dopar% {
+    sim_results <- foreach(sim = 1:N, .combine = 'rbind', .packages = c("quantreg","stats")) %dopar% {
       y <- generate_data(T, beta_true)
       
       # Measure computation time for each method
@@ -177,7 +138,7 @@ run_simulation <- function(sample_sizes, beta_true, N = 1000) {
 
 # Set parameters for the simulation
 sample_sizes <- c(10, 50, 100, 500, 1000)
-N <- 10  # Set to 1000 or higher for full simulations
+N <- 100  # Set to 1000 or higher for full simulations
 
 # Run the simulation and collect results
 sim_data <- run_simulation(sample_sizes, beta_true, N)
@@ -199,7 +160,7 @@ print(time_summary)
 # Save plots (optional) based on the summary statistics
 
 # MAE Plot
-png("four_estimators_parallel.png", width = 900, height = 600, res = 120)
+png("four_estimators_normalized.png", width = 900, height = 600, res = 120)
 par(mfrow = c(1, 2))  # Set layout for side-by-side plots
 plot(summary_stats$T[summary_stats$Method == "LAD"], 
      summary_stats$Mean_Abs_Error[summary_stats$Method == "LAD"], 
@@ -239,81 +200,3 @@ legend("topright", legend = c("LAD", "MLE Diff.", "Median Lagged Diff.", "MLE Ap
        pch = c(16, 17, 8, 18), lty = c(1, 2, 3, 4), col = "black")
 dev.off()
 
-
-
-#==============================================================================#
-# FILTER OUT MLE DIFFERENCES
-
-
-
-
-
-
-
-
-
-# Filter out "MLE_Differences" from summary statistics
-summary_stats_filtered <- summary_stats %>% filter(Method != "MLE_Differences")
-time_summary_filtered <- time_summary %>% filter(Method != "MLE_Differences")
-
-# MAE Plot without "MLE_Differences"
-png("four_estimators_parallel_2.png", width = 900, height = 600, res = 120)
-par(mfrow = c(1, 2))  # Set layout for side-by-side plots
-
-plot(summary_stats_filtered$T[summary_stats_filtered$Method == "LAD"], 
-     summary_stats_filtered$Mean_Abs_Error[summary_stats_filtered$Method == "LAD"], 
-     type = "b", pch = 16, lty = 1, ylim = range(summary_stats_filtered$Mean_Abs_Error),
-     log = "x", xlab = "Sample Size (T)", ylab = "MAE", 
-     main = expression("MAE of " ~ beta[2] ~ " Estimates"), col = "black")
-lines(summary_stats_filtered$T[summary_stats_filtered$Method == "Median_Lagged_Differences"], 
-      summary_stats_filtered$Mean_Abs_Error[summary_stats_filtered$Method == "Median_Lagged_Differences"], 
-      type = "b", pch = 8, lty = 3, col = "black")
-lines(summary_stats_filtered$T[summary_stats_filtered$Method == "MLE_Approximation"], 
-      summary_stats_filtered$Mean_Abs_Error[summary_stats_filtered$Method == "MLE_Approximation"], 
-      type = "b", pch = 18, lty = 4, col = "black")
-grid()
-legend("topright", legend = c("LAD", "Median Lagged Diff.", "MLE Approx"), 
-       pch = c(16, 8, 18), lty = c(1, 3, 4), col = "black")
-
-# Variance Plot without "MLE_Differences"
-plot(summary_stats_filtered$T[summary_stats_filtered$Method == "LAD"], 
-     summary_stats_filtered$Variance[summary_stats_filtered$Method == "LAD"], 
-     type = "b", pch = 16, lty = 1, ylim = range(summary_stats_filtered$Variance),
-     log = "x", xlab = "Sample Size (T)", ylab = "Variance", 
-     main = expression("Variance of " ~ beta[2] ~ " Estimates"), col = "black")
-lines(summary_stats_filtered$T[summary_stats_filtered$Method == "Median_Lagged_Differences"], 
-      summary_stats_filtered$Variance[summary_stats_filtered$Method == "Median_Lagged_Differences"], 
-      type = "b", pch = 8, lty = 3, col = "black")
-lines(summary_stats_filtered$T[summary_stats_filtered$Method == "MLE_Approximation"], 
-      summary_stats_filtered$Variance[summary_stats_filtered$Method == "MLE_Approximation"], 
-      type = "b", pch = 18, lty = 4, col = "black")
-grid()
-legend("topright", legend = c("LAD", "Median Lagged Diff.", "MLE Approx"), 
-       pch = c(16, 8, 18), lty = c(1, 3, 4), col = "black")
-dev.off()
-
-
-
-
-
-# Time plot without "MLE_Differences"
-png("time_summary_plot.png", width = 900, height = 600, res = 120)
-plot(time_summary_filtered$T[time_summary_filtered$Method == "LAD"], 
-     time_summary_filtered$Average_Time[time_summary_filtered$Method == "LAD"], 
-     type = "b", pch = 16, lty = 1, ylim = range(time_summary_filtered$Average_Time),
-     log = "x", xlab = "Sample Size (T)", ylab = "Average Time (s)", 
-     main = "Computation Time for Estimators", col = "black")
-lines(time_summary_filtered$T[time_summary_filtered$Method == "Median_Lagged_Differences"], 
-      time_summary_filtered$Average_Time[time_summary_filtered$Method == "Median_Lagged_Differences"], 
-      type = "b", pch = 8, lty = 3, col = "black")
-lines(time_summary_filtered$T[time_summary_filtered$Method == "MLE_Approximation"], 
-      time_summary_filtered$Average_Time[time_summary_filtered$Method == "MLE_Approximation"], 
-      type = "b", pch = 18, lty = 4, col = "black")
-grid()
-legend("topright", legend = c("LAD", "Median Lagged Diff.", "MLE Approx"), 
-       pch = c(16, 8, 18), lty = c(1, 3, 4), col = "black")
-dev.off()
-
-
-time_summary
-summary_stats

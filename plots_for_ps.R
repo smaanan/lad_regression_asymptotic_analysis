@@ -203,3 +203,65 @@ ggplot(results_combined, aes(x = T, y = Value)) +
         panel.grid.major = element_line(color = "gray90"),
         strip.text = element_text(face = "bold"))
 dev.off()
+
+#==============================================================================#
+#==============================================================================#
+#==============================================================================#
+
+
+# Sample sizes (T values)
+sample_sizes <- c(10, 50, 100, 500, 1000)
+
+# Set up a 4x3 plotting layout (4 rows for p=1, p=2, p=3, p=4; 3 columns for the measures)
+png("12plots_base_R_with_grid_blue.png", width = 1000, height = 1000, res = 120)
+par(mfrow = c(4, 3), mar = c(4, 4, 2, 1), oma = c(0, 0, 2, 0))
+
+# First row (p=1) for each measure
+plot(sample_sizes, frobenius_results_p1, type = "b", pch = 19, col = "blue", lty = 1, log = "x",
+     xlab = "Sample Size (T)", ylab = "Frobenius Norm", main = "Degree p=1")
+grid()
+plot(sample_sizes, mean_scaled_diff_whole_p1, type = "b", pch = 19, col = "blue", lty = 1, log = "x",
+     xlab = "Sample Size (T)", ylab = "Euclidean Norm", main = "Degree p=1")
+grid()
+plot(sample_sizes, avg_residual_errors_p1, type = "b", pch = 19, col = "blue", lty = 1, log = "x",
+     xlab = "Sample Size (T)", ylab = "Residual Errors", main = "Degree p=1")
+grid()
+
+# Second row (p=2) for each measure
+plot(sample_sizes, frobenius_results_p2, type = "b", pch = 19, col = "blue", lty = 1, log = "x",
+     xlab = "Sample Size (T)", ylab = "Frobenius Norm", main = "Degree p=2")
+grid()
+plot(sample_sizes, mean_scaled_diff_whole_p2, type = "b", pch = 19, col = "blue", lty = 1, log = "x",
+     xlab = "Sample Size (T)", ylab = "Euclidean Norm", main = "Degree p=2")
+grid()
+plot(sample_sizes, avg_residual_errors_p2, type = "b", pch = 19, col = "blue", lty = 1, log = "x",
+     xlab = "Sample Size (T)", ylab = "Residual Errors", main = "Degree p=2")
+grid()
+
+# Third row (p=3) for each measure
+plot(sample_sizes, frobenius_results_p3, type = "b", pch = 19, col = "blue", lty = 1, log = "x",
+     xlab = "Sample Size (T)", ylab = "Frobenius Norm", main = "Degree p=3")
+grid()
+plot(sample_sizes, mean_scaled_diff_whole_p3, type = "b", pch = 19, col = "blue", lty = 1, log = "x",
+     xlab = "Sample Size (T)", ylab = "Euclidean Norm", main = "Degree p=3")
+grid()
+plot(sample_sizes, avg_residual_errors_p3, type = "b", pch = 19, col = "blue", lty = 1, log = "x",
+     xlab = "Sample Size (T)", ylab = "Residual Errors", main = "Degree p=3")
+grid()
+
+# Fourth row (p=4) for each measure
+plot(sample_sizes, frobenius_results_p4, type = "b", pch = 19, col = "blue", lty = 1, log = "x",
+     xlab = "Sample Size (T)", ylab = "Frobenius Norm", main = "Degree p=4")
+grid()
+plot(sample_sizes, mean_scaled_diff_whole_p4, type = "b", pch = 19, col = "blue", lty = 1, log = "x",
+     xlab = "Sample Size (T)", ylab = "Euclidean Norm", main = "Degree p=4")
+grid()
+plot(sample_sizes, avg_residual_errors_p4, type = "b", pch = 19, col = "blue", lty = 1, log = "x",
+     xlab = "Sample Size (T)", ylab = "Residual Errors", main = "Degree p=4")
+grid()
+
+# Add a main title for the entire figure
+mtext("Comparison of Measures Across Polynomial Degrees (p)", outer = TRUE, cex = 1.5, font = 2)
+
+dev.off()
+

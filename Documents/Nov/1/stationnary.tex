@@ -1,0 +1,80 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage[margin=2cm]{geometry}
+\usepackage{setspace}
+\usepackage{xcolor}
+\onehalfspacing
+\title{\textbf{Pollard proof extended to stationary noise}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\noindent
+
+We consider the model \(y_t=x_t\beta(true)+u_t\) with \(u\) is a stationary noise. 
+Pollard has shown that  
+\((\sum_{t=1}^Tx_t'x_t)^{1/2}(\beta^*-\beta(true))\to N(0,I)\) 
+when the noise is i.i.d. with \(\beta^*\) is a minimizer of 
+the LAD regression \(O(\beta)=\sum_{t=1}^T|y_t-x_t\beta|\).
+
+Let us mimick his proof in the stationary case. We assume as in Pollard work that \(u=-u\) in distribution and 
+that the median of \(u_1\) equals 0 and its the probability distribution function $f$ is continuous 
+around 0.   
+ 
+We set \(V_T=(\sum_{t=1}^Tx_t'x_t)^{1/2}\), \(z_{t,T}=V_T^{-1}x_t'\), 
+and consider \(G_T(\theta)=\sum_{t=1}^T[|u_t-z'_{t,T}\theta|-|u_t|]\). The minimizer \(\beta^*\) 
+furnishes the minimizer $\theta^*=V_T(\beta^*-\beta(true))$ of $G_T$. We want to show that \(\theta^*\to  N(0,I)\). 
+
+We can show that the function \(F: x \to E(|u_1-x|)=\int |u-x|f(u)du=\int_{-\infty}^x(x-u)f(u)du+\int_x^{+\infty}(u-x)f(u)du\) is of class \(C^2\) around 0 with \(F'(x)=\int_{-\infty}^{x}f(u)du-\int_x^{+\infty}f(u)du, F''(t)=2f(t)\), observe that \(F'(0)=0\). From Taylor formula we have \(F(t)=F(0)+t^2f(0)+o(t^2)\). Hence \(E(G_T(\theta))=\sum_{t=1}^T|z_{t,T}\theta|^2f(0)+\sum_{t=1}^To(|z'_{t,T}\theta|^2)\). From the definition of \(z_{t,T}\) we have \(\sum_{t=1}^Tz_{t,T}z_{t,T}'=I\) and then 
+\(\sum_{t=1}^T|z_{t,T}'\theta|^2=|\theta|^2\). It follows that  
+\(E(G_T(\theta))=|\theta|^2f(0)+o(1)\) with \(o(1)\to 0\) as \(\max_{t=1,\hdots,T}|z_{t,T}|\to 0\). 
+If \(\max_{t=1,\hdots,T}|z_{t,T}|\to 0\) as \(T\to +\infty\), then \(o(1)\to 0\) as \(T\to +\infty\). 
+
+Let us denote \(R_{t,T}(\theta)=[|u_t-z'_{t,T}\theta|-|u_t|]+sgn(u_t)z_{t,T}'\theta\) and observe that 
+\(E(sgn(u_t))=0\). It follows that \(G_T(\theta)=E(G_T(\theta))+\sum_{t=1}^T(R_{t,T}(\theta)-E(R_{t,T}(\theta)))\). 
+
+From the equality \(|u-t|-|u|+sgn(u)t=2(t-u){\bf 1}_{[0<u<t]}+2(u-t){\bf 1}_{[t<u\leq 0]}\) we have 
+\(cov(R_{t_1,T}(\theta),R_{t_2,T}(\theta))\leq E(R_{t_1,T}(\theta)R_{t_2,T}(\theta))\leq \frac{1}{2}(E(R_{t_1,T}^2(\theta))+E(R_{t_2,T}^2(\theta))\). And 
+\(E(R_{t,T}^2(\theta))\leq 4 |z'_{t,T}\theta|^2 P(|u_t|\leq |z'_{t,T}\theta|)\leq 4 |z'_{t,T}\theta|^2 P(|u_t|\leq \max_{t=1,\hdots, T}|z'_{t,T}\theta|)\). It follows that 
+\(var(R_{t,T}(\theta)\leq 2 |\theta|^2 P(|u_1|\leq \max_{t=1,\hdots, T}|z'_{t,T}\theta|)\to 0\)
+as \(T\to +\infty\). Finally \(G_T(\theta)=|\theta|^2f(0)+W_T\theta+o_P(1)\) with \(o_P(1)\to 0\) in probability  as \(T\to +\infty\). Here \(W_T=\sum_{t=1}^Tsgn(u_t)z'_{t,T})\). 
+
+The minimizer of the quadratic form \(|\theta|^2f(0)+W_T\theta\) equals \(\eta_T=-\frac{W_T}{2f(0)}\). If the noise \(u_t\) are i.i.d. then using Lindeberg theorem we show that   
+\(W_T\to N(0,I)\) as \(T\to +\infty\) and that for each \(\delta>0\) and for large \(T\),
+\(|\theta^*_T-\eta_T|<\delta\) with large probability. Hence \(\theta^*_T-\eta_T\to 0\) in probability as 
+\(T\to +\infty\), and then if the noise \(u_t\) are i.i.d., then the minimzer of \(G_T(\theta)\) 
+converges in distribution to \(N(0,I/4f^2(0))\). 
+
+In order to extend Pollard result to non i.i.d. case, let us recall Peligrad and Utev (1997) result 
+concerning CLT of weighted sum \(\sum_{t=1}^T a_{tT} \xi_t\) with \(\xi_t\) 
+is an \(\alpha\)-mixing process: 1) assume that for some \(\delta>0\) 
+\(|\xi_t|^{2+\delta}, t\geq 1\) is a uniformly integrable family, \(\inf var(\xi_t)>0\), 
+\(var(\sum_{t=1}^Ta_{tT}\xi_t)=1\), \(\sum_{n=1}^{+\infty}n^{2/\delta}\alpha(n)<+\infty\), 2) \(\sup_{T}\sum_{t=1}^Ta_{tT}^2<+\infty\), \(\max_{t\leq T}|a_{tT}|\to 0\) as \(T\to +\infty\). Then 
+\(\sum_{t=1}^Ta_{tT}\xi_t\to N(0,1)\). 
+
+Let us apply this result in the simple model \(y_t=\beta(true)+u_t, t=1, ..., T\) such that \(cov(u_t,u_s)=\rho(|t-s|)=0\) when \(|t-s|>1\).
+
+ Here \(x_t=1\), \(V_T=\sqrt(T)\), \(z_{t,T}=1/\sqrt{T}\), and \(W_T=\sum_{t=1}^T sgn(u_t)/\sqrt{T}\).
+
+
+ We have \(var(W_T)=1+2\sum_{t=1}^{T-1}cov(sgn(u_t),sgn(u_{t+1}))/T=1+\frac{2(T-1)cov(sgn(u_0),sgn(u_1))}{T}\). 
+
+ Let us take \(a_{tT}=\frac{1}{\sqrt{T\,var(W_T)}},\,\xi_t=sgn(u_t)\). Clearly Peligrad and Utev 
+ conditions are satisfied, and then \(\frac{W_T}{\sqrt{var(W_T)}}\to N(0,1)\). 
+ It follows that LAD estimator \(\beta^*\) of \(\beta(true)\), i.e., 
+ the median of the sequence \(y_t, t=1,\hdots, T\) satisfies \(\sqrt{T}(\beta^*-\beta(true))\to N(0,\frac{1+2cov(sgn(u_0),sgn(u_1))}{4f^2(0)})\).  
+ 
+ As an application of this result we are going to compare LAD estimator of the linear model \(y_t=\beta_1(true)+\beta_2(true)\,t+e_t\) and its first dervivative \(y_t-y_{t-1}=\beta_2(true)+e_t-e_{t-1}\) with \(e_t\) is a white noise satisfying Pollard condition. It follows that the covariance of \(u_t=e_t-e_{t-1}\) satisfies 
+ \(cov(sgn(u_t),sgn(u_s))=\rho(|t-s|)\) with \(\rho(0)=1\) and \(\rho(1)=cov(sgn(u_0),sgn(u_1))\) 
+ and \(\rho(t)=0\) when \(|t|>1\).  It follows that LAD estimator of \(\beta_2(true)\) known \(y_t-y_{t-1}, t=2,\hdots, T\), i.e., the median of \(y_t-y_{t-1}, t=2,\hdots, T\) with the speed \(\sqrt{T}\) and its ARE 
+ equals \(\frac{1+2cov(sgn(u_0),sgn(u_1))}{4f^2(0)})\). We recall that the convergence of LAD estimator of \(\beta_2(true)\) from the linear model \(y_t=\beta_1(true)+\beta_2(true)\,t+e_t\) happens with the speed \(T^{3/2}\) and it's quicker. 
+
+In the case of Laplace noise, Numerical result shows that the speed of the convergence of the MLE of \(\beta_2(true)\) from the model \(y_t-y_{t-1}=\beta_2(true)+e_t-e_{t-1}\) coincides with the speed of convergence of LAD estimator.  
+   
+
+
+
+
+
+\end{document}

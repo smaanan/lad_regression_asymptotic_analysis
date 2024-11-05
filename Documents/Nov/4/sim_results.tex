@@ -1,0 +1,105 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\usepackage[margin=2cm]{geometry}
+\usepackage[round,sort,comma]{natbib}
+\usepackage{graphicx} 
+\usepackage[colorlinks=true,linkcolor=red,citecolor=red,urlcolor=blue]{hyperref}
+\usepackage[title]{appendix}
+\usepackage{setspace}
+\onehalfspacing
+\title{Asymptotic Normality and Covariance Matrix Generalizations in LAD Regression}
+\author{Sa\"{i}d Maanan \and Azzouz Dermoune \and Ahmed El Ghini}
+\date{\today}
+
+\begin{document}
+\subsection{Laplace Noise Robustness Simulations}
+
+To evaluate the robustness and accuracy of different estimators under Laplace noise, we conducted a series of simulations comparing the Least Absolute Deviation (LAD) estimator, two Maximum Likelihood Estimation (MLE) approaches (using approximation and integral methods), and the Median Lagged Differences estimator. These simulations were designed to assess each method’s performance in terms of accuracy, stability, and computational efficiency.
+
+\paragraph{Simulation Methodology}
+For each simulation, data was generated under a simple linear model:
+\[
+y_t = \beta_1 + \beta_2 t + u_t,
+\]
+where the true parameters were set to \( \beta_1 = 1 \) and \( \beta_2 = 2 \). The error term \( u_t \) was drawn from a Laplace distribution, created as the difference between two independent exponential random variables to ensure zero mean and unit variance. Each simulation was conducted over various sample sizes \( T \) to evaluate how each estimator performed as \( T \) increased. The design matrix \( X = [1, t] \) was constructed for each sample, with response values \( y \) generated accordingly.
+
+\subsection{Estimation Methods}
+
+In this section, we describe the four estimation methods used in our simulations: the Least Absolute Deviations (LAD) estimator, the Median of Lagged Differences, the Maximum Likelihood Estimation (MLE) approximation, and the MLE integral approach. These methods are designed to estimate the slope parameter \( \beta_2 \) in the model \( y_t = \beta_1 + \beta_2 t + u_t \), where \( u_t \) follows a Laplace (double exponential) distribution.
+
+\begin{enumerate}
+	\item \textbf{LAD Estimator} \\
+	The LAD estimator minimizes the sum of absolute residuals, making it robust to outliers and heavy-tailed distributions. Given the observations \( y_t \) and the predictor \( t \), the LAD estimator \( \hat{\beta}_2 \) is obtained by solving:
+	\[
+	\hat{\beta}_2 = \arg \min_{\beta_2} \sum_{t=1}^T |y_t - \beta_1 - \beta_2 t|
+	\]
+	The R script implements this using the \texttt{rq} function from the \texttt{quantreg} package with quantile \( \tau = 0.5 \), effectively performing quantile regression at the median.
+	
+	\item \textbf{Median of Lagged Differences} \\
+	This method estimates \( \beta_2 \) by calculating the median of the first-order differences \( y_t - y_{t-1} \). Since the model difference \( y_t - y_{t-1} = \beta_2 + (u_t - u_{t-1}) \) simplifies the estimation of \( \beta_2 \) as the dominant term in these differences, the estimator is:
+	\[
+	\hat{\beta}_2 = \text{median}\left(y_2 - y_1, y_3 - y_2, \dots, y_T - y_{T-1}\right)
+	\]
+	This approach is computationally efficient but may perform poorly if consecutive errors are highly correlated.
+	
+	\item \textbf{MLE Approximation via Sampling} \\
+	This approximation approach uses sampling to estimate the log-likelihood for \( \beta_2 \), based on the Laplace distribution of errors. Given sampled values \( v_i \) from a double exponential distribution, the log-likelihood for \( \beta_2 \) is approximated by:
+	\[
+	\mathcal{L}(\beta_2) \approx \frac{1}{N} \sum_{i=1}^{N} \left(- \sum_{t=1}^{T-1} \left| v_i + \sum_{j=1}^t (y_{j+1} - y_j - \beta_2) \right| \right) - (T - 1) \log(2)
+	\]
+	where \( N \) is the number of sampled values. The function minimizes the negative of this likelihood over \( \beta_2 \) to find the optimal estimate. This method is precise but computationally intensive.
+	
+	\item \textbf{MLE Integral Approach} \\
+	This method calculates the log-likelihood by integrating over the density of the Laplace-distributed differences \( u_t - \beta_2 \). For an assumed scaling factor, the integral approach evaluates:
+	\[
+	\mathcal{L}(\beta_2) = -T \log(2) + \log \left( \int_{-\infty}^{\infty} \exp\left(-\sum_{t=1}^T |u_t + \sum_{j=1}^{t-1} (y_{j+1} - y_j - \beta_2)|\right) du \right)
+	\]
+	The script integrates over \( u_1 \) within a bounded range for stability and then optimizes the resulting log-likelihood for \( \beta_2 \). This integral approach is particularly suitable for capturing the complete likelihood structure with fewer approximations.
+\end{enumerate}
+
+\paragraph{Performance Metrics}
+The performance of each estimator was evaluated using:
+\begin{itemize}
+	\item \textbf{Mean Absolute Error (MAE)}: Measures the deviation of each estimator’s result from the true value of \( \beta_2 \).
+	\item \textbf{Variance of Estimates}: Indicates the stability of each estimator across multiple runs.
+	\item \textbf{Average Computation Time}: Reflects the computational demand of each estimator, with lower values indicating greater efficiency.
+\end{itemize}
+Simulations were conducted for sample sizes \( T = 10, 50, 100, 500, 1000 \), with 10 iterations per sample size for each method.
+
+\paragraph{Results Analysis}
+The results of these simulations are summarized in Table~\ref{tab:laplace_simulation_results}. As shown, the LAD and MLE Integral estimators exhibit consistent accuracy, with both achieving low MAE and variance as \( T \) increases. While LAD had slightly lower computational time across sample sizes, the MLE Integral method approached comparable accuracy, especially for larger sample sizes.
+\begin{table}[h]
+	\centering
+	\begin{tabular}{|c|c|c|c|c|}
+		\hline
+		Sample Size \( T \) & LAD & Median Lagged Differences & MLE Approximation & MLE Integral \\
+		\hline
+		10 & 0.0015 & 0.0003 & 0.3537 & 0.0118 \\
+		50 & 0.0021 & 0.0001 & 2.2172 & 0.0405 \\
+		100 & 0.0029 & 0.0000 & 4.3614 & 0.0812 \\
+		500 & 0.0031 & 0.0002 & 33.8232 & 0.1052 \\
+		1000 & 0.0042 & 0.0003 & 98.1721 & 0.0666 \\
+		\hline
+	\end{tabular}
+	\caption{Average computation time (in seconds) for different estimators across sample sizes \( T \).}
+	\label{tab:computation_time}
+\end{table}
+
+\paragraph{Convergence of Estimators}
+Figure~\ref{fig:laplace_convergence_plots} displays the trends in MAE and variance as \( T \) increases. Both LAD and MLE Integral estimators demonstrate decreasing MAE and variance, confirming convergence and validating their asymptotic properties under Laplace noise. Notably, while LAD achieves slightly faster convergence at smaller sample sizes, MLE Integral exhibits similar accuracy for larger \( T \).
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=\textwidth]{four_estimators.png}
+	\caption{Convergence trends in Mean Absolute Error (MAE) and variance for LAD, MLE Integral, Median Lagged Differences, and MLE Approximation estimators under Laplace noise.}
+	\label{fig:laplace_convergence_plots}
+\end{figure}
+
+\paragraph{Summary}
+The findings from this set of simulations, titled \emph{Laplace Noise Robustness Simulations}, underscore the stability and accuracy of the LAD and MLE Integral estimators in the presence of heavy-tailed noise. LAD demonstrated greater computational efficiency overall, though both estimators achieved minimal MAE and variance at larger sample sizes, confirming their robustness for use in models with heavy-tailed errors.
+
+
+
+\end{document}

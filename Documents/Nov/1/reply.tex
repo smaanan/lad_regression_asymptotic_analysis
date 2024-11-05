@@ -1,0 +1,77 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{geometry}
+\geometry{margin=2cm}
+\title{\textbf{Inverse Hilbert Matrix for \( (1, t, t^2) \)}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+We calculate the Hilbert matrix associated with the polynomial regressors \( (1, t, t^2) \) and examine its inverse. The design matrix \( X_3 \) is constructed from the polynomial terms \( (1, t, t^2) \) for \( t = 1, 2, \dots, T \):
+	\[
+	X_3 = \begin{pmatrix}
+		1 & 1 & 1^2 \\
+		1 & 2 & 2^2 \\
+		1 & 3 & 3^2 \\
+		\vdots & \vdots & \vdots \\
+		1 & T & T^2 \\
+	\end{pmatrix}
+	\]
+The matrix \( A_3 = X_3^{\prime} X_3 \) has elements given by sums of powers of \( t \):
+	\[
+	A_{i,j} = \sum_{t=1}^T t^{i+j-2}
+	\]
+This results in:
+	\[
+	A_3 = \begin{pmatrix}
+		T & \sum_{t=1}^T t & \sum_{t=1}^T t^2 \\
+		\sum_{t=1}^T t & \sum_{t=1}^T t^2 & \sum_{t=1}^T t^3 \\
+		\sum_{t=1}^T t^2 & \sum_{t=1}^T t^3 & \sum_{t=1}^T t^4 \\
+	\end{pmatrix}
+	\]
+For large \( T \), these sums can be approximated as follows:
+	\begin{align*}
+		\sum_{t=1}^T t &\approx \frac{T^2}{2}, \\
+		\sum_{t=1}^T t^2 &\approx \frac{T^3}{3}, \\
+		\sum_{t=1}^T t^3 &\approx \frac{T^4}{4}, \\
+		\sum_{t=1}^T t^4 &\approx \frac{T^5}{5}.
+	\end{align*}
+Thus, for large \( T \), \( A_3 \) approximates:
+	\[
+	A_3 \approx \begin{pmatrix}
+		T & \frac{T^2}{2} & \frac{T^3}{3} \\
+		\frac{T^2}{2} & \frac{T^3}{3} & \frac{T^4}{4} \\
+		\frac{T^3}{3} & \frac{T^4}{4} & \frac{T^5}{5} \\
+	\end{pmatrix}
+	\]
+To make \( A_3 \) resemble a Hilbert matrix, we apply diagonal scaling. Multiplying by \( \text{diag}(T^{-1/2}, T^{-3/2}, T^{-5/2}) \) on both sides, we get:
+	\[
+	\text{diag}(T^{-1/2}, T^{-3/2}, T^{-5/2}) A_3 \text{diag}(T^{-1/2}, T^{-3/2}, T^{-5/2})
+	\]
+This scaling yields a matrix where the \((i,j)\)-th element approximates \( \frac{1}{i + j - 1} \), which defines the Hilbert matrix \( H \):
+	\[
+	H = \begin{pmatrix}
+		1 & \frac{1}{2} & \frac{1}{3} \\
+		\frac{1}{2} & \frac{1}{3} & \frac{1}{4} \\
+		\frac{1}{3} & \frac{1}{4} & \frac{1}{5} \\
+	\end{pmatrix}
+	\]
+The inverse of a Hilbert matrix \( H \) has known entries, which decrease as the matrix size grows. For the \( 3 \times 3 \) Hilbert matrix \( H \), the inverse \( H^{-1} \) is:
+	\[
+	H^{-1} = \begin{pmatrix}
+		9 & -36 & 30 \\
+		-36 & 192 & -180 \\
+		30 & -180 & 180 \\
+	\end{pmatrix}
+	\]
+This matrix, called the \emph{precision matrix}, reveals dependencies among the polynomial terms \( (1, t, t^2) \). %Non-zero entries indicate dependencies among the terms, while zero entries (if present) would suggest conditional independence.
+	
+%	\section{Summary}
+%	
+%	1. \textbf{Scaling}: After scaling \( A_3 \), we obtain a matrix close to the Hilbert matrix \( H \).
+%	2. \textbf{Inverse}: The inverse \( H^{-1} \) provides the precision matrix for the polynomial terms, giving insights into conditional dependencies among the estimators.
+%	
+%	This approach can be extended to higher-order polynomial terms by constructing a larger design matrix \( X_{p+1} \) and repeating the process.
+	
+\end{document}

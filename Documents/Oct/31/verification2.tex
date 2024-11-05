@@ -1,0 +1,80 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{geometry}
+\geometry{margin=2cm}
+\title{\textbf{Verification of Extension of Pollard’s Proof for Stationary Noise}}
+\author{}
+\date{}
+
+\begin{document}
+	\maketitle
+	
+	\section*{Verification of Azzouz's Proof}
+	
+	This document provides a step-by-step verification of Azzouz’s extension of Pollard’s result to a model with stationary noise, assessing the validity of the assumptions and convergence conclusions in his document.
+	
+	\section{Model Setup and LAD Estimator}
+	Azzouz’s model is defined as:
+	\[
+	y_t = \beta + u_t, \quad u_t \text{ is stationary noise}
+	\]
+	where \(\beta^*\) is the LAD estimator that minimizes:
+	\[
+	O(\beta) = \sum_{t=1}^T |y_t - \beta|
+	\]
+	The LAD estimator for \(\beta\) is expected to be asymptotically normal, under assumptions about the distribution and dependency structure of \(u_t\).
+	
+	\section{Definition and Use of \( G_T(\theta) \)}
+	He defines
+	\[
+	G_T(\theta) = \sum_{t=1}^T \left( |u_t - z_{t,T}'\theta| - |u_t| \right),
+	\]
+	where \(z_{t,T} = \frac{1}{\sqrt{T}}\) since \(x_t = 1\) in this model. Minimizing \(G_T\) yields \(\theta^*\), the scaled LAD estimator \(\theta^* = \sqrt{T}(\beta^* - \beta(\text{true}))\).
+	
+	\section{Expected Value of \( G_T(\theta) \)}
+	Using a Taylor expansion around 0, Azzouz approximates \(E(G_T(\theta))\) as:
+	\[
+	E(G_T(\theta)) = |\theta|^2 f(0) + o(1)
+	\]
+	where \(f\) is the probability density function of \(u\) around zero. This expansion is valid if \(f\) is continuous at zero and supports the convergence of \(G_T(\theta)\) to a quadratic form in \(\theta\), which is essential for establishing asymptotic normality.
+	
+	\section{Variance Bound and Central Limit Theorem for \( R_{t,T}(\theta) \)}
+	He defines:
+	\[
+	R_{t,T}(\theta) = \left[ |u_t - z_{t,T}'\theta| - |u_t| \right] + \text{sgn}(u_t) z_{t,T}'\theta,
+	\]
+	and bounds its covariance. This step is critical for applying the Central Limit Theorem (CLT) to the sum:
+	\[
+	G_T(\theta) = E(G_T(\theta)) + \sum_{t=1}^T \left( R_{t,T}(\theta) - E(R_{t,T}(\theta)) \right).
+	\]
+	
+	\section{Application of Peligrad and Utev’s CLT for \(\alpha\)-Mixing Processes}
+	Azzouz uses Peligrad and Utev’s CLT to extend Pollard’s result to stationary \(\alpha\)-mixing noise \(u_t\). The required conditions are:
+	
+	\begin{itemize}
+		\item \textbf{Uniform Integrability of \(|\text{sgn}(u_t)|^{2+\delta}\)}: Since \(\text{sgn}(u_t)\) only takes values \(\pm 1\), this condition is met.
+		\item \textbf{Bounded Variance and Covariance Structure}: He calculates the variance of \(W_T = \frac{1}{\sqrt{T}} \sum_{t=1}^T \text{sgn}(u_t)\) as:
+		\[
+		\text{var}(W_T) = 1 + \frac{2(T-1) \cdot \text{cov}(\text{sgn}(u_0), \text{sgn}(u_1))}{T} \to 1 + 2 \cdot \text{cov}(\text{sgn}(u_0), \text{sgn}(u_1)),
+		\]
+		as \(T \to \infty\), consistent with CLT requirements.
+		\item \textbf{Mixing Decay Condition}: The mixing coefficient \(\alpha(n)\) must decay sufficiently fast, i.e., \(\sum_{n=1}^\infty n^{2/\delta} \alpha(n) < \infty\), to ensure weak dependency in \(u_t\). This condition holds for many stationary processes, such as certain ARMA models.
+	\end{itemize}
+	
+	\section{Final Asymptotic Distribution of \( \beta^* \)}
+	Assuming these CLT conditions hold, Azzouz concludes:
+	\[
+	\sqrt{T}(\beta^* - \beta(\text{true})) \to N\left(0, \frac{1 + 2 \cdot \text{cov}(\text{sgn}(u_0), \text{sgn}(u_1))}{4 f^2(0)}\right),
+	\]
+	where the additional variance term \(\text{cov}(\text{sgn}(u_0), \text{sgn}(u_1))\) accounts for stationary dependence.
+	
+	\section{Summary and Recommendations}
+	Azzouz’s extension of Pollard's proof appears valid, given that:
+	\begin{itemize}
+		\item The stationary noise \( u_t \) meets the \(\alpha\)-mixing conditions (uniform integrability, bounded variance, and sufficient decay of \(\alpha(n)\)).
+		\item The density \( f \) is continuous at zero, supporting the Taylor expansion.
+	\end{itemize}
+	
+	This proof effectively extends Pollard’s result to the stationary case, showing that the LAD estimator remains asymptotically normal with an adjusted variance that captures the structure of stationary noise.
+	
+\end{document}

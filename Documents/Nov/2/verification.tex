@@ -1,0 +1,62 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{geometry}
+\geometry{margin=2cm}
+\title{\textbf{Verification and Analysis of Precision Matrix and Asymptotic Properties of LAD and MLE Integral Estimators}}
+\author{}
+\date{}
+
+\begin{document}
+	
+	\maketitle
+	
+	\section*{Introduction}
+	
+	This document presents a comprehensive verification of the Hilbert matrix's inverse associated with polynomial regressors \( (1, t, t^2) \) and explores the implications of the precision matrix in understanding the conditional dependencies among estimator terms. Additionally, we analyze how this framework supports the asymptotic behavior of the Least Absolute Deviation (LAD) estimator and Maximum Likelihood Estimation (MLE) Integral, especially in terms of convergence rates and Asymptotic Relative Efficiency (ARE).
+	
+	\section{Precision Matrix and Conditional Independence}
+	
+	The precision matrix, defined as the inverse of the covariance matrix \( C \), is useful for constructing conditional independence graphs in multivariate settings. Each zero entry in the precision matrix \( C^{-1} \) indicates a conditional independence relationship between parameters, given all other variables. In our case, the inverse of the Hilbert matrix for regressors \( (1, t, t^2) \) reveals conditional dependencies that directly influence the behavior of the estimators \(\beta_0\), \(\beta_1\), and \(\beta_2\) as sample size \( T \) grows large.
+	
+	The inverse of the Hilbert matrix \( H \) provides information on the scaling and interaction of these terms. Specifically, we find that certain conditional variances are significantly reduced, such as the variance of \( T^{5/2}(\beta_2^* - \beta_2(\text{true})) \), which becomes small enough to approximate it by its conditional mean. This dependency structure can simplify the asymptotic analysis by stabilizing certain parameters, especially under large \( T \) values.
+	
+	\section{Calculation and Interpretation of the Hilbert Matrix Inverse}
+	
+	For polynomial regressors \( (1, t, t^2) \), the design matrix \( X_3 \) and resulting covariance matrix \( A_3 = X_3^{\prime} X_3 \) take the form:
+	\[
+	X_3 = \begin{pmatrix}
+		1 & 1 & 1^2 \\
+		1 & 2 & 2^2 \\
+		\vdots & \vdots & \vdots \\
+		1 & T & T^2 \\
+	\end{pmatrix}
+	\]
+	The elements of \( A_3 \) involve sums of powers of \( t \) and approximate a scaled Hilbert matrix. Through diagonal scaling, \( A_3 \) can be shown to approach the Hilbert structure for large \( T \), with the inverse \( H^{-1} \) providing valuable insights into parameter interactions and variances.
+	
+	For example, with \( (1, t, t^2) \), the inverse of the approximate Hilbert matrix for \( T \to \infty \) is:
+	\[
+	H^{-1} = \begin{pmatrix}
+		9 & -36 & 30 \\
+		-36 & 192 & -180 \\
+		30 & -180 & 180 \\
+	\end{pmatrix}
+	\]
+	This matrix reflects the precision matrix properties, particularly indicating that the variance of \( T^{5/2}(\beta_2^* - \beta_2(\text{true})) \) is close to \( 1/192 \), supporting the stabilization of this term.
+	
+	\section{Implications for Asymptotic Analysis of LAD and MLE Integral Estimators}
+	
+	The precision matrix’s insights have practical applications in the asymptotic analysis of the LAD and MLE Integral estimators, particularly in evaluating convergence rates and ARE.
+	
+	\subsection{Convergence Rates}
+	
+	Both LAD and MLE Integral estimators appear to exhibit similar convergence speeds, which is theoretically supported by the conditional variances derived from the precision matrix. The small conditional variances imply that terms like \( T^{5/2}(\beta_2^* - \beta_2(\text{true})) \) converge quickly and are asymptotically stable. This stabilization aligns with the empirical convergence observed in simulations and justifies why LAD and MLE Integral estimators may achieve comparable rates of convergence.
+	
+	\subsection{Asymptotic Relative Efficiency (ARE) Considerations}
+	
+	The ARE criterion compares estimators based on their asymptotic variances. By applying the precision matrix, we can deduce that the conditional dependencies among estimators could result in similar ARE for LAD and MLE Integral estimators. Since the precision matrix constrains certain variances, it suggests that the LAD estimator is asymptotically efficient compared to MLE Integral under Laplace noise assumptions, particularly in settings with strong conditional dependencies.
+	
+	\section{Conclusion}
+	
+	The insights derived from the precision matrix of the Hilbert structure associated with polynomial regressors are instrumental in validating the asymptotic behavior of LAD and MLE Integral estimators. The precision matrix not only offers clarity on the conditional dependencies but also supports theoretical arguments for the similar convergence rates and ARE of these estimators. Moving forward, this approach provides a robust theoretical foundation for further comparisons of LAD and MLE Integral estimators under various noise structures.
+	
+\end{document}

@@ -1,0 +1,121 @@
+\section{Experimental Results}
+
+This section presents two distinct sets of simulation results to verify the asymptotic properties and robustness of the Least Absolute Deviation (LAD) estimator, along with additional estimators in polynomial regression models under heavy-tailed noise. The experiments focus on performance evaluation and convergence analysis across various sample sizes \( T \) and polynomial degrees \( p \), using different performance measures.
+
+\subsection{Main LAD Asymptotic Properties Study}
+
+In this first study, we examine the asymptotic behavior of the LAD estimator in polynomial regression models with varying degrees. Simulations were conducted for polynomial degrees \( p = 1 \), \( p = 2 \), \( p = 3 \), and \( p = 4 \), each with corresponding true coefficient vector \( \beta_{\text{true}} \). For each polynomial degree, the simulations were run across various sample sizes \( T \) to evaluate the convergence properties of the LAD estimator using several performance metrics.
+
+\subsubsection{Data Generation and Model Setup}
+For each polynomial degree \( p \), the true coefficient vector \( \beta_{\text{true}} \) was defined as follows:
+\begin{itemize}
+	\item \( p = 1 \): \( \beta_{\text{true}} = (1, 2) \)
+	\item \( p = 2 \): \( \beta_{\text{true}} = (1, 2, 3) \)
+	\item \( p = 3 \): \( \beta_{\text{true}} = (1, 2, 3, 4) \)
+	\item \( p = 4 \): \( \beta_{\text{true}} = (1, 2, 3, 4, 5) \)
+\end{itemize}
+The design matrix \( X \) was constructed using polynomial regressors up to degree \( p \), resulting in columns \( 1, t, t^2, \dots, t^p \) for \( t = 1, \dots, T \). The response variable \( y \) was generated as follows:
+\[
+y_t = X \beta_{\text{true}} + u_t,
+\]
+where \( u_t \) represents the error term following a Laplace distribution. This distribution introduces robustness against heavy-tailed errors and is simulated as the difference of two exponential random variables with zero mean and unit variance.
+
+\subsubsection{Performance Measures and Evaluation}
+Three main performance measures were used to evaluate the LAD estimator: Frobenius norm, Euclidean norm, and average residual errors.
+
+\paragraph{Frobenius Norm} This measures the difference between the empirical covariance matrix of the scaled estimator differences and the theoretical covariance matrix (the inverse Hilbert matrix \( H^{-1} \)). The decreasing trend of the Frobenius norm with increasing \( T \) suggests convergence of the empirical covariance matrix toward \( H^{-1} \).
+
+\paragraph{Euclidean Norm of Scaled Differences} The Euclidean norm captures the average behavior of the scaled estimator differences and indicates convergence of the estimator to its true value as \( T \) grows, aligning with asymptotic theory.
+
+\paragraph{Average Residual Errors} This measure assesses the model fit across sample sizes, with convergence of residual errors towards 1 as \( T \) increases, consistent with the Laplace error structure in the model.
+
+\subsubsection{Results and Observations}
+The scaled LAD estimator differences
+\[
+\left( T^{1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), \dots, T^{(2p+1)/2} (\hat{\beta}_p - \beta_{\text{true},p}) \right)
+\]
+converge in distribution to a multivariate normal distribution \( N(0, H^{-1}) \) as \( T \to \infty \), where \( H^{-1} \) is the theoretical covariance matrix. Results for Frobenius norm, Euclidean norm, and residual errors support this convergence, validating the asymptotic normality framework for LAD regression with polynomial regressors.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\textwidth]{12plots.png}
+	\caption{Comparison of Frobenius norm, Euclidean norm, and average residual errors across polynomial degrees and sample sizes.}
+	\label{fig:main_experiment_plots}
+\end{figure}
+
+\subsection{Laplace Noise Robustness Simulations}
+
+In this second study, titled \emph{Laplace Noise Robustness Simulations}, we evaluate the robustness and accuracy of different estimators under Laplace noise. The simulation compares the LAD estimator with two Maximum Likelihood Estimation (MLE) methods (using approximation and integral approaches) and the Median Lagged Differences estimator.
+
+\subsubsection{Simulation Methodology}
+The data generation for these simulations follows a linear model:
+\[
+y_t = \beta_1 + \beta_2 t + u_t,
+\]
+with true parameters set to \( \beta_1 = 1 \) and \( \beta_2 = 2 \). The error term \( u_t \) is drawn from a Laplace distribution (constructed as the difference between two exponential random variables). Each simulation was conducted over various sample sizes \( T = 10, 50, 100, 500, 1000 \), with 10 iterations per sample size for each method.
+
+\subsubsection{Estimation Methods}
+
+The following estimation methods are employed to obtain the slope parameter \( \beta_2 \):
+
+\begin{enumerate}
+	\item \textbf{LAD Estimator} minimizes the sum of absolute residuals:
+	\[
+	\hat{\beta}_2 = \arg \min_{\beta_2} \sum_{t=1}^T |y_t - \beta_1 - \beta_2 t|
+	\]
+	
+	\item \textbf{Median of Lagged Differences} calculates the median of the first-order differences:
+	\[
+	\hat{\beta}_2 = \text{median}(y_2 - y_1, y_3 - y_2, \dots, y_T - y_{T-1})
+	\]
+	
+	\item \textbf{MLE Approximation via Sampling} approximates the log-likelihood for \( \beta_2 \) by averaging over samples:
+	\[
+	\mathcal{L}(\beta_2) \approx \frac{1}{N} \sum_{i=1}^{N} \left(- \sum_{t=1}^{T-1} \left| v_i + \sum_{j=1}^t (y_{j+1} - y_j - \beta_2) \right| \right) - (T - 1) \log(2)
+	\]
+	
+	\item \textbf{MLE Integral Approach} integrates the log-likelihood for \( \beta_2 \):
+	\[
+	\mathcal{L}(\beta_2) = -T \log(2) + \log \left( \int_{-\infty}^{\infty} \exp\left(-\sum_{t=1}^T |u_t + \sum_{j=1}^{t-1} (y_{j+1} - y_j - \beta_2)|\right) du \right)
+	\]
+\end{enumerate}
+
+\subsubsection{Performance Metrics}
+The estimators are evaluated based on:
+\begin{itemize}
+	\item \textbf{Mean Absolute Error (MAE)}: Deviation from the true value of \( \beta_2 \).
+	\item \textbf{Variance of Estimates}: Stability of each estimator across multiple runs.
+	\item \textbf{Average Computation Time}: Computational demand of each estimator.
+\end{itemize}
+
+\subsubsection{Results and Observations}
+Table~\ref{tab:computation_time} shows the average computation time for each estimator across different sample sizes \( T \). The LAD and MLE Integral methods demonstrated accuracy and stability, with LAD having a computational advantage overall.
+
+\begin{table}[h]
+	\centering
+	\begin{tabular}{|c|c|c|c|c|}
+		\hline
+		Sample Size \( T \) & LAD & Median Lagged Differences & MLE Approximation & MLE Integral \\
+		\hline
+		10 & 0.0015 & 0.0003 & 0.3537 & 0.0118 \\
+		50 & 0.0021 & 0.0001 & 2.2172 & 0.0405 \\
+		100 & 0.0029 & 0.0000 & 4.3614 & 0.0812 \\
+		500 & 0.0031 & 0.0002 & 33.8232 & 0.1052 \\
+		1000 & 0.0042 & 0.0003 & 98.1721 & 0.0666 \\
+		\hline
+	\end{tabular}
+	\caption{Average computation time (in seconds) for different estimators across sample sizes \( T \).}
+	\label{tab:computation_time}
+\end{table}
+
+Figure~\ref{fig:laplace_convergence_plots} shows the trends in MAE and variance across estimators, with LAD and MLE Integral demonstrating decreasing MAE and variance as \( T \) grows, confirming convergence under Laplace noise.
+
+\begin{figure}[h]
+	\centering
+	\includegraphics[width=\textwidth]{four_estimators.png}
+	\caption{Convergence trends in Mean Absolute Error (MAE) and variance for LAD, MLE Integral, Median Lagged Differences, and MLE Approximation estimators under Laplace noise.}
+	\label{fig:laplace_convergence_plots}
+\end{figure}
+
+\paragraph{Summary}
+The \emph{Laplace Noise Robustness Simulations} confirm the stability and accuracy of the LAD and MLE Integral estimators in the presence of heavy-tailed noise. LAD was computationally more efficient, though both estimators achieved comparable accuracy at larger sample sizes, making them robust choices for models with Laplace-distributed errors.

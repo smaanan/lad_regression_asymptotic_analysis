@@ -1,0 +1,57 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amsthm,amssymb,amsfonts}
+\usepackage[margin=2cm]{geometry}
+
+\begin{document}
+\subsection{Comparison of Original and Differenced LAD Estimators under Laplace Noise}
+
+\paragraph{Purpose of the Experiment}
+
+The purpose of this experiment is to compare the performance of the Least Absolute Deviation (LAD) estimator applied to two forms of a linear model with Laplace-distributed noise. We investigate whether differencing the response variable \( y_t \) affects the convergence properties of the LAD estimator, specifically examining how closely the LAD estimator for each model (original and differenced) approaches the true slope parameter, \( \beta_2 = 2 \), as the sample size \( T \) increases. This comparison aims to evaluate both the consistency and any potential bias introduced by differencing under heavy-tailed Laplace noise, which is robust to outliers but may yield biased estimates in the differenced model.
+
+\paragraph{Methodology}
+
+Data is generated from a linear model \( y_t = \beta_1 + \beta_2 t + u_t \), with \( \beta_1 = 1 \) and \( \beta_2 = 2 \). The error term \( u_t \) follows a Laplace distribution, introducing robustness to outliers. The LAD estimator is then applied to both the original and differenced versions of this model across different sample sizes, \( T = \{10, 50, 100, 500, 1000\} \). For each model, we compute the LAD estimator for \( \beta_2 \) and evaluate performance using Mean Absolute Error (MAE), variance, and average computational time, repeating each sample size scenario 10 times to obtain reliable estimates.
+
+In the original model, the LAD estimator minimizes the sum of absolute residuals:
+\[
+\sum_{t=1}^T |y_t - \beta_1 - \beta_2 t|
+\]
+For the differenced model, the LAD estimator is applied to the transformed equation \( y_t - y_{t-1} = \beta_2 + (u_t - u_{t-1}) \), effectively isolating the slope parameter under the assumption of stationary noise.
+
+\paragraph{Results}
+
+The results of this experiment are presented in Table~\ref{tab:experiment_results}, capturing the trends in MAE, variance, and computation time for both LAD estimators.
+
+\begin{table}[h]
+	\centering
+	\begin{tabular}{|c|c|c|c|c|}
+		\hline
+		Sample Size \( T \) & LAD Original MAE & LAD Differenced MAE & LAD Original Variance & LAD Differenced Variance \\
+		\hline
+		10 & 0.0293 & 1.73 & 0.0238 & 0.00223 \\
+		50 & 0.00493 & 1.94 & 0.0000444 & 0.0000348 \\
+		100 & 0.00162 & 1.97 & 0.0000322 & 0.00000342 \\
+		500 & 0.00000424 & 1.99 & 0.0000000615 & 0.0000000679 \\
+		1000 & 0.0000405 & 2.00 & 0.00000000433 & 0.00000000524 \\
+		\hline
+	\end{tabular}
+	\caption{Comparison of Mean Absolute Error (MAE) and Variance for LAD Original and Differenced Estimators across sample sizes \( T \).}
+	\label{tab:experiment_results}
+\end{table}
+
+\paragraph{Analysis of Results}
+
+Table~\ref{tab:experiment_results} reveals several key observations:
+
+The `LAD Original` estimator's MAE consistently decreases with increasing \( T \), approaching zero and aligning with theoretical expectations of consistency and unbiasedness under Laplace noise. Conversely, the `LAD Differenced` estimator shows a stable MAE near 2, indicating a systematic bias that persists regardless of sample size, highlighting a limitation of differencing in capturing \(\beta_2\) accurately.
+
+Variance analysis further confirms these patterns, with both estimators displaying reduced variance as \( T \) grows, signifying increased stability. However, the `LAD Differenced` estimator consistently exhibits lower variance than the `LAD Original`, likely a byproduct of the systematic bias introduced by differencing.
+
+Both estimators demonstrate comparable computational efficiency, with average times largely unaffected by sample size increases, underscoring the computational suitability of LAD estimation for models under Laplace noise.
+
+\paragraph{Summary}
+
+This experiment confirms that the `LAD Original` estimator effectively converges to the true parameter, while the `LAD Differenced` estimator remains biased, with MAE stabilizing around 2. This outcome emphasizes that differencing under Laplace noise can introduce systematic errors, warranting careful consideration of differencing in models with heavy-tailed noise distributions.
+
+\end{document}

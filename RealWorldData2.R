@@ -111,7 +111,7 @@ print(summary_residuals)
 
 
 # Plot original observations and fitted lines for each model
-png("Temperature_Anomaly_Fits.png", width = 1200, height = 800, res = 120)
+png("Temperature_Anomaly_Fits.png", width = 900, height = 600, res = 120)
 plot(TempAnom$Year, TempAnom$Anomaly, type = "l", col = "black", pch = 20, lty = 1,
      # main = "Global Temperature Anomaly with Polynomial and AR Model Fits",
      xlab = "Year", ylab = "Temperature Anomaly")
@@ -120,16 +120,16 @@ grid()  # Add grid
 # Define lighter colors for other models and distinct colors for observed, Poly 2, and AR
 observed_col <- "black"
 poly1_col <- "gray60"
-poly2_col <- "blue"  # Clearer color for Poly Order 2
+poly2_col <- "gray80"  # Clearer color for Poly Order 2
 poly3_col <- "forestgreen"
-poly4_col <- "gray80"
+poly4_col <- "blue"
 ar_col <- "red"      # Clearer color for AR model
 
 # Add fitted lines for each polynomial model with adjusted colors and line width of 1
 lines(TempAnom$Year, fitted(poly_models[["Poly_Order_1"]]), col = poly1_col, lwd = 1, lty = 2)
-lines(TempAnom$Year, fitted(poly_models[["Poly_Order_2"]]), col = poly2_col, lwd = 2, lty = 3)
+lines(TempAnom$Year, fitted(poly_models[["Poly_Order_2"]]), col = poly2_col, lwd = 1, lty = 3)
 lines(TempAnom$Year, fitted(poly_models[["Poly_Order_3"]]), col = poly3_col, lwd = 2, lty = 4)
-lines(TempAnom$Year, fitted(poly_models[["Poly_Order_4"]]), col = poly4_col, lwd = 1, lty = 5)
+lines(TempAnom$Year, fitted(poly_models[["Poly_Order_4"]]), col = poly4_col, lwd = 2, lty = 5)
 
 # Add AR model fitted values with a unique style and clear color
 ar_fitted <- TempAnom$Anomaly - residuals_df$AR_Res
@@ -143,7 +143,7 @@ legend("topleft", legend = c(expression(paste("Observed Data")),
                              expression(paste(beta[0], " + ", beta[1], " ", t, " + ", beta[2], " ", t^2, " + ", beta[3], " ", t^3, " + ", beta[4], " ", t^4)),
                              expression(AR(1))),
        col = c(observed_col, poly1_col, poly2_col, poly3_col, poly4_col, ar_col),
-       lty = c(1, 2, 3, 4, 5, 6), pch = c(NA, NA, NA, NA, NA, NA), lwd = c(1,1,2,2,1,1))
+       lty = c(1, 2, 3, 4, 5, 6), pch = c(NA, NA, NA, NA, NA, NA), lwd = c(1,1,1,2,2,1))
 dev.off()
 
 
@@ -168,3 +168,4 @@ legend("topleft", legend = c(expression(paste(beta[0], " + ", beta[1], " ", t)),
        col = c("gray60", "blue", "forestgreen", "gray80", "red"), lty = c(2, 3, 4, 5, 6), lwd = c(1, 2, 2, 1, 1))
 dev.off()
 
+print(t(summary_residuals))

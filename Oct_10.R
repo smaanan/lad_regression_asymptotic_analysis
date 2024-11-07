@@ -87,7 +87,7 @@ for (noise_level in noise_levels) {
 results_normal <- subset(results, NoiseType == "normal")
 results_laplace <- subset(results, NoiseType == "laplace")
 
-png("L1vsL2.png", width = 1200, height = 900, res = 150)
+png("L1vsL2New.png", width = 1200, height = 900, res = 150)
 # Set up 2x2 plotting layout
 par(mfrow = c(2, 2))
 

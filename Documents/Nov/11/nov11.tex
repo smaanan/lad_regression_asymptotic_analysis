@@ -1,0 +1,98 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\usepackage[margin=2cm]{geometry}
+\usepackage[round,sort,comma]{natbib}
+\usepackage{graphicx} 
+\usepackage[colorlinks=true,linkcolor=red,citecolor=red,urlcolor=blue]{hyperref}
+\usepackage[title]{appendix}
+\usepackage{setspace}
+\usepackage{booktabs}
+\onehalfspacing
+\title{Asymptotic normality in LAD polynomial regression and Hilbert matrices}
+\author{Sa\"{i}d Maanan \and Azzouz Dermoune \and Ahmed El Ghini}
+\date{\today}
+
+\begin{document}
+\maketitle
+ \section{Introduction and our main result}
+
+ \section{Asymptotic covariance analysis}
+ \label{section_two}
+ \subsection{Inverse Hilbert Matrices for \( p = 1 \) and \( p = 2 \)}
+ In this section, we present the explicit forms of the inverse Hilbert matrices, \( H_{p+1}^{-1} \), for \( p = 1 \) and \( p = 2 \), which are used as the theoretical asymptotic covariance matrices in our analysis.\\
+ For \( p = 1 \):
+ \[
+ H_2^{-1} = \begin{pmatrix}
+ 	4 & -6 \\
+ 	-6 & 12 
+ \end{pmatrix}
+ \]
+ For \( p = 2 \):
+ \[
+ H_3^{-1} = \begin{pmatrix}
+ 	9 & -36 & 30 \\
+ 	-36 & 192 & -180 \\
+ 	30 & -180 & 180 
+ \end{pmatrix}
+ \]
+ These matrices reflect the asymptotic covariance structure of the LAD estimator for polynomial regression models of orders 1 and 2, respectively. They serve as benchmarks for the empirical covariance matrices derived in our simulations.
+ \subsection{Experiment Overview}
+ This section examines the asymptotic covariance structure in the context of polynomial regression models estimated by Least Absolute Deviations (LAD) under large sample sizes \( T \). The primary goal is to verify that the scaled distributions of the estimated coefficients \( \beta \) converge to a multivariate normal distribution with an asymptotic covariance matrix related to the inverse of the Hilbert matrix \( H_{p+1} \).
+ 
+ \subsection{Methodology}
+% \begin{itemize}
+ 	\paragraph{Polynomial Orders and Data Generation:} Polynomial regressions of order \( p = 1 \) and \( p = 2 \) were simulated, using synthetic data with Gaussian, Laplace, and Cauchy noise distributions. We generated time series data with sample size \( T = 5000 \) for each noise type, ensuring the sample was sufficiently large to observe asymptotic behavior.
+ 	
+ 	\paragraph{Coefficient Scaling and LAD Estimation:} For each polynomial order, the LAD estimator was computed, followed by scaling transformations based on \( T \). For \( p = 1 \), the transformed quantities \( T^{1/2}(\hat{\beta}_0 - \beta_0^{\text{true}}) \) and \( T^{3/2}(\hat{\beta}_1 - \beta_1^{\text{true}}) \) were computed. These transformations align with the expected asymptotic rate of convergence in LAD estimation.
+ 	
+ 	\paragraph{Covariance Matrix Estimation:} We computed the empirical covariance matrix from the scaled coefficients across \( N = 1000 \) replications. The covariance matrices were then compared to the inverse of the Hilbert matrix \( H_{p+1}^{-1} \), scaled by a factor of \( 1 / 4f(0)^2 \), where \( f(0) \) represents the density of the noise at zero.
+% \end{itemize}
+ 
+ \subsection{Results and Ellipse Plots}
+% \begin{itemize}
+ 	\paragraph{Scatter Plots and Ellipses:} To analyze the asymptotic covariance structure, we generated scatter plots for the transformed pairs \( (T^{1/2}(\hat{\beta}_0 - \beta_0^{\text{true}}), T^{3/2}(\hat{\beta}_1 - \beta_1^{\text{true}})) \) under each noise type (Gaussian, Laplace, Cauchy). For each density:
+ 	\begin{itemize}
+ 		\item \textbf{Gaussian Noise:} This setup serves as a baseline, with normally distributed errors approximating ideal asymptotic behavior.
+ 		\item \textbf{Laplace Noise:} This case introduces a symmetric, heavy-tailed distribution that better accommodates outliers, providing insight into LAD’s robustness.
+ 		\item \textbf{Cauchy Noise:} As a representative of extreme heavy tails, Cauchy noise tests LAD’s consistency under significant variance increases.
+ 	\end{itemize}
+ 	Each plot contains: scattered points representing the sample outcomes, an ellipse that represents the empirical covariance structure, and arrows indicating the eigenvectors of the empirical covariance, which correspond to the axes of the empirical ellipse.
+ 	\paragraph{Comparisons with Theoretical Ellipses:} The theoretical covariance structure was overlaid as a dashed ellipse for each density type. This theoretical ellipse is based on \( H_{p+1}^{-1} \), where the axes align with the theoretical eigenvectors. For each density type, the theoretical ellipse is centered at the origin, as expected in an asymptotic framework.
+% \end{itemize}
+ 
+ \subsection{Commentary on Findings}
+ In Figures~\ref{fig:gaussian_cov_ellipse}, \ref{fig:laplace_cov_ellipse}, and \ref{fig:cauchy_cov_ellipse}, the empirical ellipses for Gaussian, Laplace, and Cauchy noise types are presented alongside the theoretical ellipses derived from the inverse Hilbert matrix.
+% \begin{itemize}
+ 	\paragraph{Alignment with Asymptotic Theory:} The empirical covariance matrices for both \( p = 1 \) and \( p = 2 \) polynomial orders align closely with the theoretical predictions. For Gaussian and Laplace noise, the ellipses based on empirical covariance structures match well with the theoretical ellipses derived from \( H_{p+1}^{-1} \), confirming that the LAD estimator’s asymptotic variance structure is proportional to the inverse of the Hilbert matrix.
+ 	
+ 	\paragraph{Impact of Density Type:} The Gaussian and Laplace noise results produce similar patterns, with eigenvalues and eigenvectors reflecting stability and alignment with theory. However, with Cauchy noise, the results show a notably larger spread, especially in the eigenvalues (e.g., for \( p = 2 \), the leading eigenvalue increases significantly to approximately 495.63). This larger variance is consistent with the heavy-tailed property of the Cauchy distribution, emphasizing the robustness of the LAD estimator under non-Gaussian noise while recognizing the increased variance.
+ 	
+ 	\paragraph{Eigenvector Directions:} Across densities, empirical eigenvectors largely align with those derived from \( H_{p+1}^{-1} \), indicating robustness in approximating the covariance structure of LAD estimators even in the presence of non-Gaussian noise. Notably, for \( p = 2 \), the alignment of empirical eigenvectors with the Hilbert matrix's theoretical eigenvectors validates the robustness of this approach across varying noise types.
+ 	
+% \end{itemize}
+ \begin{figure}[h!]
+ 	\centering
+ 	\includegraphics[width=\textwidth]{Asymptotic_Covariance_Ellipses_Gaussian_T_Large.png}
+ 	\caption{Asymptotic covariance ellipses for Gaussian noise with polynomial order $p=1$ and $p=2$. The empirical ellipses (in blue) are based on simulated data, while the theoretical ellipse (in black) reflects the asymptotic structure based on the inverse of the Hilbert matrix.}
+ 	\label{fig:gaussian_cov_ellipse}
+ \end{figure}
+ 
+ \begin{figure}[h!]
+ 	\centering
+ 	\includegraphics[width=\textwidth]{Asymptotic_Covariance_Ellipses_Laplace_T_Large.png}
+ 	\caption{Asymptotic covariance ellipses for Laplace noise. Empirical and theoretical structures are compared for polynomial orders $p=1$ and $p=2$.}
+ 	\label{fig:laplace_cov_ellipse}
+ \end{figure}
+ 
+ \begin{figure}[h!]
+ 	\centering
+ 	\includegraphics[width=\textwidth]{Asymptotic_Covariance_Ellipses_Cauchy_T_Large.png}
+ 	\caption{Asymptotic covariance ellipses for Cauchy noise. Due to the heavy tails of Cauchy noise, the spread of empirical ellipses is larger, illustrating the impact of noise distribution.}
+ 	\label{fig:cauchy_cov_ellipse}
+ \end{figure}
+ 
+ The findings from these asymptotic covariance analyses confirm that the LAD estimator’s covariance aligns closely with the Hilbert matrix approximation across varying noise types. Notably, the stability of the LAD estimator under different noise structures—especially evident in Gaussian and Laplace cases—reinforces its effectiveness in modeling real-world data. However, in cases with Cauchy-distributed errors, larger variances underscore the need for careful consideration of noise properties. %Future investigations might explore LAD’s performance under alternative noise models or expand to higher polynomial orders.
+% \section{Application with real data} 
+\end{document}

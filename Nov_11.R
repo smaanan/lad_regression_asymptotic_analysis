@@ -47,10 +47,14 @@ analyze_variance_and_plot_ellipses <- function(sample_sizes, N, max_p, density_t
   variance_results <- data.frame(p = integer(), T = integer(), Density = character(), Asymptotic_Variance = numeric())
   eigen_data <- list()
   
+  # Set up the 3x2 plotting grid
+  png("Combined_Asymptotic_Covariance_Analysis.png", width = 1200, height = 1200, res = 150)
+  par(mfrow = c(3, 2), mar = c(4, 4, 2, 1))
+  
   for (density_type in density_types) {
-    file_name <- paste0("Asymptotic_Covariance_Ellipses_", density_type, "_T_Large.png")
-    png(file_name, width = 900, height = 600, res = 120)
-    par(mfrow = c(1, 2), mar = c(4, 4, 2, 1))
+    # file_name <- paste0("Asymptotic_Covariance_Ellipses_", density_type, "_T_Large.png")
+    # png(file_name, width = 900, height = 600, res = 120)
+    # par(mfrow = c(1, 2), mar = c(4, 4, 2, 1))
     
     for (p in 1:max_p) {
       beta_true <- rep(1, p + 1)
@@ -132,9 +136,9 @@ analyze_variance_and_plot_ellipses <- function(sample_sizes, N, max_p, density_t
       legend("topright", legend = legend_text, text.col = "black", bty = "n", cex = 1)
     }
     
-    dev.off()
+    # dev.off()
   }
-  
+  dev.off()
   return(list(variance_results = variance_results, eigen_data = eigen_data))
 }
 

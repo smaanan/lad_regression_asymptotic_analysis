@@ -42,16 +42,16 @@
  This section examines the asymptotic covariance structure in the context of polynomial regression models estimated by Least Absolute Deviations (LAD) under large sample sizes \( T \). The primary goal is to verify that the scaled distributions of the estimated coefficients \( \beta \) converge to a multivariate normal distribution with an asymptotic covariance matrix related to the inverse of the Hilbert matrix \( H_{p+1} \).
  
  \subsection{Methodology}
-% \begin{itemize}
+
  	\paragraph{Polynomial Orders and Data Generation:} Polynomial regressions of order \( p = 1 \) and \( p = 2 \) were simulated, using synthetic data with Gaussian, Laplace, and Cauchy noise distributions. We generated time series data with sample size \( T = 5000 \) for each noise type, ensuring the sample was sufficiently large to observe asymptotic behavior.
  	
  	\paragraph{Coefficient Scaling and LAD Estimation:} For each polynomial order, the LAD estimator was computed, followed by scaling transformations based on \( T \). For \( p = 1 \), the transformed quantities \( T^{1/2}(\hat{\beta}_0 - \beta_0^{\text{true}}) \) and \( T^{3/2}(\hat{\beta}_1 - \beta_1^{\text{true}}) \) were computed. These transformations align with the expected asymptotic rate of convergence in LAD estimation.
  	
  	\paragraph{Covariance Matrix Estimation:} We computed the empirical covariance matrix from the scaled coefficients across \( N = 1000 \) replications. The covariance matrices were then compared to the inverse of the Hilbert matrix \( H_{p+1}^{-1} \), scaled by a factor of \( 1 / 4f(0)^2 \), where \( f(0) \) represents the density of the noise at zero.
-% \end{itemize}
+
  
  \subsection{Results and Ellipse Plots}
-% \begin{itemize}
+
  	\paragraph{Scatter Plots and Ellipses:} To analyze the asymptotic covariance structure, we generated scatter plots for the transformed pairs \( (T^{1/2}(\hat{\beta}_0 - \beta_0^{\text{true}}), T^{3/2}(\hat{\beta}_1 - \beta_1^{\text{true}})) \) under each noise type (Gaussian, Laplace, Cauchy). For each density:
  	\begin{itemize}
  		\item \textbf{Gaussian Noise:} This setup serves as a baseline, with normally distributed errors approximating ideal asymptotic behavior.
@@ -60,39 +60,85 @@
  	\end{itemize}
  	Each plot contains: scattered points representing the sample outcomes, an ellipse that represents the empirical covariance structure, and arrows indicating the eigenvectors of the empirical covariance, which correspond to the axes of the empirical ellipse.
  	\paragraph{Comparisons with Theoretical Ellipses:} The theoretical covariance structure was overlaid as a dashed ellipse for each density type. This theoretical ellipse is based on \( H_{p+1}^{-1} \), where the axes align with the theoretical eigenvectors. For each density type, the theoretical ellipse is centered at the origin, as expected in an asymptotic framework.
-% \end{itemize}
+
  
  \subsection{Commentary on Findings}
- In Figures~\ref{fig:gaussian_cov_ellipse}, \ref{fig:laplace_cov_ellipse}, and \ref{fig:cauchy_cov_ellipse}, the empirical ellipses for Gaussian, Laplace, and Cauchy noise types are presented alongside the theoretical ellipses derived from the inverse Hilbert matrix.
-% \begin{itemize}
+ In Figure~\ref{fig:cov_ellipse}, the empirical ellipses for Gaussian, Laplace, and Cauchy noise types are presented alongside the theoretical ellipses derived from the inverse Hilbert matrix.
+
  	\paragraph{Alignment with Asymptotic Theory:} The empirical covariance matrices for both \( p = 1 \) and \( p = 2 \) polynomial orders align closely with the theoretical predictions. For Gaussian and Laplace noise, the ellipses based on empirical covariance structures match well with the theoretical ellipses derived from \( H_{p+1}^{-1} \), confirming that the LAD estimator’s asymptotic variance structure is proportional to the inverse of the Hilbert matrix.
  	
  	\paragraph{Impact of Density Type:} The Gaussian and Laplace noise results produce similar patterns, with eigenvalues and eigenvectors reflecting stability and alignment with theory. However, with Cauchy noise, the results show a notably larger spread, especially in the eigenvalues (e.g., for \( p = 2 \), the leading eigenvalue increases significantly to approximately 495.63). This larger variance is consistent with the heavy-tailed property of the Cauchy distribution, emphasizing the robustness of the LAD estimator under non-Gaussian noise while recognizing the increased variance.
  	
  	\paragraph{Eigenvector Directions:} Across densities, empirical eigenvectors largely align with those derived from \( H_{p+1}^{-1} \), indicating robustness in approximating the covariance structure of LAD estimators even in the presence of non-Gaussian noise. Notably, for \( p = 2 \), the alignment of empirical eigenvectors with the Hilbert matrix's theoretical eigenvectors validates the robustness of this approach across varying noise types.
- 	
-% \end{itemize}
- \begin{figure}[h!]
+ 
+ \begin{figure}
  	\centering
- 	\includegraphics[width=\textwidth]{Asymptotic_Covariance_Ellipses_Gaussian_T_Large.png}
+ 	\includegraphics[width=\textwidth]{Combined_Asymptotic_Covariance_Analysis.png}
  	\caption{Asymptotic covariance ellipses for Gaussian noise with polynomial order $p=1$ and $p=2$. The empirical ellipses (in blue) are based on simulated data, while the theoretical ellipse (in black) reflects the asymptotic structure based on the inverse of the Hilbert matrix.}
- 	\label{fig:gaussian_cov_ellipse}
+ 	\label{fig:cov_ellipse}
  \end{figure}
- 
- \begin{figure}[h!]
- 	\centering
- 	\includegraphics[width=\textwidth]{Asymptotic_Covariance_Ellipses_Laplace_T_Large.png}
- 	\caption{Asymptotic covariance ellipses for Laplace noise. Empirical and theoretical structures are compared for polynomial orders $p=1$ and $p=2$.}
- 	\label{fig:laplace_cov_ellipse}
- \end{figure}
- 
- \begin{figure}[h!]
- 	\centering
- 	\includegraphics[width=\textwidth]{Asymptotic_Covariance_Ellipses_Cauchy_T_Large.png}
- 	\caption{Asymptotic covariance ellipses for Cauchy noise. Due to the heavy tails of Cauchy noise, the spread of empirical ellipses is larger, illustrating the impact of noise distribution.}
- 	\label{fig:cauchy_cov_ellipse}
- \end{figure}
- 
- The findings from these asymptotic covariance analyses confirm that the LAD estimator’s covariance aligns closely with the Hilbert matrix approximation across varying noise types. Notably, the stability of the LAD estimator under different noise structures—especially evident in Gaussian and Laplace cases—reinforces its effectiveness in modeling real-world data. However, in cases with Cauchy-distributed errors, larger variances underscore the need for careful consideration of noise properties. %Future investigations might explore LAD’s performance under alternative noise models or expand to higher polynomial orders.
-% \section{Application with real data} 
+ The findings from these asymptotic covariance analyses confirm that the LAD estimator’s covariance aligns closely with the Hilbert matrix approximation across varying noise types. Notably, the stability of the LAD estimator under different noise structures—especially evident in Gaussian and Laplace cases—reinforces its effectiveness in modeling real-world data. However, in cases with Cauchy-distributed errors, larger variances underscore the need for careful consideration of noise properties. 
+
+\section{Application with Real Data}
+\label{section_real_data}
+
+In this section, we apply our polynomial regression model with LAD estimation to quarterly U.S. GDP per capita data, retrieved from FRED, to analyze the model’s predictive capacity and assess the validity of the asymptotic covariance structure. 
+
+\subsection{Data Preparation}
+The data comprises quarterly U.S. GDP per capita values from 1947 onward. We normalize the quarterly time index variable to zero mean and unit variance, resulting in a standardized variable. This standardization stabilizes the polynomial terms and helps control for multicollinearity, especially with higher-degree polynomials.
+
+\subsection{Polynomial Model Selection}
+Given the time series trend in per capita GDP data, we explored polynomial degrees from \( p = 1 \) to \( p = 4 \) to identify the optimal degree for predictive accuracy. We fitted a series of LAD models for each polynomial degree \( p \), using AIC as the selection criterion to evaluate model fit:
+\[
+\text{AIC} = 2k - 2\ln(\hat{L}),
+\]
+where \( k \) is the number of parameters and \( \hat{L} \) the likelihood at the LAD estimates. The model with polynomial degree \( p = 4 \) yielded the lowest AIC, indicating that this degree captures the underlying trend most effectively. 
+
+\subsection{Estimation of Density at Zero}
+To calculate the prediction variance, we estimated \( f(0)^2 \) based on the residuals of the selected LAD model. The residual density around zero was approximated using kernel density estimation with bandwidth selection:
+\[
+f(0)^2 \approx \left(\text{density}(0)\right)^2.
+\]
+
+\subsection{Inverse Hilbert Matrix and Confidence Intervals}
+Using the selected polynomial degree \( p = 4 \), we calculated the inverse Hilbert matrix \( H_{p+1}^{-1} \) to approximate the asymptotic covariance structure. Confidence intervals were constructed based on this structure.
+
+\subsection{Prediction and Confidence Intervals}
+For out-of-sample predictions, we projected per capita GDP values for the next five quarters by calculating the forecasted value \( y_{T+k}^* \) as:
+\[
+y_{T+k}^* = \sum_{i=0}^{p} \beta_i^* \left(\frac{\text{qrt}_{T+k} - \mu}{\sigma}\right)^i,
+\]
+where \( \text{qrt}_{T+k} \) is the standardized time for the forecast period, \( \mu \) and \( \sigma \) are the mean and standard deviation of the original time series, and \( \beta_i^* \) are the estimated coefficients from the best model.\\
+The variance of \( y_{T+k}^* \) was calculated as:
+\[
+\text{Var}(y_{T+k}^*) = \sum_{i=0}^{p} T_{T+k}^2 \frac{H_{i+1,i+1}}{4f(0)^2 T} + 2 \sum_{i<j} T_{T+k}^{i+j} \frac{H_{i+1,j+1}}{4f(0)^2 T}.
+\]
+The 95\% confidence interval for each prediction was then obtained as:
+\[
+\left( y_{T+k}^* - z_{0.975} \sqrt{\text{Var}(y_{T+k}^*)}, y_{T+k}^* + z_{0.975} \sqrt{\text{Var}(y_{T+k}^*)} \right),
+\]
+where \( z_{0.975} \) is the critical value from the standard normal distribution.
+
+\subsection{Results and Interpretation}
+Table~\ref{tab:predictions} provides the predictions and 95\% confidence intervals for the next five quarters. Despite the fourth-degree polynomial fit, both the point predictions and confidence intervals appear substantially high relative to the observed values (e.g., GDP per capita values ranged between 15,000 and 70,000). This suggests a significant overfitting effect in polynomial trend extrapolation over long horizons. The excessively wide confidence intervals further reflect this issue, indicating substantial uncertainty in the model’s predictive accuracy when applied to economic data with structural variations.
+
+\begin{table}[h]
+	\centering
+	\begin{tabular}{ccc}
+		\toprule
+		Forecast Quarter & Predicted GDP per capita & 95\% Confidence Interval \\
+		\midrule
+		$T+1$ & 603526.8 & [-409802.7, 1616856] \\
+		$T+2$ & 608132.7 & [-427488.4, 1643754] \\
+		$T+3$ & 612759.0 & [-445546.1, 1671064] \\
+		$T+4$ & 617406.0 & [-463981.0, 1698793] \\
+		$T+5$ & 622073.8 & [-482798.1, 1726946] \\
+		\bottomrule
+	\end{tabular}
+	\caption{Predicted GDP per capita for the next five quarters with 95\% confidence intervals.}
+	\label{tab:predictions}
+\end{table}
+
+\subsection{Conclusion}
+These results reveal limitations in using high-order polynomial models for long-term forecasting of economic data. While the LAD estimation method provides robust estimates, the model's structure may amplify overfitting tendencies, especially for extended horizons, suggesting a need for alternative time-series approaches in real-world applications.
 \end{document}

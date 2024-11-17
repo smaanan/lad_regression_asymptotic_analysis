@@ -1,6 +1,6 @@
 # Load necessary libraries
 library(quantreg)
-library(pracma)
+# library(pracma)
 
 # Function to generate Laplace-distributed noise
 generate_laplace_noise <- function(n, scale) {
@@ -69,7 +69,7 @@ simulate_trajectory <- function(scale, T, K, p = 1) {
 scales <- c(1, 1/10, 1/100, 1/1000)
 T <- 100
 K <- 10  # Forecast periods
-
+set.seed(123)
 # Run simulations
 results <- lapply(scales, function(scale) simulate_trajectory(scale, T, K))
 

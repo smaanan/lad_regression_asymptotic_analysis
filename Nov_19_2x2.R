@@ -274,3 +274,15 @@ results_laplace_arma11 <- simulate_noise(T, N, beta_true, "ARMA(1,1)", params_ar
 plot_results(list(results_gaussian_ar1, results_laplace_ar1, 
                   results_gaussian_arma11, results_laplace_arma11), 
              "Stationary_Noise_Comparison_2x2.png")
+
+
+
+
+results_gaussian_ar1$empirical_cov
+results_gaussian_ar1$theoretical_cov
+results_laplace_ar1$empirical_cov
+results_laplace_ar1$theoretical_cov
+results_gaussian_arma11$empirical_cov
+results_gaussian_arma11$theoretical_cov
+results_laplace_arma11$empirical_cov
+results_laplace_arma11$theoretical_cov

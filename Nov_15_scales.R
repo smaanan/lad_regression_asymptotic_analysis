@@ -92,26 +92,26 @@ for (i in seq_along(scale_values)) {
   }
 }
 
-png("scales.png", width = 900, height = 600, res = 120)
+png("scalesX.png", width = 900, height = 600, res = 120)
 # Plotting results
 par(mfrow = c(1, 2), mar = c(5, 5, 4, 2))  # Side-by-side plots
 
 # Plot 1: Log-average forecast errors
 matplot(
-  T_values, t(log10(average_forecast_errors)), type = "b", lty = 1:3, pch = 16:18, col = c("red", "blue", "black"),
-  xlab = "T", ylab = "Forecast Errors (Average, Log10)",
+  T_values, t(log10(average_forecast_errors)), type = "b", lty = 1:3, pch = 16:18, col = c("gray50", "blue", "black"),
+  xlab = "T", ylab = expression(paste("Forecast Errors (average, ",log[10],")")),
   main = "Forecast Errors by Scale", lwd = 2
 )
-legend(100, 1.8, legend = paste("Scale =", scale_values), col = c("red", "blue", "black"),
+legend(100, 1.8, legend = paste("Scale =", scale_values), col = c("gray50", "blue", "black"),
        lty = 1:3, pch = 16:18, lwd = 2, bty = "n")
 
 # Plot 2: Log-average theoretical variances
 matplot(
-  T_values, t(log10(average_theoretical_variances)), type = "b", lty = 1:3, pch = 16:18, col = c("red", "blue", "black"),
-  xlab = "T", ylab = "Theoretical Variances (Average, Log10)",
+  T_values, t(log10(average_theoretical_variances)), type = "b", lty = 1:3, pch = 16:18, col = c("gray50", "blue", "black"),
+  xlab = "T", ylab = expression(paste("Theoretical Variances (average, ",log[10],")")),
   main = "Theoretical Variances by Scale", lwd = 2
 )
-legend(100, 2, legend = paste("Scale =", scale_values), col = c("red", "blue", "black"),
+legend(100, 2, legend = paste("Scale =", scale_values), col = c("gray50", "blue", "black"),
        lty = 1:3, pch = 16:18, lwd = 2, bty = "n")
 dev.off()
 

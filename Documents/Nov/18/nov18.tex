@@ -1,0 +1,117 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\usepackage[margin=2cm]{geometry}
+\usepackage[round,sort,comma]{natbib}
+\usepackage{graphicx} 
+\usepackage[colorlinks=true,linkcolor=red,citecolor=red,urlcolor=blue]{hyperref}
+\usepackage[title]{appendix}
+\usepackage{setspace}
+\usepackage{booktabs}
+\onehalfspacing
+\title{Asymptotic normality in LAD polynomial regression and Hilbert matrices}
+\author{Sa\"{i}d Maanan \and Azzouz Dermoune \and Ahmed El Ghini}
+\date{\today}
+
+\begin{document}
+\maketitle
+ \subsection{Introduction and our main result}
+\subsection{Asymptotic Covariance Analysis}
+\label{section_two}
+This section examines the asymptotic covariance structure in polynomial regression models estimated by Least Absolute Deviations (LAD) under large sample sizes \( T \). The goal is to verify that the scaled distributions of the estimated coefficients \( \beta \) converge to a multivariate normal distribution with an asymptotic covariance matrix related to the inverse of the Hilbert matrix \( H_{p+1} \). The explicit forms of \( H_{p+1}^{-1} \) for \( p = 1 \) and \( p = 2 \), used as theoretical benchmarks, are given as follows:
+\[
+H_2^{-1} = \begin{pmatrix}
+	4 & -6 \\
+	-6 & 12 
+\end{pmatrix}, \quad
+H_3^{-1} = \begin{pmatrix}
+	9 & -36 & 30 \\
+	-36 & 192 & -180 \\
+	30 & -180 & 180 
+\end{pmatrix}.
+\]
+These matrices reflect the asymptotic covariance structure of the LAD estimator for polynomial regression models of orders 1 and 2, respectively.\\
+Polynomial regressions of orders \( p = 1 \) and \( p = 2 \) were simulated using synthetic data with Gaussian, Laplace, and Cauchy noise distributions. Time series data of size \( T = 5000 \) were generated for each noise type to ensure sufficiently large samples for observing asymptotic behavior. LAD estimators were computed for each polynomial order, followed by scaling transformations based on \( T \). For \( p = 1 \), the transformations \( T^{1/2}(\hat{\beta}_0 - \beta_0^{\text{true}}) \) and \( T^{3/2}(\hat{\beta}_1 - \beta_1^{\text{true}}) \) were applied, aligning with the expected convergence rates for LAD estimation. Empirical covariance matrices were computed from the scaled coefficients across \( N = 1000 \) replications and compared to \( H_{p+1}^{-1} \), scaled by \( 1 / 4f(0)^2 \), where \( f(0) \) is the density of the noise at zero. Eigenvalues and eigenvectors of the empirical and theoretical covariance matrices were calculated to analyze alignment, and theoretical ellipses were constructed using \( H_{p+1}^{-1} / 4f(0)^2 \) to provide benchmarks for comparison.\\
+Scatter plots for the transformed pairs \( (T^{1/2}(\hat{\beta}_0 - \beta_0^{\text{true}}), T^{3/2}(\hat{\beta}_1 - \beta_1^{\text{true}})) \) were generated under Gaussian, Laplace, and Cauchy noise. Gaussian noise serves as a baseline, approximating ideal asymptotic behavior with normally distributed errors. Laplace noise introduces a symmetric, heavy-tailed distribution accommodating outliers, while Cauchy noise tests LAD’s consistency under extreme variance increases. Figure~\ref{fig:cov_ellipse} presents empirical ellipses alongside theoretical ellipses derived from \( H_{p+1}^{-1} \). The empirical covariance matrices for both \( p = 1 \) and \( p = 2 \) align closely with theoretical predictions. For Gaussian and Laplace noise, empirical ellipses match well with those derived from \( H_{p+1}^{-1} \), confirming that LAD’s asymptotic variance structure is proportional to the inverse Hilbert matrix. However, with Cauchy noise, a larger spread is observed, particularly in the leading eigenvalue (e.g., for \( p = 2 \), it increases to approximately 495.63), reflecting the heavy-tailed nature of the distribution and emphasizing LAD’s robustness under non-Gaussian noise. Empirical eigenvectors largely align with those from \( H_{p+1}^{-1} \), validating the robustness of this approach across varying noise types.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\textwidth]{Combined_Asymptotic_Covariance_Analysis.png}
+	\caption{Asymptotic covariance ellipses for Gaussian noise with polynomial order \( p = 1 \) and \( p = 2 \). The empirical ellipses (in blue) are based on simulated data, while the theoretical ellipse (in black) reflects the asymptotic structure based on the inverse of the Hilbert matrix.}
+	\label{fig:cov_ellipse}
+\end{figure}
+The findings confirm that LAD’s covariance aligns closely with the Hilbert matrix approximation across noise types. The stability of LAD under Gaussian and Laplace noise highlights its effectiveness for real-world data modeling, while increased variances under Cauchy-distributed errors underscore the need for careful consideration of noise properties.
+\subsection{Predictive Variance Analysis for LAD Estimation}
+
+This experiment investigates the predictive accuracy and variance of forecasts in a simple linear regression model estimated using Least Absolute Deviations (LAD). The model is expressed as:
+\[
+y_t = \beta_0 + \beta_1 t + e_t, \quad t = 1, \dots, T+K,
+\]
+where \( e_t \) follows a Laplace distribution with scale parameter \(\lambda\) and density:
+\[
+f(x) = \frac{1}{2\lambda} \exp\left(-\frac{|x|}{\lambda}\right).
+\]
+The training size \(T\) determines the observations used to estimate the coefficients \( (\hat{\beta}_0, \hat{\beta}_1) \), while \(K\) represents the forecast horizons. Predictions for future observations are computed as:
+\[
+\hat{y}_{T+k} = \hat{\beta}_0 + \hat{\beta}_1 (T+k), \quad k = 1, \dots, K.
+\]
+The predictive variance of the forecasts is derived from the theoretical covariance structure of the LAD estimators, represented by the inverse Hilbert matrix:
+\[
+\text{Var}(\hat{y}_{T+k}) \approx 
+\frac{H_2^{-1}[1,1]}{4f(0)^2 T} +
+\frac{H_2^{-1}[2,2]}{4f(0)^2 T^3} +
+\frac{H_2^{-1}[1,2]}{4f(0)^2 T^2},
+\]
+where \(f(0) = 1/(2\lambda)\) is the density of the Laplace noise at zero. The experiment comprises three sub-experiments, each exploring different aspects of variance estimation and predictive accuracy.
+
+\subsubsection{Theoretical Confidence Intervals Using Exact \( f(0) \)}
+
+The first sub-experiment examines the accuracy of theoretical variances computed with the exact noise density \( f(0) \). Simulations are performed over \(N = 1000\) iterations for combinations of scale values \( \lambda \in \{5, 100, 1000\} \) and training sizes \( T \in \{50, 100, 200\} \). Forecast horizons \( K = 5 \) are used. Predictions \( \hat{y}_{T+k} \) are generated, and the theoretical variances are calculated using the exact \( f(0) \). Average forecast errors and variances across iterations are computed and compared. Results are summarized in Figure~\ref{fig:second_experiment_results}, which highlights the dependence of variance and predictive accuracy on training size and noise scale.
+
+\begin{figure}[htpb]
+	\centering
+	\includegraphics[width=\textwidth]{scalesX.png}
+	\caption{Comparison of forecast errors and theoretical variances for varying training sizes (\( T = 50, 100, 200 \)) and noise scales (\( \lambda = 5, 100, 1000 \)). The results demonstrate the impact of \(T\) and \(\lambda\) on prediction accuracy and variance.}
+	\label{fig:second_experiment_results}
+\end{figure}
+
+The results confirm that increasing \(T\) significantly reduces theoretical variance, consistent with asymptotic theory. For instance, at \(\lambda = 5\), variance drops from approximately \(1.88\) (\(T = 50\)) to \(0.49\) (\(T = 200\)). However, larger noise scales result in higher variances and forecast errors, exceeding \(1000\) at \(\lambda = 1000\) and \(T = 200\). The findings demonstrate the sensitivity of predictive accuracy to noise magnitude and training size.
+
+\subsubsection{Empirical Estimation of \( f(0) \)}
+
+The second sub-experiment addresses discrepancies in theoretical variance calculations due to potential inaccuracies in \( f(0) \). Instead of relying on the exact noise density, \( f(0) \) is estimated empirically from LAD residuals using kernel density estimation. The estimated \( \hat{f}(0) \) is then substituted into the variance formula:
+\[
+\text{Var}(\hat{y}_{T+k}) = \frac{H_2^{-1}[1,1]}{4 \hat{f}(0)^2 T} + \frac{H_2^{-1}[2,2]}{4 \hat{f}(0)^2 T^3} + \frac{H_2^{-1}[1,2]}{4 \hat{f}(0)^2 T^2}.
+\]
+The setup mirrors the first sub-experiment, with the same values for \(T\), \(\lambda\), \(K\), and \(N\). Results are summarized in Figure~\ref{fig:third_experiment_results}, comparing variances computed using exact \( f(0) \) and estimated \( \hat{f}(0) \).
+
+\begin{figure}[htpb]
+	\centering
+	\includegraphics[width=0.8\textwidth]{scales_2X.png}
+	\caption{Comparison of theoretical variances calculated using exact \( f(0) \) (black lines) and empirical \( \hat{f}(0) \) (blue lines). Results demonstrate the impact of density estimation on variance calculations.}
+	\label{fig:third_experiment_results}
+\end{figure}
+
+Empirical \( \hat{f}(0) \) consistently results in higher variances than exact \( f(0) \), particularly for high noise scales (\( \lambda = 1000 \)) and smaller training sizes (\( T = 50 \)). This discrepancy reflects the uncertainty introduced by density estimation and emphasizes the importance of accurate noise density estimation in predictive variance calculations.
+
+\subsubsection{Comparison of Confidence Interval Methods}
+
+The third sub-experiment compares confidence intervals derived from two covariance matrices: the inverse Hilbert matrix and an alternative least-squares-based covariance matrix. The alternative covariance matrix uses:
+\[
+\text{Var}_{\text{Alt}}(y_{T+k}) = x_k^\top \left( (X^\top X)^{-1} / (4 f(0)^2) \right) x_k,
+\]
+where \(X\) is the design matrix of the training data and \(x_k = (1, T+k)^\top\). Forecasts \( \hat{y}_{T+k} \) and confidence intervals are computed for \(T = 100\), \(K = 10\), and \(\lambda \in \{1, 0.1, 0.01, 0.001\}\).
+
+Figure~\ref{fig:ci_comparison} illustrates the confidence intervals for each noise scale. Predictions (black lines), true values (dashed gray lines), Hilbert-based intervals (solid red lines), and alternative intervals (dashed blue lines) are shown.
+
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=\textwidth]{all_conf_intervalsX.png}
+	\caption{Forecasted values and true values with confidence intervals for varying noise scales (\( \lambda = 1, 0.1, 0.01, 0.001 \)). The Hilbert matrix-based intervals (solid red lines) are compared to the alternative covariance-based intervals (dashed blue lines).}
+	\label{fig:ci_comparison}
+\end{figure}
+
+Both methods yield similar intervals for smaller scales (\( \lambda = 0.1, 0.01, 0.001 \)). At larger scales (\( \lambda = 1 \)), Hilbert-based intervals are slightly narrower, but the difference diminishes for higher \( k \). True values consistently lie within both intervals, confirming their reliability in capturing predictive uncertainty. This sub-experiment demonstrates that the Hilbert-based method is theoretically robust, while the alternative method provides comparable performance with a simpler computation.
+
+\end{document}

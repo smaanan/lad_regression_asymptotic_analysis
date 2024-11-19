@@ -1,0 +1,61 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amsfonts,amsthm,amsfonts}
+
+\author{names}
+\title{text}
+\date{text}
+
+\begin{document}
+\maketitle
+
+
+\subsection{Numerical Extension of Pollard's Result: Stationary Noise Case}
+This experiment extends Pollard's asymptotic normality result for the least absolute deviation (LAD) regression estimator to the case where the noise $u_t$ exhibits stationary dependence. In Pollard's original work, it is shown that when the noise is independent and identically distributed (i.i.d.) with median zero, the LAD regression estimator satisfies the asymptotic normality:
+$$
+\left(\sum_{t=1}^T x_t x_t^{\prime}\right)^{1 / 2}\left(\hat{\beta}_T-\beta^*\right) \xrightarrow[T \rightarrow \infty]{d} N(0, I)
+$$
+where $\hat{\beta}_T$ minimizes the LAD criterion $F_T(\beta)=\sum_{t=1}^T\left|y_t-x_t^{\prime} \beta\right|$.
+Here, we replicate and extend this proof under the assumption that the noise $u_t$ is stationary, symmetric about zero, and has a continuous probability density function $f$ around zero. In this setting, we aim to demonstrate that:
+$$
+\hat{\theta}_T=V_T\left(\hat{\beta}_T-\beta^*\right) \xrightarrow[T \rightarrow \infty]{d} N(0, I),
+$$
+where $V_T=\left(\sum_{t=1}^T x_t x_t^{\prime}\right)^{1 / 2}$, using numerical simulations to support the theoretical findings.
+\subsubsection{Simulation Setup}
+The data are generated from the model $y_t=x_t^{\prime} \beta^*+u_t$, where $x_t=(1, t)^{\prime}, \beta^*=(1,2)^{\prime}$, and $u_t$ represents stationary noise. Two types of noise processes are considered:
+1. $\operatorname{AR}(1)$ noise:
+$$
+u_t=\rho u_{t-1}+\epsilon_t, \quad \epsilon_t \sim \text { Laplace or Gaussian. }
+$$
+2. ARMA $(1,1)$ noise:
+$$
+u_t=\rho u_{t-1}+\eta_t+\theta \eta_{t-1}, \quad \eta_t \sim \text { Laplace or Gaussian. }
+$$
+
+The LAD regression estimator $\hat{\beta}_T$ is computed using the R package quantreg. The scaled difference $W_T=T^{1 / 2}\left(\hat{\beta}_T-\beta^*\right)$ is computed, and its distribution is examined.
+
+
+\subsubsection{Methodology}
+For each simulation, the following steps are performed:
+\begin{enumerate}
+	\item Noise generation: The stationary noise is simulated using $\operatorname{AR}(1)$ or $\operatorname{ARMA}(1,1)$ models, with parameters $\rho=0.5$ and $\theta=0.3$ where applicable.
+	\item Data generation: A sample of size $T=500$ is generated using the design matrix $X$ and true parameter $\beta^*=(1,2)$.
+	\item LAD estimation: The LAD regression is fitted, and the estimated parameters $\hat{\beta}_T$ are obtained.
+	\item Scaled differences: The scaled differences $W_T$ are computed as $W_T=T^{1 / 2}\left(\hat{\beta}_T-\beta^*\right)$.
+	\item Covariance validation: The empirical covariance of $W_T$ is compared with the theoretical covariance derived from the stationary noise's autocovariance structure. For $\operatorname{AR}(1)$ noise, this is computed as:
+	$$
+	\operatorname{Cov}\left(u_t, u_s\right)=\rho^{|t-s|}
+	$$
+	\item Visualization: Scaled differences $W_T$ are plotted along with confidence ellipses for empirical and theoretical covariances.
+\end{enumerate}
+
+\subsubsection{Results and Interpretation}
+The simulation compares four scenarios: AR(1) and ARMA( 1,1 ) noise with Laplace and Gaussian distributions. The main results include:
+\begin{itemize}
+	\item Scatter Plots: Visual representations of the scaled differences $W_T$ highlight the agreement between the empirical and theoretical covariances under stationary noise.
+	\item Confidence Ellipses: Both empirical and theoretical confidence ellipses are superimposed, showing alignment and validating the asymptotic normality assumption.
+	\item Eigenstructure Comparison: Eigenvalues and eigenvectors of the covariance matrices (empirical and theoretical) are compared, indicating consistent behavior across noise types.
+\end{itemize}
+
+\subsubsection{Conclusion}
+The numerical simulations confirm the extension of Pollard's asymptotic normality result to stationary noise processes. The methodology and results provide a robust framework for validating LAD regression estimators in non-i.i.d. settings.
+\end{document}

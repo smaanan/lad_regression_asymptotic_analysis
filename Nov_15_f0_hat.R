@@ -87,7 +87,7 @@ print(new_average_forecast_errors)
 print(new_average_theoretical_variances)
 
 
-png("scales_2.png", width = 900, height = 600, res = 120)
+png("scales_2X.png", width = 900, height = 700, res = 120)
 # Plotting comparison of theoretical variances
 par(mfrow = c(1, 1), mar = c(5, 5, 4, 2))  # Single plot
 
@@ -105,14 +105,14 @@ matplot(
 
 # Add theoretical variances from the new method
 matpoints(
-  T_values, t(log10(new_average_theoretical_variances)), type = "b", lty = 1:3, pch = 16:18, col = "red", lwd = 2
+  T_values, t(log10(new_average_theoretical_variances)), type = "b", lty = 1:3, pch = 16:18, col = "blue", lwd = 2
 )
 
 # Add legend
 legend(180, 6.4,
        legend = c("Old", "New"),
-       col = c("black", "red"), lty = 1, pch = 16, lwd = 2,
-       bg = "white", title = expression(f(0)), bty = "n", cex = 0.8)
+       col = c("black", "blue"), lty = 1, pch = 16, lwd = 2,
+       bg = "white", title = "Method", bty = "n", cex = 0.8)
 legend(145, 6.4, 
        legend = paste("Scale =", scale_values), lty = 1:3, pch = 16:18, col = "black", 
        title = "Scales", bg = "white", bty = "n", cex = 0.8)

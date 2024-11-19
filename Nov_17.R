@@ -76,7 +76,7 @@ results <- lapply(scales, function(scale) simulate_trajectory(scale, T, K))
 # Improved Visualization for All Results in a 2x2 Layout
 
 plot_colors <- c("red", "blue")  # Distinct colors for the intervals
-png("all_conf_intervals.png", width = 1200, height = 800, res = 120)
+png("all_conf_intervalsX.png", width = 1200, height = 800, res = 120)
 par(mfrow = c(2, 2), mar = c(5, 5, 4, 2))  # Set up 2x2 plot layout
 
 for (i in seq_along(results)) {
@@ -86,7 +86,7 @@ for (i in seq_along(results)) {
   # Plot the predictions
   plot(forecast_time, res$predictions, type = "l", col = "black", lwd = 2,
        xlab = "Time", ylab = "Series Value",
-       main = paste("Scale =", format(scales[i], scientific = TRUE)),
+       main = paste("Scale =", format(scales[i], scientific = FALSE)),
        ylim = range(c(res$hilbert_conf_intervals, res$alt_conf_intervals, res$predictions)))
   
   # Add true values

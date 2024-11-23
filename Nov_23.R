@@ -1,3 +1,6 @@
+# This is an updated version of the script Nov_17.R
+# It uses explicit forms of variance and confidence intervals.
+
 # Load necessary libraries
 library(quantreg)
 

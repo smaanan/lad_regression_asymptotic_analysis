@@ -223,7 +223,9 @@ for (p in p_values) {
     legend(135, 4.0,
            legend = c("Fixed f(0)", "Empirical f(0)"),
            col = c("black", "blue"), lty = 1, pch = 16, lwd = 2, bty = "n")
+    legend(135, 2.0, 
+           legend = paste("Scale =", scale_values), lty = 1:3, pch = 16:18, col = "black", 
+           title = "Scales", bty = "n")
   }
 }
-
 dev.off()

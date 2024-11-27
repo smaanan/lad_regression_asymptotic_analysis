@@ -80,11 +80,18 @@ analyze_variance_convergence <- function(sample_sizes, beta_true, density_types,
   return(results)
 }
 
+set.seed(123)
+
 sample_sizes <- c(50, 100, 200, 500, 1000, 2000, 5000)
+
 N <- 5000  # Number of replications
+
 noise_types <- c("gaussian", "laplace", "cauchy")
+
 beta_true <- c(1, 2)  # True coefficients
+
 f0_values <- c(gaussian = 1 / sqrt(2 * pi), laplace = 1 / 2, cauchy = 1 / pi)
+
 h_inv <- compute_theoretical_hilbert_inv(p = 1)
 
 # Analyze variance convergence
@@ -121,3 +128,85 @@ plot_variance_absolute_difference <- function(variance_results, sample_sizes, si
 
 # Generate variance plot with base R
 plot_variance_absolute_difference(variance_results, sample_sizes, sigma_squared, file_name = "BaseR_Variance_Convergence.png")
+
+
+
+# Analyze variance convergence with outlier detection and debugging
+analyze_variance_convergence_debug <- function(sample_sizes, beta_true, density_types, f0_values, N, h_inv) {
+  sigma_squared <- compute_sigma_squared(h_inv)
+  results <- list()
+  
+  for (density_type in density_types) {
+    f0 <- f0_values[density_type]
+    density_results <- data.frame(T = numeric(), Variance = numeric(), RelativeError = numeric())
+    
+    for (T in sample_sizes) {
+      z_vals <- numeric(N)
+      
+      for (i in 1:N) {
+        data <- generate_polynomial_data(T, beta_true, p = 1, density_type)
+        X <- data$X
+        y <- data$y
+        beta_hat <- fit_lad(X, y)
+        z_vals[i] <- 2 * f0 * (sqrt(T) * (beta_hat[1] - beta_true[1]) + T^(3/2) * (beta_hat[2] - beta_true[2]))
+      }
+      
+      # Detect outliers and compute variance
+      outlier_threshold <- quantile(z_vals, c(0.01, 0.99))  # 1% and 99% thresholds
+      z_vals_filtered <- z_vals[z_vals >= outlier_threshold[1] & z_vals <= outlier_threshold[2]]
+      
+      variance <- var(z_vals_filtered)
+      relative_error <- abs(variance - sigma_squared) / sigma_squared
+      
+      density_results <- rbind(density_results, data.frame(
+        T = T, Variance = variance, RelativeError = relative_error
+      ))
+    }
+    
+    results[[density_type]] <- density_results
+  }
+  
+  return(results)
+}
+
+# Analyze variance with debugging
+variance_results_debug <- analyze_variance_convergence_debug(sample_sizes[-6], beta_true, noise_types, f0_values, N, h_inv)
+
+plot_variance_absolute_difference(variance_results_debug, sample_sizes[-6], sigma_squared, file_name = "Debug_Variance_Convergence.png")
+
+
+
+
+
+
+
+
+
+
+
+# Visualize Z_T distributions for Gaussian noise
+plot_z_t_distributions <- function(sample_sizes, beta_true, density_type, f0_values, N) {
+  f0 <- f0_values[density_type]
+  par(mfrow = c(ceiling(length(sample_sizes) / 2), 2), mar = c(4, 4, 2, 1))
+  
+  for (T in sample_sizes) {
+    z_vals <- numeric(N)
+    
+    for (i in 1:N) {
+      data <- generate_polynomial_data(T, beta_true, p = 1, density_type)
+      X <- data$X
+      y <- data$y
+      beta_hat <- fit_lad(X, y)
+      z_vals[i] <- 2 * f0 * (sqrt(T) * (beta_hat[1] - beta_true[1]) + T^(3/2) * (beta_hat[2] - beta_true[2]))
+    }
+    
+    hist(z_vals, breaks = 30, main = paste(density_type, "| T =", T), 
+         xlab = "Z_T Values", col = "lightblue", border = "white")
+  }
+  
+  par(mfrow = c(1, 1))
+}
+
+# Visualize Z_T distributions for Gaussian noise
+plot_z_t_distributions(sample_sizes, beta_true, "gaussian", f0_values, N)
+

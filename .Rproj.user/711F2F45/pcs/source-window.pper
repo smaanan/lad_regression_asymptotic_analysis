@@ -1,18 +1,11 @@
 {
     "sourceWindowGeometry": {
-        "w1sjhuug0ugl2": {
-            "ordinal": 8,
+        "ws6eby6b9hfo6": {
+            "ordinal": 10,
             "x": -11,
-            "y": -38,
-            "width": 959,
-            "height": 1010
-        },
-        "wgod9ucri8fkj": {
-            "ordinal": 9,
-            "x": 0,
-            "y": -38,
-            "width": 959,
-            "height": 1010
+            "y": -49,
+            "width": 800,
+            "height": 800
         }
     }
 }

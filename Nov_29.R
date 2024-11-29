@@ -100,12 +100,13 @@ for (noise in noise_types) {
 pch_values <- c(3, 4, 18, 20)  # Symbols for different cases
 colors <- c("red", "blue", "gray60")  # Colors for different noises
 plot_titles <- c("Bias Curves", "Variance Curves")
-coeff_labels <- c("Beta 0", "Beta 1")
+coeff_labels <- c(expression(beta[0]), expression(beta[1]))
 
 # Output to a PNG file
-png("Bias_Variance_Combined_2x2_29.png", width = 1200, height = 800, res = 120)
+png("Bias_Variance_Combined_2x2.png", width = 1200, height = 800, res = 120)
 par(mfrow = c(2, 2), mar = c(4, 4, 2, 1))  # 2x2 layout
 
+# Adjusted plotting loop
 for (plot_type in c("bias", "variance")) {
   for (coef_idx in seq_along(coeff_labels)) {
     coef_name <- ifelse(coef_idx == 1, "beta_0", "beta_1")
@@ -118,11 +119,17 @@ for (plot_type in c("bias", "variance")) {
       })
     }), na.rm = TRUE)
     
+    # Create dynamic main title using `substitute`
+    main_title <- substitute(
+      paste(plot_title, " (", coeff_label, ")"), 
+      list(plot_title = plot_titles[ifelse(plot_type == "bias", 1, 2)], 
+           coeff_label = coeff_labels[[coef_idx]])
+    )
+    
     # Initialize the plot
     plot(NULL, log = "x", xlim = range(sample_sizes), ylim = ylim_range,
          xlab = "Sample Size (T)", ylab = str_to_title(plot_type),
-         main = paste(plot_titles[ifelse(plot_type == "bias", 1, 2)], " (", coeff_labels[coef_idx], ") ", sep = ""))
-    
+         main = main_title)
     
     for (noise_idx in seq_along(noise_types)) {
       noise <- noise_types[noise_idx]

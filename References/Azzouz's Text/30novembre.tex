@@ -1,0 +1,699 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition} 
+\newtheorem{corollary}{Corollary}
+\usepackage[margin=2cm]{geometry}
+\usepackage[round,sort,comma]{natbib}
+\usepackage{graphicx} 
+\usepackage[colorlinks=true,linkcolor=red,citecolor=red,urlcolor=blue]{hyperref}
+\usepackage[title]{appendix}
+\usepackage{setspace}
+\usepackage{booktabs}
+\onehalfspacing
+\title{Asymptotic normality in LAD polynomial regression and Hilbert matrices}
+\author{Sa\"{i}d Maanan \and Azzouz Dermoune \and Ahmed El Ghini}
+\date{\today}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+This paper investigates asymptotic normality in least absolute deviation (LAD) regression for linear models with polynomial regressors. Assuming i.i.d. or stationary errors having some mixing properties, we show a multiscale asymptotic normality with the asymptotic precision matrix proportional to Hilbert matrices. The coefficient of proportionality depends on the asymptotic variance of the sample median 
+from random samples from the distribution of the noise and the covariance function of the sign of the noise.  
+
+\end{abstract}
+
+\section{Introduction and Main Result}
+\label{section_one}
+Least absolute deviation (LAD) estimation is widely employed in time series modeling and other statistical applications due to its robustness against outliers, compared to classical least squares (LS) estimation (see \cite{Davis2012} and references therein). LAD estimates the \(p\)-dimensional parameter vector \(\beta\) in the linear model 
+\[
+y_t = x_t'\beta + e_t, \quad t = 1, \hdots, T,
+\]
+where \(x_t'=(x_{t1}, ...,x_{tp}\) is a \(p+1\)-dimensional arrow of regressors, \(y_t\) is the response variable, and \(e_t\) is noise, 
+by minimizing the objective function:
+\[
+g(\beta) = \sum_{t=1}^T |y_t - x_t'\beta|.
+\]
+When the noise \(e_t\) is i.i.d. with a cumulative distribution function \(F\) having zero median, and a density function \(f\) positive and continuous at zero, LAD estimators exhibit desirable asymptotic properties. If \(\frac{1}{T} \sum_{t=1}^T x_t x_t' \to P\) with \(P\) is positive definite, \cite{Bassett1978} demonstrated that:
+\[
+\sqrt{T}(\hat{\beta} - \beta) \to N(0, \omega^2 P^{-1}),
+\]
+where \(\omega^2 = \frac{1}{4f^2(0)}\) is the asymptotic variance of the sample median from random samples of distribution \(F\). Later, \cite{Pollard1991} showed 
+under the condition
+\[
+\max_{t \leq T} \|[\sum_{t=1}^T x_t x_t']^{-1/2}x_t\| \to 0 \quad \text{as } T \to \infty,
+\]
+that
+\[
+2f(0)[\sum_{t=1}^T x_t x_t']^{1/2}(\hat{\beta} - \beta) \to N(0, I_{p+1}),
+\]
+where \(I_{p+1}\) is the identity matrix of dimension \((p+1)\times (p+1)\). Observe that if 
+\(\frac{\sum_{t=1}^T x_t x_t'}{T}\to P\) with \(P\) is positive definite, then 
+\[
+\lim_{T\to +\infty} 2f(0)[\frac{\sum_{t=1}^T x_t x_t'}{T}]^{1/2}\sqrt{T}(\hat{\beta} - \beta)=
+\lim_{T\to +\infty} 2f(0)Q^{1/2}\sqrt{T}(\hat{\beta} - \beta)=N(0,I_{p+1}),
+\] 
+and we find again \[
+\sqrt{T}(\hat{\beta} - \beta) \to N(0, \omega^2 P^{-1}).
+\]
+
+We can extend this result as follows. 
+\begin{proposition} If \[
+\max_{t \leq T} \|[\sum_{t=1}^T x_t x_t']^{-1/2}x_t\| \to 0 \quad \text{as } T \to \infty,
+\]
+and 
+\[diag((\sum_{t=1}^Tx_{t1}^2)^{-1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{-1/2})
+[\sum_{t=1}^T x_t x_t']diag((\sum_{t=1}^Tx_{t1}^2)^{-1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{-1/2})\]
+converges to a positive definite matrix \(Q\)
+then
+\[
+diag((\sum_{t=1}^Tx_{t1}^2)^{1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{1/2})(\hat{\beta} - \beta) \to N(0, \omega^2 Q^{-1}).
+\] 
+\end{proposition} 
+\begin{proof} 
+From \cite{Pollard1991} we have 
+ \[
+\lim_{T\to +\infty} 2f(0)[\sum_{t=1}^T x_t x_t']^{1/2}diag((\sum_{t=1}^Tx_{t1}^2)^{-1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{-1/2})diag((\sum_{t=1}^Tx_{t1}^2)^{1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{1/2})(\hat{\beta} - \beta)\]
+equals 
+\[
+\lim_{T\to +\infty} 2f(0)Q^{1/2}diag((\sum_{t=1}^Tx_{t1}^2)^{1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{1/2})(\hat{\beta} - \beta)=N(0,I_{p+1}),
+\] 
+which achieves the proof.
+\end{proof} 
+\begin{corollary} If 
+\[\max_{t \leq T} \|[\sum_{t=1}^T x_t x_t']^{-1/2}x_t\| \to 0 \quad \text{as } T \to \infty,
+\]
+and \[\frac{\sum_{t=1}^T x_{ti}x_{tj}}{(\sum_{t=1}^Tx_{ti}^2)^{1/2}(\sum_{t=1}^Tx_{tj}^2)^{1/2}}\to Q[i,j]\] as \(T\to +\infty\), then  
+\[
+diag((\sum_{t=1}^Tx_{t1}^2)^{1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{1/2})(\hat{\beta} - \beta) \to N(0, \omega^2 Q^{-1}).
+\] 
+\end{corollary} 
+\begin{proof} 
+Observe that the matrix 
+\[diag((\sum_{t=1}^Tx_{t1}^2)^{-1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{-1/2})[\sum_{t=1}^T x_t x_t']diag((\sum_{t=1}^Tx_{t1}^2)^{-1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{-1/2})\]
+equals 
+\[[
+\frac{\sum_{t=1}^T x_{ti}x_{tj}}{(\sum_{t=1}^Tx_{ti}^2)^{1/2}(\sum_{t=1}^Tx_{tj}^2)^{1/2}},i,j=1,...,p+1]\]
+and then it 
+converges to \(Q\) if and only if \[\frac{\sum_{t=1}^T x_{ti}x_{tj}}{(\sum_{t=1}^Tx_{ti}^2)^{1/2}(\sum_{t=1}^Tx_{tj}^2)^{1/2}}\to Q[i,j]\] as \(T\to +\infty\). 
+\end{proof} 
+From the latter corollary we derive easily the following result. 
+\begin{corollary} If 
+\[\max_{t \leq T} \|[\sum_{t=1}^T x_t x_t']^{-1/2}x_t\| \to 0 \quad \text{as } T \to \infty,
+\]
+and \[\frac{\sum_{t=1}^T x_{ti}x_{tj}}{s(T,i,j)}\to H[i,j]\] as \(T\to +\infty\), with \(s(T), H\) 
+are some symmetric matrices and \(H\) is positive definite, 
+then  
+\[
+diag(s^{1/2}(T,1,1),\hdots,s^{1/2}(T,p+1,p+1)(\hat{\beta} - \beta) \to N(0, \omega^2 H^{-1}).
+\] 
+\end{corollary} 
+ 
+In the polynomials case \(x_{ti}=t^{i-1}\) with \(i=1,...,p+1\) we are going to show that the latter corollary works. 
+
+\begin{theorem}
+\label{thm:main}
+Assume that \(e_t\) are i.i.d. with cumulative distribution function \(F\), zero median, and density function \(f\) positive and continuous at zero. Then
+the latter corollary works with \(s(T,i,j)=T^{i+j-1}, i,j=1,\hdots, p+1\) and \(H=H_{p+1}\) is 
+is the \((p+1) \times (p+1)\) Hilbert matrix with elements \(H_{p+1}[i,j] = \frac{1}{i+j-1}\), and 
+\[
+\left(T^{1/2} (\hat{\beta}_0 - \beta_0), \, T^{3/2} (\hat{\beta}_1 - \beta_1), \, \dots, \, T^{p + 1/2} (\hat{\beta}_p - \beta_p)\right) \to N(0, H_{p+1}^{-1}/4f^2(0)).
+\]
+\end{theorem}
+
+\begin{proof}
+We have \(\sum_{t=1}^Tx_{ti}x_{tj}=\sum_{t=1}^Tt^{i+j-2}\). 
+Note that:
+\[
+\sum_{t=1}^T\frac{1}{T} (\frac{t}{T})^{k-1} = \frac{1}{k} + O(\frac{1}{T}),
+\]
+based on the speed of convergence for Riemann sums. 
+In the one hand from the approximation \(\tilde{H}[i,j]=\sum_{t=1}^Tt^{i+j-2}=\frac{T^{i+j-1}}{i+j-1}+O(T^{i+j-2}), i,j=1,\hdots, p+1\), and using the notations of Corollary 2, we have 
+\(s(T,i,j)=T^{i+j-1}\), and \(H[i,j]=\frac{1}{i+j-1}\). 
+In the other hand we show easily that \[
+\text{diag}(T^{-1/2}, \dots, T^{-(p+1/2)}) \tilde{H} \, \text{diag}(T^{-1/2}, \dots, T^{-(p+1/2)}) \to H + O(1/T).
+\]
+From that we derive that Pollard's condition:
+\[
+\max_{t=1, \dots, T} \|x_t' \tilde{H}^{-1} x_t\| \to 0 \quad \text{as } T \to \infty,
+\]
+is satisfied.
+We conclude that:
+\[
+\text{diag}(T^{1/2}, \dots, T^{p+1/2}) (\hat{\beta} - \beta) \to N(0, H^{-1}/4f^2(0)).
+\]
+\end{proof}
+
+\section{Numerical check of our multiscale central limit theorem} 
+Our result 
+\[
+\text{diag}(T^{1/2}, \dots, T^{p+1/2}) (\hat{\beta} - \beta) \to N(0, H^{-1}/4f^2(0))
+\]
+tells us that the convergence of \(\hat{\beta}_{j+1}\to \beta_{j+1}\) is quicker than the convergence
+of \(\hat{\beta}_{j}\to \beta_j\)
+for \(j=0,\hdots, p-1\). Let us consider the case \(p=1\), and
+check this result numerically for the mean and the variance.  
+The first plot shows that the convergence of 
+the empirical mean \(mean(\hat{\beta}_1)\to \beta_1\)
+is quicker than the convergence of the empirical mean \(mean(\hat{\beta}_0)\to \beta_0\). 
+
+The second plot shows that the convergence of 
+the empirical variance \(var(\hat{\beta}_1)\to 0\) 
+is quicker than the convergence \(var(\hat{\beta}_0)\to 0\). 
+
+
+The third plot compares the convergence of the first quartile of \(\hat{\beta}_1\) and  \(\hat{\beta}_0\). \textcolor{red}{Do the same work for second and the third quartile.} 
+
+
+\textcolor{red}{Mettre ici tes graphiques pour chaque bruit.}     
+
+\section{Effect of the noise on our central limit theorem} 
+Let us consider the couple \((e^{(1)}, e^{(2)})\) of noises
+having respectively the probability distributions \(f_1\) and \(f_2\). 
+If \(f_1(0)> f_2(0)\), then the asymptotic covariance \(H^{-1}/4f_1^2(0)\) contains less 
+variability than the asymptotic covariance \(H^{-1}/4f_2^2(0)\).
+Let us consider the models \(y_t=\beta_0+\beta_1t+e_t^{(1)}\), \(y_t=\beta_0+\beta_1t+e_t^{(2)}\) 
+with \(t=1, ..., T\), and \(\hat{\beta}_0^{(1)}+\hat{\beta}_1^{(1)}T\), \(\hat{\beta}_0^{(1)}+\hat{\beta}_1^{(1)}T\) the estimators of \(\beta_0+\beta T\) using respectively the model 1 and 2. 
+We expect that the convergence \(\hat{\beta}_0^{(1)}-\beta_0+(\hat{\beta}_1^{(1)}-\beta_1)T\to 0\) is quicker than the convergence \(\hat{\beta}_0^{(2)}-\beta_0+(\hat{\beta}_1^{(2)}-\beta_1)T\to 0\).
+\textcolor{red}{Mettre ici les courbes des variances pour Laplace, Gauss, Cauchy avec 
+\(f_{laplace}(0)>f_{Gauss}(0)>f_{Cauchy}(0)\).} 
+\textcolor{red}{Mettre ici les courbes des variances pour Laplace, Gauss, Cauchy avec 
+\(f_{laplace}(0)=f_{Gauss}(0)=f_{Cauchy}(0)\).} 
+\textcolor{red}{Mettre ici les courbes des variances pour Laplace, Gauss, Cauchy avec 
+\(f_{Gauss}(0)>f_{laplace}(0)\).}
+\textcolor{red}{Mettre ici les courbes des variances pour Laplace, Gauss, Cauchy avec 
+\(f_{Cauchy}(0)>f_{Gauss}(0)\).}  
+\textcolor{red}{Mettre ici les courbes des variances pour Laplace, Gauss, Cauchy avec 
+\(f_{Cauchy}(0)>f_{laplace}(0)\).}  
+
+
+
+\end{document} 
+ 
+
+% We consider the model \(y_t=\beta_0+\beta_1 t+e_t\) with \(e_t\) is Laplace noise with the PDF
+% \(f(x)=\frac{1}{2\lambda}\exp(-\frac{|x|}{\lambda})\) and \(\frac{1}{\lambda}\) is the scale. 
+
+% Let \((\hat{\beta}_0,\hat{\beta}_1)\) LAD estimator of the couple \((\beta_0,\beta_1)\) based on 
+% the observations \(y_t, t=1,\hdots, T\). 
+% Il faut mettre ici le nuage de points des couples \((T^{1/2}(\hat{\beta}_0-\beta_0),T^{3/2}(\hat{\beta}_1-\beta_1)) \) dans le plan lorsque \(T\) est grand, 
+% alors ce nuage doit former dans une ellipse dont les axes sont les vecteurs propres de \(\frac{H_{2}^{-1}[i,j]}{4f^2(0)}, i,j=1,2\). 
+
+% If we predict \(y_{T+1}\) by \(\hat{y}_{T+1}=\hat{\beta}_0+\hat{\beta}_1(T+1)\), then we have the following confidence interval 
+% \(y_{T+1}=\hat{\beta}_0+\hat{\beta}_1(T+1)\pm \frac{1.96}{\sqrt{\mathrm{Var}(\hat{\beta}_0+\hat{\beta}_1(T+1))}}\).
+% We recall that \(\mathrm{Var}(\hat{\beta}_0+\hat{\beta}_1(T+1))\approx \frac{H_2^{-1}[1,1]}{4f^2(0)T}+\frac{H_2^{-1}[2,2]}{4f^2(0)T^3}+\frac{H_2^{-1}[1,2]}{4f^2(0)T^2}\).
+
+% Mettre les resultats numeriques que tu as trouv\'e. 
+
+{\color{blue}
+\subsection{Asymptotic Covariance Analysis}
+\label{section_two}
+This section examines the asymptotic covariance structure in polynomial regression models estimated by Least Absolute Deviations (LAD) under large sample sizes \( T \). The goal is to verify that the scaled distributions of the estimated coefficients \( \beta \) converge to a multivariate normal distribution with an asymptotic covariance matrix related to the inverse of the Hilbert matrix \( H_{p+1} \). The explicit forms of \( H_{p+1}^{-1} \) for \( p = 1 \) and \( p = 2 \), used as theoretical benchmarks, are given as follows:
+\[
+H_2^{-1} = \begin{pmatrix}
+	4 & -6 \\
+	-6 & 12 
+\end{pmatrix}, \quad
+H_3^{-1} = \begin{pmatrix}
+	9 & -36 & 30 \\
+	-36 & 192 & -180 \\
+	30 & -180 & 180 
+\end{pmatrix}.
+\]
+These matrices reflect the asymptotic covariance structure of the LAD estimator for polynomial regression models of orders 1 and 2, respectively.\\
+Polynomial regressions of orders \( p = 1 \) and \( p = 2 \) were simulated using synthetic data with Gaussian, Laplace, and Cauchy noise distributions. Time series data of size \( T = 5000 \) were generated for each noise type to ensure sufficiently large samples for observing asymptotic behavior. LAD estimators were computed for each polynomial order, followed by scaling transformations based on \( T \). For \( p = 1 \), the transformations \( T^{1/2}(\hat{\beta}_0 - \beta_0^{\text{true}}) \) and \( T^{3/2}(\hat{\beta}_1 - \beta_1^{\text{true}}) \) were applied, aligned with the expected convergence rates for the LAD estimation. Empirical covariance matrices were computed from the scaled coefficients across \( N = 1000 \) replications and compared to \( H_{p+1}^{-1} \), scaled by \( 1 / 4f(0)^2 \), where \( f(0) \) is the noise density at zero. The eigenvalues and eigenvectors of the empirical and theoretical covariance matrices were calculated to analyze alignment, and theoretical ellipses were constructed using \( H_{p+1}^{-1} / 4f(0)^2 \) to provide comparison points.\\
+Scatter plots for the transformed pairs \( (T^{1/2}(\hat{\beta}_0 - \beta_0^{\text{true}}), T^{3/2}(\hat{\beta}_1 - \beta_1^{\text{true}})) \) were generated under Gaussian, Laplace, and Cauchy noise. Gaussian noise serves as a baseline, approximating ideal asymptotic behavior with normally distributed errors. Laplace noise introduces a symmetric heavy-tailed distribution that accommodates outliers, while Cauchy noise tests LAD’s consistency under extreme variance increases. Figure~\ref{fig:cov_ellipse} presents empirical ellipses along with theoretical ellipses derived from \( H_{p+1}^{-1} \). The empirical covariance matrices for \( p = 1 \) and \( p = 2 \) are closely aligned with the theoretical predictions. For Gaussian and Laplace noise, empirical ellipses match well with those derived from \( H_{p+1}^{-1} \), confirming that LAD’s asymptotic variance structure is proportional to the inverse Hilbert matrix. However, with Cauchy noise, a larger spread is observed, particularly in the leading eigenvalue (e.g., for \( p = 2 \), it increases to approximately 495.63), reflecting the heavy-tailed nature of the distribution and emphasizing LAD’s robustness under non-Gaussian noise. Empirical eigenvectors largely align with those from \( H_{p+1}^{-1} \), validating the robustness of this approach across varying noise types.
+
+\begin{figure}
+	\centering
+	\includegraphics[width=\textwidth]{Combined_Asymptotic_Covariance_Analysis.png}
+	\caption{Asymptotic covariance ellipses for Gaussian noise with polynomial order \( p = 1 \) and \( p = 2 \). The empirical ellipses (in blue) are based on simulated data, while the theoretical ellipse (in black) reflects the asymptotic structure based on the inverse of the Hilbert matrix.}
+	\label{fig:cov_ellipse}
+\end{figure}
+The findings confirm that LAD’s covariance aligns closely with the Hilbert matrix approximation across noise types. The stability of LAD under Gaussian and Laplace noise highlights its effectiveness for real-world data modeling, while increased variances under Cauchy-distributed errors underscore the need for careful consideration of noise properties.
+
+\subsubsection{Confidence intervals, number of observations and the value at zero of the density of the noise}
+Building upon the analysis above, consider the model \( y_t = \beta_0 + \beta_1 t + e_t \), where the noise \( e_t \) is i.i.d. Using the observations \( y_t : t = 1, \ldots, T \), we estimate \( \beta_0, \beta_1 \) by \( \hat{\beta}_0, \hat{\beta}_1 \) using LAD. If we predict \( y_{T+k} \) by \( \hat{y}_{T+k} = \hat{\beta}_0 + \hat{\beta}_1 (T+k) \), then the variance of the error is given by:
+\[
+\mathrm{var}(y_{T+k} - \hat{y}_{T+k}) = \mathrm{var}(\hat{\beta}_0 + \hat{\beta}_1 (T+k)) \approx \frac{1}{4f^2(0)}\left[\frac{4}{T+k} - \frac{6}{(T+k)^2} + \frac{12}{(T+k)^3}\right] \approx \frac{1}{f^2(0)(T+k)}.
+\]
+We need \( T+k = \frac{1}{f^2(0)} \) observations, in order to have 
+ \( \mathrm{var}(y_{T+k} - \hat{y}_{T+k}) \approx 1 \). In this case we have 
+ \( y_{T+k} = \hat{y}_{T+k} \pm 1.96 \) with high probability.
+
+For the model \( y_t = \beta_0 + \beta_1 t + \beta_2 t^2 + e_t \), the variance behaves as:
+\[
+\mathrm{var}(y_{T+k} - \hat{y}_{T+k}) \approx \frac{9}{4 f^2(0)(T+k)}.
+\]
+If \( T+k = \frac{9}{4f^2(0)} \), then \( \mathrm{var}(y_{T+k} - \hat{y}_{T+k}) \approx 1 \), and \( y_{T+k} = \hat{y}_{T+k} \pm 1.96 \) with high probability. These observations provide a theoretical basis for linking prediction intervals with the number of observations and the value at zero of the density of the noise. 
+
+\subsection{Predictive Variance Analysis for LAD Estimation}
+
+This experiment investigates the predictive accuracy and variance of polynomial regression models fitted using the Least Absolute Deviations (LAD) estimator. The general form of the model is:
+\[
+y_t = \beta_0 + \beta_1 t + \dots + \beta_p t^p + e_t, \quad t = 1, \dots, T+K,
+\]
+where \(e_t\) is Laplace-distributed noise with scale parameter \(\lambda\), and density:
+\[
+f(x) = \frac{1}{2\lambda} \exp\left(-\frac{|x|}{\lambda}\right).
+\]
+The coefficients \((\hat{\beta}_0, \hat{\beta}_1, \dots, \hat{\beta}_p)\) are estimated using \(T\) observations, and predictions for \(K\) future periods are given by:
+\[
+\hat{y}_{T+k} = \hat{\beta}_0 + \hat{\beta}_1 (T+k) + \dots + \hat{\beta}_p (T+k)^p, \quad k = 1, \dots, K.
+\]
+This experiment examines the theoretical and empirical variance of these forecasts under explicit formulas for \(p=1\) and \(p=2\), derived as follows:
+\begin{itemize}
+    \item For \(p=1\):
+    \[
+    \text{Var}(\hat{y}_{T+k}) = \frac{1}{f(0)^2 (T+k)},
+    \]
+    \item For \(p=2\):
+    \[
+    \text{Var}(\hat{y}_{T+k}) = \frac{9}{4f(0)^2 (T+k)}.
+    \]
+\end{itemize}
+Additionally, confidence intervals derived from these variances are compared with those computed using an alternative covariance matrix. Results are presented separately for \(p=1\) and \(p=2\) to highlight differences arising from model complexity.
+
+\subsubsection{Theoretical Confidence Intervals Using Exact \texorpdfstring{$f(0)$}{f(0)}}
+
+This sub-experiment examines the predictive accuracy and theoretical variances computed using the exact noise density \(f(0)\). Simulations were conducted over \(N=1000\) iterations for training sizes \(T \in \{50, 100, 200\}\), noise scales \(\lambda \in \{5, 100, 1000\}\), and forecast horizons \(K=5\). Average forecast errors and theoretical variances were calculated for \(p=1\) and \(p=2\). The results are illustrated in Figure~\ref{fig:explicit_variance_results}.
+
+\begin{figure}[htpb]
+    \centering
+    \includegraphics[width=0.9\textwidth]{scales_combined.png}
+    \caption{Comparison of forecast errors and theoretical variances for polynomial orders \(p=1\) and \(p=2\). Each panel corresponds to a specific noise scale (\(\lambda=5, 100, 1000\)) and varying training sizes (\(T=50, 100, 200\)).}
+    \label{fig:explicit_variance_results}
+\end{figure}
+
+For both \(p=1\) and \(p=2\), theoretical variances exhibit a substantial decline as \(T\) increases, which aligns with asymptotic expectations. For example, for \(p=1\) and \(\lambda=5\), the variance decreases from approximately \(1.88\) for \(T=50\) to \(0.49\) for \(T=200\). Similarly, for \(p=2\) and \(\lambda=5\), the variance drops from \(4.25\) to \(1.11\) over the same range of \(T\). These results highlight the stabilizing effect of larger training sizes on forecast uncertainty.
+
+However, increasing model complexity from \(p=1\) to \(p=2\) amplifies both forecast errors and variances, reflecting the greater sensitivity of higher-order models to noise. Noise scale \(\lambda\) also exerts a pronounced effect: at \(\lambda=1000\), variances for \(T=200\) exceed \(10^4\), underscoring the challenge of prediction in high-noise settings. Forecast errors closely follow variance trends, with larger \(\lambda\) producing greater errors and uncertainty. The comparison between \(p=1\) and \(p=2\) suggests that higher-order polynomials demand significantly larger training sizes to achieve comparable predictive accuracy.
+
+\subsubsection{Empirical Estimation of \texorpdfstring{$f(0)$}{f(0)}}
+
+To address potential inaccuracies in the theoretical variances, this sub-experiment replaces the exact \(f(0)\) with an empirical estimate, \(\hat{f}(0)\), obtained from LAD residuals via kernel density estimation. The explicit variance formulas are updated to:
+\[
+\text{Var}(\hat{y}_{T+k}) = \begin{cases} 
+\frac{1}{\hat{f}(0)^2 (T+k)}, & \text{if } p=1, \\
+\frac{9}{4\hat{f}(0)^2 (T+k)}, & \text{if } p=2.
+\end{cases}
+\]
+The setup mirrors the first sub-experiment, with the same values for \(T\), \(\lambda\), \(K\), and \(N\). Results are presented in Figure~\ref{fig:empirical_variance_results}, comparing variances computed using exact \(f(0)\) and empirical \(\hat{f}(0)\).
+
+\begin{figure}[htpb]
+    \centering
+    \includegraphics[width=\textwidth]{comparison_variances_p1_p2.png}
+    \caption{Comparison of theoretical variances calculated using exact \(f(0)\) (black lines) and empirical \(\hat{f}(0)\) (blue lines) for polynomial orders \(p=1\) and \(p=2\). Results show the impact of density estimation on variance calculations.}
+    \label{fig:empirical_variance_results}
+\end{figure}
+
+Empirical \(\hat{f}(0)\) consistently yields higher variances than exact \(f(0)\), particularly for smaller \(T\) and higher \(\lambda\). For instance, at \(\lambda=1000\) and \(T=50\), variances increase by approximately \(83\%\) when using \(\hat{f}(0)\). This discrepancy highlights the uncertainty introduced by density estimation and the potential bias in predictive variance calculations. The effects are more pronounced for \(p=2\), where higher model complexity exacerbates the sensitivity to residual estimation.
+
+\subsubsection{Comparison of Confidence Interval Methods}
+
+The final sub-experiment compares two methods for constructing confidence intervals: explicit variance formulas derived from the inverse Hilbert matrix and an alternative covariance matrix:
+\[
+\text{Var}_{\text{Alt}}(y_{T+k}) = x_k^\top \left( (X^\top X)^{-1} / (4 f(0)^2) \right) x_k,
+\]
+where \(X\) is the design matrix and \(x_k = (1, T+k, \dots, (T+k)^p)^\top\). Forecasts and intervals are computed for \(T=100\), \(K=10\), and \(\lambda \in \{1, 0.1, 0.01, 0.001\}\). Results for \(p=1\) and \(p=2\) are shown in Figures~\ref{fig:ci_p1} and \ref{fig:ci_p2}.
+
+\begin{figure}[htpb]
+    \centering
+    \includegraphics[width=\textwidth]{conf_intervals_p1.png}
+    \caption{Forecasts and confidence intervals for \(p=1\), with Hilbert-based intervals (red) and alternative covariance-based intervals (blue).}
+    \label{fig:ci_p1}
+\end{figure}
+
+\begin{figure}[htpb]
+    \centering
+    \includegraphics[width=\textwidth]{conf_intervals_p2.png}
+    \caption{Forecasts and confidence intervals for \(p=2\), with Hilbert-based intervals (red) and alternative covariance-based intervals (blue).}
+    \label{fig:ci_p2}
+\end{figure}
+
+For \(p=1\), both methods yield comparable intervals, with slight discrepancies for larger \(\lambda\). For \(p=2\), Hilbert-based intervals are narrower, particularly for small \(T\) and high \(\lambda\), due to their explicit use of polynomial variance structures. However, true values consistently lie within both intervals across scales, confirming the reliability of both approaches. These results emphasize the robustness of explicit variance formulas while showcasing the practicality of the alternative covariance-based method for simpler computation.\\
+The results of this experiment reinforce the theoretical expectations regarding predictive variance in LAD estimation. Across all sub-experiments, training size \(T\) consistently emerged as a critical factor in reducing variance and improving predictive accuracy. Larger \(T\) resulted in substantial declines in variance for both \(p=1\) and \(p=2\), consistent with asymptotic theory. Conversely, the noise scale \(\lambda\) had a pronounced impact on both forecast errors and variances, with larger scales amplifying uncertainty. For example, at \(\lambda = 1000\), variances for \(p=2\) were significantly higher than those for \(p=1\), reflecting the compounded effect of noise and model complexity.\\
+The comparison between exact \(f(0)\) and empirical \(\hat{f}(0)\) highlighted the trade-off between theoretical precision and practical implementation. While exact \(f(0)\) yielded lower variances, empirical \(\hat{f}(0)\) introduced higher variability due to uncertainty in density estimation, especially for higher noise scales and \(p=2\). This demonstrates the practicality of empirical methods when the noise density is unknown, albeit with added variability.\\
+The comparison of confidence intervals showed that both Hilbert-based and alternative covariance-based methods are effective. Although Hilbert-based intervals were slightly narrower for larger scales, both methods consistently captured true values, demonstrating their reliability. These findings suggest that the choice of method should depend on the application context, balancing theoretical rigor with computational efficiency and noise characteristics.}
+
+\section{Numerical Extension of Pollard's Result}
+Pollard demonstrated the asymptotic normality of LAD estimators in the linear model \(y_t = x_t'\beta + u_t\), where \(u_t\) is i.i.d. noise, showing that 
+\[
+\left(\sum_{t=1}^T x_t x_t'\right)^{1/2} (\hat{\beta} - \beta) \to N(0, I)
+\]
+as \(T \to \infty\). Here, \(\hat{\beta}\) minimizes the LAD regression objective \(F_T(\beta) = \sum_{t=1}^T |y_t - x_t'\beta|\).\\
+We extend Pollard's proof to stationary noise. Assume \(u_t\) has a symmetric distribution about zero (\(-u_t \overset{d}{=} u_t\)), the median of \(u_t\) is zero, and its probability density function \(f\) is continuous near zero. Define \(V_T = \left(\sum_{t=1}^T x_t x_t'\right)^{1/2}\) and \(z_{t,T} = V_T^{-1} x_t\). The LAD estimator \(\hat{\beta}\) provides the minimizer \(\hat{\theta} = V_T (\hat{\beta} - \beta)\) of the transformed objective function:
+\[
+G_T(\theta) = \sum_{t=1}^T \left[ |u_t - z_{t,T}' \theta| - |u_t| \right].
+\]
+We aim to show that \(\hat{\theta} \to N(0, I)\) as \(T \to \infty\). The function \(h(x) = \mathbb{E}[|u_t - x|]\) can be expressed as:
+\[
+h(x) = \int_{-\infty}^x (x - u) f(u) \, du + \int_x^{\infty} (u - x) f(u) \, du,
+\]
+and is \(C^2\) near zero with derivatives \(h'(x) = 2 \int_{0}^{x} f(u) \, du\) and \(h''(x) = 2f(x)\). Expanding \(h(x)\) using Taylor's theorem gives \(h(x) = h(0) + x^2 f(0) + o(x^2)\). Consequently:
+\[
+\mathbb{E}[G_T(\theta)] = \sum_{t=1}^T |z_{t,T}' \theta|^2 f(0) + \sum_{t=1}^T o(|z_{t,T}' \theta|^2).
+\]
+Since \(\sum_{t=1}^T z_{t,T} z_{t,T}' = I\), it follows that \(\sum_{t=1}^T |z_{t,T}' \theta|^2 = |\theta|^2\), leading to:
+\[
+\mathbb{E}[G_T(\theta)] = |\theta|^2 f(0) + o(1),
+\]
+where \(o(1) \to 0\) as \(\max_{t=1, \dots, T} |z_{t,T}| \to 0\). Define \(R_{t,T}(\theta) = [|u_t - z_{t,T}' \theta| - |u_t|] + \text{sgn}(u_t) z_{t,T}' \theta\). Since \(\mathbb{E}[\text{sgn}(u_t)] = 0\), we can write:
+\[
+G_T(\theta) = \mathbb{E}[G_T(\theta)] + \sum_{t=1}^T \left(R_{t,T}(\theta) - \mathbb{E}[R_{t,T}(\theta)]\right).
+\]
+Using the equality \(|u - t| - |u| + \text{sgn}(u)t = 2(t - u)\mathbf{1}_{0 < u < t} + 2(u - t)\mathbf{1}_{t < u < 0}\), it can be shown that:
+\[
+\text{Var}(R_{t,T}(\theta)) \leq 2 |\theta|^2 P\left(|u_t| \leq \max_{t=1, \dots, T} |z_{t,T}' \theta|\right) \to 0
+\]
+as \(T \to \infty\). Consequently:
+\[
+G_T(\theta) = |\theta|^2 f(0) + W_T \theta + o_P(1),
+\]
+where \(W_T = \sum_{t=1}^T \text{sgn}(u_t) z_{t,T}'\). The minimizer of the quadratic form \(|\theta|^2 f(0) + W_T \theta\) is \(\eta_T = -\frac{W_T}{2f(0)}\). Under the \cite{Lindeberg1922} condition for \(W_T\), we have \(W_T \to N(0, I)\) as \(T \to \infty\). For any \(\delta > 0\) and sufficiently large \(T\), \(|\hat{\theta} - \eta_T| < \delta\) with high probability. Thus, \(\hat{\theta} - \eta_T \to 0\) in probability, and it follows that:
+\[
+\hat{\theta} \to N\left(0, \frac{I}{4f^2(0)}\right),
+\]
+demonstrating that the minimizer of \(G_T(\theta)\) converges in distribution to the stated normal distribution when \(u_t\) is i.i.d.
+{\color{blue}
+\subsection{Experimental results}
+\label{section_stationary_noise}
+This section extends Pollard's results to linear models with stationary noise, analyzing the covariance structure of LAD estimators in AR(1) and ARMA(1,1) processes. We examine how empirical covariance matrices derived from scaled LAD estimators align with theoretical predictions based on the inverse Hilbert matrix, scaled by the noise density at zero. Gaussian and Laplace noise distributions are considered to explore LAD’s robustness under varying noise properties.\\
+Using the model \(y_t = \beta_0 + \beta_1 t + u_t\), AR(1) noise is defined as \(u_t = \rho u_{t-1} + \epsilon_t\), and ARMA(1,1) noise as \(u_t = \rho u_{t-1} + \epsilon_t + \theta \epsilon_{t-1}\), where \(\rho = 0.5\) and \(\theta = 0.3\). The noise term \(\epsilon_t\) follows either Gaussian or Laplace distributions. For each configuration, LAD estimators \((\hat{\beta}_0, \hat{\beta}_1)\) are computed from \(N = 1000\) samples of size \(T = 500\), and the scaled differences \((T^{1/2} (\hat{\beta}_0 - \beta_0), T^{3/2} (\hat{\beta}_1 - \beta_1))\) are analyzed.\\
+The scatter plots in Figure~\ref{fig:ar1_arma11_ellipses} illustrate the empirical covariance structure, with blue ellipses representing the scaled differences and black ellipses showing theoretical predictions. For AR(1) noise, the empirical and theoretical ellipses align closely under Gaussian noise, confirming the consistency of LAD in this setting. Under Laplace noise, the empirical ellipses are slightly larger, reflecting the influence of heavier tails on variability, though the overall structure remains consistent with theoretical expectations. \\
+For ARMA(1,1) noise, the results mirror those of AR(1), but with increased variance due to the moving average component. This effect is more pronounced for Laplace noise, where the heavy tails amplify variability in the scaled differences. Nonetheless, the alignment between empirical and theoretical ellipses demonstrates LAD’s ability to adapt to complex noise processes while preserving its asymptotic properties.\\
+The comparison across noise types highlights LAD’s robustness in accommodating different error structures. Gaussian noise provides a baseline for ideal asymptotic behavior, while Laplace noise introduces challenges from heavy tails. Despite these challenges, LAD consistently captures the underlying covariance structure, validating the use of the inverse Hilbert matrix as a reliable asymptotic approximation. These findings emphasize the versatility of LAD in real-world applications where noise properties may deviate from normality.
+\begin{figure}[htbp]
+	\centering
+	\includegraphics[width=\linewidth]{Stationary_Noise_Comparison_2x2.png}
+	\caption{Scatter plots and covariance ellipses for AR(1) and ARMA(1,1) noise with Gaussian and Laplace distributions. Empirical ellipses (blue) represent the covariance structure of scaled LAD estimators, while theoretical ellipses (black) are derived from the inverse Hilbert matrix.}
+	\label{fig:ar1_arma11_ellipses}
+\end{figure}
+
+% \begin{figure}
+%     \centering
+%     \includegraphics[width=\linewidth]{Stationary_Noise_Comparison_2x2.png}
+%     \caption{Caption}
+%     \label{fig:ar1_arma11}
+% \end{figure}
+}
+\section{Application with real data} 
+
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{ref}
+\end{document} 	
+\section{Experimental Results}
+\label{section_five}
+This section presents two distinct sets of simulation results to verify the asymptotic properties and robustness of the Least Absolute Deviation (LAD) estimator, along with additional estimators in polynomial regression models under heavy-tailed noise. The experiments focus on performance evaluation and convergence analysis in various sample sizes \( T \) and polynomial degrees \( p \), using different performance measures.
+\subsection{LAD Asymptotic Properties}
+In this first study, we examine the asymptotic behavior of the LAD estimator in polynomial regression models with varying degrees. Simulations were performed for polynomial degrees \( p = 1 \), \( p = 2 \), \( p = 3 \), and \( p = 4 \), each with the corresponding true coefficient vector \( \beta_{\text{true}} \). For each polynomial degree, the simulations were run in various sample sizes \( T \) to evaluate the convergence properties of the LAD estimator using several performance metrics.
+\subsubsection{Data Generation and Model Setup}
+For each polynomial degree \( p \), the true coefficient vector \( \beta_{\text{true}} \) was defined as follows:
+\begin{itemize}
+	\item \( p = 1 \): \( \beta_{\text{true}} = (1, 2) \)
+	\item \( p = 2 \): \( \beta_{\text{true}} = (1, 2, 3) \)
+	\item \( p = 3 \): \( \beta_{\text{true}} = (1, 2, 3, 4) \)
+	\item \( p = 4 \): \( \beta_{\text{true}} = (1, 2, 3, 4, 5) \)
+\end{itemize}
+The design matrix \( X \) was constructed using polynomial regressors up to degree \( p \), resulting in columns \( 1, t, t^2, \dots, t^p \) for \( t = 1, \dots, T \). The response variable \( y \) was then generated as follows:
+\[
+y_t = X \beta_{\text{true}} + u_t,
+\]
+where \( u_t \) represents the error term following a Laplace distribution. This distribution introduces robustness against heavy-tailed errors and is simulated here as the difference of two exponential random variables with zero mean and unit scale.
+\subsubsection{LAD Estimation and Scaling of Coefficients}
+The LAD estimator \( \beta^* \) was computed by minimizing the sum of absolute residuals:
+\[
+\sum_{t=1}^T |y_t - X \beta|,
+\]
+for each sample size \( T \). To examine asymptotic properties, the estimated coefficients were scaled according to powers of \( T \), specifically \( T^{(2k+1)/2} \) for each polynomial coefficient \( k \). This scaling is crucial for testing the predicted convergence of the estimator differences toward a limiting normal distribution as \( T \) grows, aligning with asymptotic theory.
+\subsubsection{Performance Measures and Evaluation}
+Three main performance measures were used to evaluate the LAD estimator, chosen for their relevance in capturing the convergence properties and stability of LAD under heavy-tailed noise: Frobenius norm, Euclidean norm, and average residual errors.
+\paragraph{Frobenius Norm}
+The Frobenius norm measures the difference between the empirical covariance matrix of the scaled estimator differences and the theoretical covariance matrix (the inverse Hilbert matrix \( H^{-1} \)). It is calculated as:
+\[
+\|A_{\text{empirical}} - H^{-1}\|_F = \sqrt{\sum_{i,j} (A_{\text{empirical}}[i,j] - H^{-1}[i,j])^2}.
+\]
+A decreasing Frobenius norm with increasing \( T \) indicates convergence of the empirical covariance matrix toward \( H^{-1} \). In our simulations, the Frobenius norm values consistently decrease across all polynomial degrees as \( T \) increases, supporting the expected asymptotic behavior. This provides further evidence that the scaled estimators' empirical covariance converges to the theoretical asymptotic matrix.
+\paragraph{Euclidean Norm of Scaled Differences}
+The Euclidean norm captures the average behavior of the scaled estimator differences, which should approach zero as \( T \to \infty \) if the asymptotic normality holds. This norm is defined as:
+\[
+\frac{1}{N} \sum_{i=1}^{N} \sqrt{\sum_{k=0}^{p} (T^{(2k+1)/2} (\beta_k^* - \beta_{\text{true}, k}))^2}.
+\]
+A decrease in this norm with increasing \( T \) confirms that the scaled estimator differences are converging, consistent with the predicted asymptotic normality of the LAD estimator. This trend is observed across all polynomial degrees, reinforcing the convergence of the estimators.
+\paragraph{Average Residual Errors}
+The average residual error provides a measure of model fit across different sample sizes and is defined as:
+\[
+\text{Average Residual Error} = \frac{1}{T} \sum_{t=1}^{T} |y_t - X \beta^*|.
+\]
+This metric is expected to stabilize around 1, aligning with the Laplace-distributed error structure where the median absolute deviation should approximate the error scale parameter (set to 1 in our simulations). Observed values of the average residual error consistently converging to 1 across different polynomial degrees and sample sizes support the noise assumptions and confirm the robustness of LAD estimation under heavy-tailed errors.
+\subsubsection{Results and Observations}
+The objective of these experiments is to verify that the scaled LAD estimator differences
+\[
+\left( T^{1/2} (\hat{\beta}_0 - \beta_{\text{true},0}), \dots, T^{(2p+1)/2} (\hat{\beta}_p - \beta_{\text{true},p}) \right)
+\]
+converge in distribution to a multivariate normal distribution \( N(0, H^{-1}) \) as \( T \to \infty \), where \( H^{-1} \) is the theoretical covariance matrix (the inverse Hilbert matrix) expected under asymptotic conditions. The results are shown in Figure \ref{fig:enter-label}.\\
+For each degree of polynomiality \( p \), the Frobenius norm demonstrates a marked decrease with increasing sample size \( T \), indicating convergence of the empirical covariance matrix with the theoretical structure given by \( H^{-1} \). This decrease is observed consistently on all values of \( p \), reinforcing the theoretical predictions for normal convergence.\\
+Similarly, the Euclidean norm for the differences between the scaled estimators exhibits a steady decline as \( T \) increases, confirming that the scaled differences between the estimated and true parameters approach zero in distribution. This behavior aligns with the theoretical expectation of asymptotic normality.\\
+Finally, the average residual errors converge to 1 with increasing \( T \), consistent with the expected performance of the LAD estimator under Laplace-distributed noise. This stability across sample sizes and polynomial degrees suggests that the LAD estimator remains effective in capturing the model structure in the presence of heavy-tailed errors.\\
+In summary, the decreasing trends in the Frobenius norm, the Euclidean norm, and the residual errors collectively support the anticipated asymptotic behavior of the LAD estimator. The results confirm that, as \( T \) increases, the empirical covariance of the scaled estimator differences approaches the theoretical inverse Hilbert matrix \( H^{-1} \), validating the asymptotic normality framework for LAD regression with polynomial regressors.
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\textwidth]{12plots_base_R_with_grid_blue.png}
+    \caption{Comparison of Frobenius norm, Euclidean norm, and average residual errors across polynomial degrees and sample sizes.}
+    \label{fig:enter-label}
+\end{figure}
+\subsection{Laplace Noise Robustness}
+In this second study, we evaluated the robustness and precision of different estimators under Laplace noise. The simulation compares the LAD estimator with two Maximum Likelihood Estimation (MLE) methods (using approximation and integral approaches) and the Median Lagged Differences estimator.
+\subsubsection{Simulation Methodology}
+For each simulation, the data was generated under a simple linear model:
+\[
+y_t = \beta_1 + \beta_2 t + u_t,
+\]
+where the true parameters were set to \( \beta_1 = 1 \) and \( \beta_2 = 2 \). The error term \( u_t \) was drawn from a Laplace distribution, created as the difference between two independent exponential random variables to ensure zero mean and unit variance. Each simulation was carried out on various sample sizes \( T \) to evaluate how each estimator performed as \( T \) increased. The design matrix \( X = [1, t] \) was constructed for each sample, with response values \( y \) generated accordingly.
+\subsubsection{Estimation Methods}
+In this section, we describe the four estimation methods used in our simulations: the Least Absolute Deviations (LAD) estimator, the Median of Lagged Differences, the Maximum Likelihood Estimation (MLE) approximation, and the MLE integral approach. These methods are designed to estimate the slope parameter \( \beta_2 \) in the model \( y_t = \beta_1 + \beta_2 t + u_t \), where \( u_t \) follows a Laplace (double exponential) distribution.
+\paragraph{LAD Estimator}
+The LAD estimator minimizes the sum of absolute residuals, making it robust to outliers and heavy-tailed distributions. Given the observations \( y_t \) and the predictor \( t \), the LAD estimator \( \hat{\beta}_2 \) is obtained by solving:
+	\[
+	\hat{\beta}_2 = \arg \min_{\beta_2} \sum_{t=1}^T |y_t - \beta_1 - \beta_2 t|
+	\]
+	The R script implements this using the \texttt{rq} function from the \texttt{quantreg} package with quantile \( \tau = 0.5 \), effectively performing quantile regression at the median.
+\paragraph{Median of Lagged Differences}
+This method estimates \( \beta_2 \) by calculating the median of first-order differences \( y_t - y_{t-1} \). Since the model difference \( y_t - y_{t-1} = \beta_2 + (u_t - u_{t-1}) \) simplifies the estimation of \( \beta_2 \) as the dominant term in these differences, the estimator is:
+	\[
+	\hat{\beta}_2 = \text{median}\left(y_2 - y_1, y_3 - y_2, \dots, y_T - y_{T-1}\right)
+	\]
+	This approach is computationally efficient but may perform poorly if consecutive errors are highly correlated.
+\paragraph{MLE Approximation via Sampling}
+This approximation approach uses sampling to estimate the log-likelihood for \( \beta_2 \), based on the Laplace distribution of errors. Given sampled values \( v_i \) from a double exponential distribution, the log-likelihood for \( \beta_2 \) is approximated by:
+	\[
+	\mathcal{L}(\beta_2) \approx \frac{1}{N} \sum_{i=1}^{N} \left(- \sum_{t=1}^{T-1} \left| v_i + \sum_{j=1}^t (y_{j+1} - y_j - \beta_2) \right| \right) - (T - 1) \log(2)
+	\]
+	where \( N \) is the number of sampled values. The function minimizes the negative of this likelihood over \( \beta_2 \) to find the optimal estimate. This method is precise but computationally intensive.
+\paragraph{MLE Integral Approach}
+	This method calculates the log-likelihood by integrating over the density of the Laplace-distributed differences \( u_t - \beta_2 \). For an assumed scaling factor, the integral approach evaluates:
+	\[
+	\mathcal{L}(\beta_2) = -T \log(2) + \log \left( \int_{-\infty}^{\infty} \exp\left(-\sum_{t=1}^T |u_t + \sum_{j=1}^{t-1} (y_{j+1} - y_j - \beta_2)|\right) du \right)
+	\]
+	The script integrates over \( u_1 \) within a bounded range for stability and then optimizes the resulting log-likelihood for \( \beta_2 \). This integral approach is particularly suitable for capturing the complete likelihood structure with fewer approximations.
+\subsubsection{Performance Metrics}
+The performance of each estimator was evaluated using:
+\begin{itemize}
+	\item \textbf{Mean Absolute Error (MAE)}: Measures the deviation of each estimator’s result from the true value of \( \beta_2 \).
+	\item \textbf{Variance of Estimates}: Indicates the stability of each estimator across multiple runs.
+	\item \textbf{Average Computation Time}: Reflects the computational demand of each estimator, with lower values indicating greater efficiency.
+\end{itemize}
+Simulations were conducted for sample sizes \( T = 10, 50, 100, 500, 1000 \), with 10 iterations per sample size for each method.
+\subsubsection{Results Analysis}
+Figure~\ref{fig:laplace_convergence_plots} displays the trends in MAE and variance as \( T \) increases. Both LAD and MLE Integral estimators demonstrate decreasing MAE and variance, confirming convergence and validating their asymptotic properties under Laplace noise. Notably, while LAD achieves slightly faster convergence at smaller sample sizes, MLE Integral exhibits similar accuracy for larger \( T \).
+
+\begin{figure}[tph]
+	\centering
+	\includegraphics[width=\textwidth]{four_estimators.png}
+	\caption{Convergence trends in Mean Absolute Error (MAE) and variance for LAD, MLE Integral, Median Lagged Differences, and MLE Approximation estimators under Laplace noise.}
+	\label{fig:laplace_convergence_plots}
+\end{figure}
+Table~\ref{tab:computation_time} shows the average computation time for each estimator across different sample sizes \( T \). The LAD and MLE Integral methods demonstrated accuracy and stability, with LAD having a computational advantage overall.
+
+\begin{table}[h]
+	\centering
+	\begin{tabular}{ccccc}
+		\toprule
+		\textbf{Sample Size \( T \)} & \textbf{LAD} & \textbf{Median Lagged Diff} & \textbf{MLE Approx} & \textbf{MLE Integral} \\
+		\midrule
+		10   & 0.0015 & 0.0003 & 0.3537 & 0.0118 \\
+		50   & 0.0021 & 0.0001 & 2.2172 & 0.0405 \\
+		100  & 0.0029 & 0.0000 & 4.3614 & 0.0812 \\
+		500  & 0.0031 & 0.0002 & 33.8232 & 0.1052 \\
+		1000 & 0.0042 & 0.0003 & 98.1721 & 0.0666 \\
+		\bottomrule
+	\end{tabular}
+	\caption{Average computation time (in seconds) for different estimators across sample sizes \( T \).}
+	\label{tab:computation_time}
+\end{table}
+\paragraph{Asymptotic Consistency Between LAD and MLE Integral}
+The experimental results highlight a notable asymptotic consistency between the LAD and MLE Integral estimators in terms of both Mean Absolute Error (MAE) and variance as sample size \( T \) increases. Given that both estimators are theoretically suited to Laplace-distributed errors, this observed similarity in convergence supports the robustness of each estimator under heavy-tailed noise. Additionally, the MLE Integral’s similar performance to LAD at large sample sizes aligns with asymptotic theory, where both estimators are expected to yield consistent estimates under the Laplace noise model. A thorough explanation of the asymptotic similarity between the LAD and MLE Integral methods is given in Appendix \ref{proof2}.
+\paragraph{Summary}
+The findings from this set of simulations underscore the stability and accuracy of the LAD and MLE Integral estimators in the presence of heavy-tailed noise. LAD demonstrated greater computational efficiency overall, though both estimators achieved minimal MAE and variance at larger sample sizes, confirming their robustness for use in models with heavy-tailed errors.
+
+\subsection{Comparison of Original and Differenced LAD Estimators under Laplace Noise}
+The purpose of this experiment is to compare the performance of the Least Absolute Deviation (LAD) estimator applied to two forms of a linear model with Laplace-distributed noise. We investigate whether differencing the response variable \( y_t \) affects the convergence properties of the LAD estimator, specifically examining how closely the LAD estimator for each model (original and differenced) approaches the true slope parameter, \( \beta_2 = 2 \), as the sample size \( T \) increases. This comparison aims to evaluate both the consistency and any potential bias introduced by differencing under heavy-tailed Laplace noise, which is robust to outliers but may yield biased estimates in the differenced model.
+\subsubsection{Methodology}
+Data is generated from a linear model \( y_t = \beta_1 + \beta_2 t + u_t \), with \( \beta_1 = 1 \) and \( \beta_2 = 2 \). The error term \( u_t \) follows a Laplace distribution, introducing robustness to outliers. The LAD estimator is then applied to both the original and differenced versions of this model across different sample sizes, \( T = \{10, 50, 100, 500, 1000\} \). For each model, we compute the LAD estimator for \( \beta_2 \) and evaluate performance using Mean Absolute Error (MAE), variance, and average computational time, repeating each sample size scenario 10 times to obtain reliable estimates. In the original model, the LAD estimator minimizes the sum of absolute residuals:
+\[
+\sum_{t=1}^T |y_t - \beta_1 - \beta_2 t|
+\]
+For the differenced model, the LAD estimator is applied to the transformed equation \( y_t - y_{t-1} = \beta_2 + (u_t - u_{t-1}) \), effectively isolating the slope parameter under the assumption of stationary noise.
+\subsubsection{Results}
+The results of this experiment are presented in Figure~\ref{fig:experiment_results}, capturing the trends in MAE and variance for both LAD estimators.
+\begin{figure}
+    \centering
+    \includegraphics[width=\textwidth]{original_vs_differenced.png}
+    \caption{Caption}
+    \label{fig:experiment_results}
+\end{figure}
+\subsubsection{Analysis of Results}
+Figure~\ref{fig:experiment_results} reveals several key observations:
+
+The LAD Original estimator's MAE consistently decreases with increasing \( T \), approaching zero and aligning with theoretical expectations of consistency and unbiasedness under Laplace noise. Conversely, the LAD Differenced estimator shows a stable MAE near 2, indicating a systematic bias that persists regardless of sample size, highlighting a limitation of differencing in capturing \(\beta_2\) accurately.\\
+Variance analysis further confirms these patterns, with both estimators displaying reduced variance as \( T \) grows, signifying increased stability. However, the LAD Differenced estimator consistently exhibits lower variance than the LAD Original, likely a byproduct of the systematic bias introduced by differencing.\\
+Both estimators demonstrate comparable computational efficiency, with average times largely unaffected by sample size increases, underscoring the computational suitability of LAD estimation for models under Laplace noise.
+\subsubsection{Summary}
+This experiment confirms that the LAD Original estimator effectively converges to the true parameter, while the LAD Differenced estimator remains biased, with MAE stabilizing around 2. This outcome emphasizes that differencing under Laplace noise can introduce systematic errors, warranting careful consideration of differencing in models with heavy-tailed noise distributions.
+	\clearpage
+	\bibliographystyle{plainnat}
+	\bibliography{ref}
+	\clearpage
+	\begin{appendices}
+		\section{Asymptotic Normality of the LAD Estimator}
+		% \section*{Theorem 1: }
+		Let $\beta_0$ be the true parameter vector, and suppose the error terms $ \epsilon_i = y_i - x_i^\top \beta_0 $ are i.i.d. random variables with distribution function $F$ and density $f$ that is positive and continuous at zero. Suppose the design matrix satisfies the usual regularity conditions (e.g., the matrix $ Q_n = \frac{1}{n} \sum_{i=1}^n x_i x_i^\top $ converges to a positive-definite matrix $ Q $ as $ n \to \infty $).
+		
+		Then, under these conditions, the LAD estimator $\hat{\beta}_n$ satisfies:
+		$$
+		\sqrt{n} (\hat{\beta}_n - \beta_0) \xrightarrow{d} N(0, \sigma^2 Q^{-1}),
+		$$
+		where $\sigma^2 = \frac{1}{4 f(0)^2}$, and $f(0)$ is the value of the density of the errors evaluated at zero.
+		
+		\section*{Proof}
+		\label{proof}
+		The proof follows several key steps, relying on empirical process theory and weak convergence arguments:
+		
+		\subsection*{1. Objective Function for the LAD Estimator}
+		
+		The LAD estimator minimizes the sum of absolute residuals:
+		$$
+		\hat{\beta}_n = \arg \min_{\beta} \sum_{i=1}^n |y_i - x_i^\top \beta|.
+		$$
+		Define the score function for the LAD estimator:
+		$$
+		S_n(\beta) = \sum_{i=1}^n x_i \, \text{sign}(y_i - x_i^\top \beta).
+		$$
+		The LAD estimator $\hat{\beta}_n$ satisfies the first-order condition:
+		$$
+		S_n(\hat{\beta}_n) = 0.
+		$$
+		
+		\subsection*{2. Taylor Expansion Around $\beta_0$}
+		
+		We perform a first-order Taylor expansion of the score function $S_n(\hat{\beta}_n)$ around the true parameter $\beta_0$. Since $S_n(\hat{\beta}_n) = 0$, we have:
+		$$
+		S_n(\beta_0) + \left( \frac{\partial S_n(\beta)}{\partial \beta} \bigg|_{\beta = \beta_0} \right) (\hat{\beta}_n - \beta_0) + R_n = 0,
+		$$
+		where $R_n$ is the remainder term, which becomes negligible as $n \to \infty$.
+		
+		The score function at $\beta_0$ is:
+		$$
+		S_n(\beta_0) = \sum_{i=1}^n x_i \, \text{sign}(\epsilon_i).
+		$$
+		Since the $\epsilon_i$ are i.i.d. with distribution $F$, the weak law of large numbers implies:
+		$$
+		\frac{1}{\sqrt{n}} S_n(\beta_0) \xrightarrow{d} N(0, \sigma^2 Q),
+		$$
+		where $Q = \lim_{n \to \infty} \frac{1}{n} \sum_{i=1}^n x_i x_i^\top$ and $\sigma^2 = \frac{1}{4 f(0)^2}$.
+		
+		\subsection*{3. Score Function Derivative}
+		
+		The derivative of the score function with respect to $\beta$ is given by:
+		$$
+		\frac{\partial S_n(\beta)}{\partial \beta} \bigg|_{\beta = \beta_0} = -\sum_{i=1}^n x_i x_i^\top f(0),
+		$$
+		which approximates $n Q f(0)$ as $n \to \infty$.
+		
+		Thus, the Taylor expansion becomes:
+		$$
+		\frac{1}{\sqrt{n}} S_n(\beta_0) + \sqrt{n} Q f(0) (\hat{\beta}_n - \beta_0) + o_p(1) = 0.
+		$$
+		
+		\subsection*{4. Asymptotic Normality}
+		
+		Rearranging the equation above, we find:
+		$$
+		\sqrt{n} (\hat{\beta}_n - \beta_0) = -\frac{1}{\sqrt{n} Q f(0)} S_n(\beta_0) + o_p(1).
+		$$
+		Since $\frac{1}{\sqrt{n}} S_n(\beta_0)$ converges in distribution to a normal distribution $N(0, \sigma^2 Q)$, we conclude that:
+		$$
+		\sqrt{n} (\hat{\beta}_n - \beta_0) \xrightarrow{d} N(0, \sigma^2 Q^{-1}),
+		$$
+		
+		where $\sigma^2 = \frac{1}{4 f(0)^2}$.
+  \clearpage
+  \section{Explanation of Similar LAD and MLE Integral Estimation Results}
+\label{proof2}
+To explain why LAD and MLE Integral yield similar results under Laplace noise assumptions, we start by examining each estimator's objective function.
+
+\subsection*{1. Objective Function of the LAD Estimator}
+
+The LAD (Least Absolute Deviations) estimator finds parameter estimates by minimizing the sum of absolute residuals. For a model:
+\[
+y_t = X_t \beta + u_t,
+\]
+where \( y_t \) is the observed response, \( X_t \) is the predictor matrix, \( \beta \) is the parameter vector, and \( u_t \) represents the error terms (assumed to be Laplace-distributed), the LAD estimator \( \hat{\beta}_{\text{LAD}} \) minimizes:
+\[
+\hat{\beta}_{\text{LAD}} = \arg \min_{\beta} \sum_{t=1}^T |y_t - X_t \beta|.
+\]
+This objective function, \(\sum_{t=1}^T |y_t - X_t \beta|\), corresponds to the log-likelihood function for errors distributed as Laplace, making LAD a natural fit for models with Laplace noise.
+
+\paragraph{Laplace Distribution Likelihood for LAD}
+If \( u_t \sim \text{Laplace}(0, b) \), where the probability density function (PDF) is:
+\[
+f(u_t) = \frac{1}{2b} \exp\left(-\frac{|u_t|}{b}\right),
+\]
+the likelihood for a single observation \( y_t \) given \( X_t \beta \) becomes:
+\[
+L(y_t \mid X_t \beta) = \frac{1}{2b} \exp\left(-\frac{|y_t - X_t \beta|}{b}\right).
+\]
+Taking the negative log-likelihood across all observations and ignoring constants yields:
+\[
+-\log L(\beta) = \sum_{t=1}^T |y_t - X_t \beta|,
+\]
+which is precisely the LAD objective function. Thus, under Laplace errors, minimizing the sum of absolute residuals is equivalent to maximizing the likelihood, justifying LAD as a maximum likelihood estimator for this noise model.
+
+\subsection*{2. Objective Function of the MLE Integral Estimator}
+
+The MLE Integral method aims to estimate \( \beta \) by maximizing the exact likelihood for the Laplace-distributed errors, rather than approximating it. This involves integrating over the joint density of all residuals, which is directly affected by the Laplace distribution’s properties.
+
+For Laplace noise, the joint likelihood function of \( y_t = X_t \beta + u_t \) (assuming i.i.d. errors \( u_t \sim \text{Laplace}(0, b) \)) is:
+\[
+L(y \mid X, \beta) = \prod_{t=1}^T \frac{1}{2b} \exp\left(-\frac{|y_t - X_t \beta|}{b}\right).
+\]
+Taking logs, the log-likelihood is:
+\[
+\log L(\beta) = -\sum_{t=1}^T \frac{|y_t - X_t \beta|}{b} - T \log(2b).
+\]
+Maximizing this log-likelihood (or equivalently, minimizing \(-\log L(\beta)\)) is achieved by minimizing \( \sum_{t=1}^T |y_t - X_t \beta| \), similar to LAD. However, the MLE Integral estimator computes this using a direct integration approach, accounting for the exact distribution of \( u_t \) rather than simply minimizing the residual sum.
+
+\subsection*{3. Similarity in Asymptotic Behavior}
+
+Since both LAD and MLE Integral methods rely on minimizing sums that scale with \( |y_t - X_t \beta| \) under Laplace noise, they inherently share asymptotic properties. Specifically, as \( T \to \infty \):
+\begin{itemize}
+    \item \textbf{Consistency}: Both estimators are consistent, converging in probability to the true parameter values \( \beta_{\text{true}} \) as the sample size grows.
+    \item \textbf{Asymptotic Normality}: Due to the structure of Laplace noise, both estimators converge to a normal distribution centered around \( \beta_{\text{true}} \), with variances that stabilize due to the robustness properties of LAD-like estimators.
+\end{itemize}
+
+Thus, the LAD and MLE Integral estimators yield similar results under Laplace-distributed errors because they optimize objectives derived from the absolute residuals, directly reflecting the Laplace likelihood. This similarity in objectives leads to comparable performance and convergence behavior, especially as \( T \to \infty \).
+	\end{appendices}
+	
+\end{document}

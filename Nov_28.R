@@ -50,214 +50,143 @@ cases <- list(
 results <- list()
 set.seed(123)
 
-# Run simulations only once per noise type and scale combination
-simulated_results <- list()
-for (noise in noise_types) {
-  simulated_results[[noise]] <- list()
-  for (scale in unique(unlist(lapply(cases, `[[`, noise)))) {
-    bias_results <- numeric()
-    variance_results <- numeric()
-    
-    for (T in sample_sizes) {
-      biases <- numeric(N)
-      
-      for (i in 1:N) {
-        data <- generate_polynomial_data(T, betas$p1, noise, scale = scale) # Using p1, as the process is similar for all cases
-        X <- data$X
-        y <- data$y
-        beta_hat <- fit_lad(X, y)
-        
-        # Compute the unnormalized quantity
-        bias_term <- sum(abs((beta_hat - betas$p1) * T^(0:(length(betas$p1) - 1))))
-        biases[i] <- bias_term
-      }
-      
-      # Store mean (bias) and variance
-      bias_results <- c(bias_results, mean(biases))
-      variance_results <- c(variance_results, var(biases))
-    }
-    simulated_results[[noise]][[as.character(scale)]] <- list(bias = bias_results, variance = variance_results)
-  }
-}
-
-# Assign results to respective cases
 for (p in names(betas)) {
+  beta_true <- betas[[p]]  # Select true coefficients for the current polynomial degree
+  
   for (case_name in names(cases)) {
     scales <- cases[[case_name]]
-    bias_results <- list()
-    variance_results <- list()
     
     for (noise in noise_types) {
       scale <- scales[[noise]]
-      bias_results[[noise]] <- simulated_results[[noise]][[as.character(scale)]]$bias
-      variance_results[[noise]] <- simulated_results[[noise]][[as.character(scale)]]$variance
+      
+      bias_results <- numeric()
+      variance_results <- numeric()
+      
+      for (T in sample_sizes) {
+        biases <- numeric(N)
+        
+        for (i in 1:N) {
+          data <- generate_polynomial_data(T, beta_true, noise, scale = scale)  # Use beta_true for the current degree
+          X <- data$X
+          y <- data$y
+          beta_hat <- fit_lad(X, y)
+          
+          # Compute the unnormalized quantity
+          bias_term <- sum(abs((beta_hat - beta_true) * T^(0:(length(beta_true) - 1))))
+          biases[i] <- bias_term
+        }
+        
+        # Store mean (bias) and variance
+        bias_results <- c(bias_results, mean(biases))
+        variance_results <- c(variance_results, var(biases))
+      }
+      
+      # Store results for the current case and noise type
+      results[[p]][[case_name]]$bias[[noise]] <- bias_results
+      results[[p]][[case_name]]$variance[[noise]] <- variance_results
     }
-    
-    # Store results for the current case
-    results[[p]][[case_name]] <- list(bias = bias_results, variance = variance_results)
   }
 }
 
-# Plot results
-pch_values <- c(3, 4, 18, 20)  # Different symbols for cases
-colors <- c("red", "blue", "gray60")
-plot_titles <- c("Bias Curves", "Variance Curves")
+# Duplicate results for redundant cases
+duplicate_redundant_cases <- function(results, cases, noise_types) {
+  updated_results <- results
+  
+  for (p in names(results)) {  # Loop over polynomial degrees
+    for (case_name in names(cases)) {  # Loop over cases
+      scales <- cases[[case_name]]
+      
+      for (noise in noise_types) {  # Loop over noise types
+        scale <- scales[[noise]]
+        scale_str <- as.character(scale)
+        
+        # Find any existing case with this scale
+        existing_case <- NULL
+        for (existing_case_name in names(cases)) {
+          if (existing_case_name != case_name) {  # Avoid self-check
+            existing_scale <- cases[[existing_case_name]][[noise]]
+            if (existing_scale == scale) {
+              existing_case <- existing_case_name
+              break
+            }
+          }
+        }
+        
+        if (!is.null(existing_case)) {
+          # Copy bias and variance from the existing case
+          updated_results[[p]][[case_name]]$bias[[noise]] <- updated_results[[p]][[existing_case]]$bias[[noise]]
+          updated_results[[p]][[case_name]]$variance[[noise]] <- updated_results[[p]][[existing_case]]$variance[[noise]]
+        }
+      }
+    }
+  }
+  
+  return(updated_results)
+}
 
-png("Combined_Bias_Variance_2x2_29_2.png", width = 1200, height = 800, res = 120)
-par(mfrow = c(2, 2), mar = c(4, 4, 2, 1))
+# Update the results with redundant cases copied
+results <- duplicate_redundant_cases(results, cases, noise_types)
 
-for (p in names(betas)) {
+# Define plotting parameters
+pch_values <- c(16, 17)  # Different symbols for p=1 and p=2
+colors <- c("red", "blue", "gray60")  # Colors for noise types
+plot_titles <- c("Bias", "Variance")
+
+# Directory for saving plots
+output_dir <- "Case_Plots"
+if (!dir.exists(output_dir)) dir.create(output_dir)
+
+# Generate plots for each case
+for (case_name in names(cases)) {
+  # Construct the scale string for the title
+  scale_values <- round(unlist(cases[[case_name]]), 2)
+  scale_str <- paste("(", paste(scale_values, collapse = ", "), ")", sep = "")
+  
+  png(file.path(output_dir, paste0("Case_", case_name, ".png")), 
+      width = 900, height = 400, res = 120)
+  par(mfrow = c(1, 2), mar = c(4, 4, 2, 1))  # Side-by-side plots
+  
   for (plot_type in c("bias", "variance")) {
-    ylim_range <- range(sapply(results[[p]], function(x) unlist(lapply(x[[plot_type]], range))))
+    # Determine overall ylim across p=1 and p=2 for consistent scaling
+    ylim_range <- range(sapply(results, function(p_results) {
+      sapply(p_results[[case_name]][[plot_type]], range)
+    }))
     
+    # Start a blank plot
     plot(NULL, log = "x", xlim = range(sample_sizes), 
          ylim = ylim_range, 
          xlab = "Sample Size (T)", 
          ylab = str_to_title(plot_type), 
-         main = paste(plot_titles[ifelse(plot_type == "bias", 1, 2)], sprintf("(p=%d)", length(betas[[p]]) - 1)))
+         main = paste(plot_titles[ifelse(plot_type == "bias", 1, 2)], "-", scale_str))
     
-    for (case_idx in seq_along(cases)) {
-      case_name <- names(cases)[case_idx]
-      
+    # Add lines and points for each polynomial degree and noise type
+    for (p_idx in seq_along(results)) {
+      p_name <- names(results)[p_idx]
       for (i in seq_along(noise_types)) {
         noise <- noise_types[i]
-        lines(sample_sizes, results[[p]][[case_name]][[plot_type]][[noise]], 
+        # Plot lines
+        lines(sample_sizes, results[[p_name]][[case_name]][[plot_type]][[noise]], 
               col = colors[i], lwd = 1, lty = i)
-        points(sample_sizes, results[[p]][[case_name]][[plot_type]][[noise]], 
-               col = colors[i], pch = pch_values[case_idx])
+        # Plot points
+        points(sample_sizes, results[[p_name]][[case_name]][[plot_type]][[noise]], 
+               col = colors[i], pch = pch_values[p_idx])
       }
     }
     
     # Add legends
-    legend("topright", 
-           legend = str_to_title(noise_types), 
-           col = colors, 
-           lty = 1:length(noise_types), 
-           lwd = 1, bty = "n", inset = c(.2, 0))
-    legend("topright", 
-           legend = paste("Case", 1:4), 
-           pch = pch_values, 
-           col = "black", bty = "n")
+    if (plot_type == "bias") {  # Only add legend to the first plot
+      legend("topright", 
+             legend = paste0("p=", seq_along(pch_values)), 
+             pch = pch_values, 
+             col = "black", bty = "n")
+      legend("topright", 
+             legend = str_to_title(noise_types), 
+             col = colors, 
+             lty = 1:length(noise_types), 
+             lwd = 1, bty = "n", inset = c(.25, 0))
+    }
   }
+  
+  dev.off()
 }
-
-dev.off()
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-# Run simulations once per noise type, scale, and case combination
-# simulated_results <- list()
-# for (case_name in names(cases)) {
-#   scales <- cases[[case_name]]
-#   
-#   for (noise in noise_types) {
-#     scale <- scales[[noise]]
-#     key <- paste(case_name, noise, scale, sep = "_")
-#     
-#     if (!key %in% names(simulated_results)) {
-#       bias_results <- numeric()
-#       variance_results <- numeric()
-#       
-#       for (T in sample_sizes) {
-#         biases <- numeric(N)
-#         
-#         for (i in 1:N) {
-#           data <- generate_polynomial_data(T, betas$p1, noise, scale = scale) # Using p1
-#           X <- data$X
-#           y <- data$y
-#           beta_hat <- fit_lad(X, y)
-#           
-#           # Compute unnormalized bias term
-#           bias_term <- sum(abs((beta_hat - betas$p1) * T^(0:(length(betas$p1) - 1))))
-#           biases[i] <- bias_term
-#         }
-#         
-#         # Store mean (bias) and variance
-#         bias_results <- c(bias_results, mean(biases))
-#         variance_results <- c(variance_results, var(biases))
-#       }
-#       simulated_results[[key]] <- list(bias = bias_results, variance = variance_results)
-#     }
-#   }
-# }
-
-
-# Assign results to respective cases
-# results <- list()
-# for (p in names(betas)) {
-#   for (case_name in names(cases)) {
-#     scales <- cases[[case_name]]
-#     bias_results <- list()
-#     variance_results <- list()
-#     
-#     for (noise in noise_types) {
-#       scale <- scales[[noise]]
-#       key <- paste(case_name, noise, scale, sep = "_")
-#       bias_results[[noise]] <- simulated_results[[key]]$bias
-#       variance_results[[noise]] <- simulated_results[[key]]$variance
-#     }
-#     
-#     # Store results for the current case
-#     results[[p]][[case_name]] <- list(bias = bias_results, variance = variance_results)
-#   }
-# }
-
-# for (p in names(betas)) {
-#   for (plot_type in c("bias", "variance")) {
-#     ylim_range <- range(sapply(results[[p]], function(x) unlist(lapply(x[[plot_type]], range))))
-#     
-#     plot(NULL, log = "x", xlim = range(sample_sizes), 
-#          ylim = ylim_range, 
-#          xlab = "Sample Size (T)", 
-#          ylab = str_to_title(plot_type), 
-#          main = paste(plot_titles[ifelse(plot_type == "bias", 1, 2)], sprintf("(p=%d)", length(betas[[p]]) - 1)))
-#     
-#     for (case_idx in seq_along(cases)) {
-#       case_name <- names(cases)[case_idx]
-#       
-#       for (i in seq_along(noise_types)) {
-#         noise <- noise_types[i]
-#         lines(sample_sizes, results[[p]][[case_name]][[plot_type]][[noise]], 
-#               col = colors[i], lwd = 1, lty = i)
-#         points(sample_sizes, results[[p]][[case_name]][[plot_type]][[noise]], 
-#                col = colors[i], pch = pch_values[case_idx])
-#       }
-#     }
-#     
-#     # Add legends
-#     legend("topright", 
-#            legend = str_to_title(noise_types), 
-#            col = colors, 
-#            lty = 1:length(noise_types), 
-#            lwd = 1, bty = "n", inset = c(.2, 0))
-#     legend("topright", 
-#            legend = paste("Case", 1:4), 
-#            pch = pch_values, 
-#            col = "black", bty = "n")
-#   }
-# }
-
-
-
-
-
-
-
-
-
-
-
-
-
 

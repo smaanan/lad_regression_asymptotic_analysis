@@ -160,3 +160,84 @@ for (case_name in names(results_coef)) {
   dev.off()
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# Define plotting parameters
+pch_values <- c(16, 17)  # Different symbols for beta_0 and beta_1
+colors <- c("red", "blue", "gray60")  # Colors for different noise types
+lty_values <- c(1, 2, 3)  # Line types for different noise types
+plot_titles <- c("Bias", "Variance")
+
+# Directory for saving plots
+output_dir <- "Case_Plots_Another_Experiment"
+if (!dir.exists(output_dir)) dir.create(output_dir)
+
+# Set output file for the figure with 4x2 subplots (4 rows for cases, 2 columns for bias/variance)
+png(file.path(output_dir, "Another_Experiment_All_Cases.png"), 
+    width = 900, height = 1200, res = 120)
+par(mfrow = c(4, 2), mar = c(4, 4, 2, 1))  # 4 rows and 2 columns for subplots
+
+# Loop through each case
+for (case_idx in 1:4) {  # Loop through the 4 cases
+  case_name <- names(results_coef)[case_idx]
+  scale_values <- round(unlist(cases[[case_name]]), 2)
+  scale_str <- paste("(", paste(scale_values, collapse = ", "), ")", sep = "")
+  
+  # Plot Bias and Variance for each case
+  for (plot_type in c("bias", "variance")) {  # Loop through "bias" and "variance"
+    # Determine overall ylim across beta_0 and beta_1 for consistent scaling
+    ylim_range <- range(sapply(results_coef[[case_name]], function(noise_data) {
+      sapply(noise_data[[plot_type]], function(coef_data) abs(coef_data))
+    }), na.rm = TRUE)
+    
+    # Start a blank plot
+    plot(NULL, log = "x", xlim = range(sample_sizes), ylim = ylim_range, 
+         xlab = "Sample Size (T)", 
+         ylab = str_to_title(plot_type),
+         main = paste(plot_titles[ifelse(plot_type == "bias", 1, 2)], "-", scale_str))
+    
+    # Add lines and points for beta_0 and beta_1 for each noise type
+    for (noise_idx in seq_along(noise_types)) {
+      noise <- noise_types[noise_idx]
+      for (coef_name_idx in seq_along(pch_values)) {
+        coef_name <- c("beta_0", "beta_1")[coef_name_idx]  # Explicitly specify coefficient names
+        
+        y_values <- abs(results_coef[[case_name]][[noise]][[plot_type]][[coef_name]])
+        
+        # Plot lines
+        lines(sample_sizes, y_values, col = colors[noise_idx], lty = lty_values[noise_idx], lwd = 1)
+        # Plot points
+        points(sample_sizes, y_values, col = colors[noise_idx], pch = pch_values[coef_name_idx])
+      }
+    }
+    
+    # Add legends to the first column of subplots (Bias and Variance)
+    if (plot_type == "bias") {  # Only add legends to the first plot
+      legend("topright", 
+             legend = c(expression(beta[0]), expression(beta[1])),
+             pch = pch_values, 
+             col = "black", bty = "n")
+      legend("topright", 
+             legend = str_to_title(noise_types), 
+             col = colors, 
+             lty = lty_values, 
+             lwd = 1, bty = "n", inset = c(.18, 0))
+    }
+  }
+}
+
+dev.off()

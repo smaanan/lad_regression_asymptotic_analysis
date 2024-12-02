@@ -209,7 +209,7 @@ output_dir <- "Abs_Quartile_Bias_Plots"
 if (!dir.exists(output_dir)) dir.create(output_dir)
 
 # Set output file for the figure with 4x3 subplots
-png(file.path(output_dir, "Abs_Quartile_Bias_All_Cases2.png"), 
+png(file.path(output_dir, "Abs_Quartile_Bias_All_Cases3.png"), 
     width = 1200, height = 1200, res = 120)
 par(mfrow = c(4, 3), mar = c(4, 4, 2, 2) + 0.1)  # 4 rows and 3 columns for subplots
 

@@ -209,7 +209,7 @@ output_dir <- "Abs_Quartile_Bias_Plots"
 if (!dir.exists(output_dir)) dir.create(output_dir)
 
 # Set output file for the figure with 4x3 subplots
-png(file.path(output_dir, "Abs_Quartile_Bias_All_Cases.png"), 
+png(file.path(output_dir, "Abs_Quartile_Bias_All_Cases2.png"), 
     width = 1200, height = 1200, res = 120)
 par(mfrow = c(4, 3), mar = c(4, 4, 2, 2) + 0.1)  # 4 rows and 3 columns for subplots
 
@@ -244,7 +244,7 @@ for (case_idx in 1:4) {  # Loop through cases
     # Calculate dynamic y-axis range
     ylim_range <- range(data_matrix, na.rm = TRUE) * c(0.95, 1.05)
     
-    # Plot with matplot
+    # Plot with matplot and log scale for x-axis
     matplot(
       sample_sizes, data_matrix, type = "o", 
       pch = rep(pch_values, times = 3),  # Repeat pch for each coefficient
@@ -252,7 +252,7 @@ for (case_idx in 1:4) {  # Loop through cases
       lty = rep(lty_values, each = 2),   # Repeat lty for each noise type
       xlab = "Sample Size (T)", ylab = quartile_titles[quartile_idx], 
       main = paste(quartile_titles[quartile_idx], "-", scale_str), 
-      xaxt = "n", ylim = ylim_range
+      log = "x", ylim = ylim_range
     )
     axis(1, at = sample_sizes, labels = sample_sizes)
     

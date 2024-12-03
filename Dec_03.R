@@ -4,21 +4,21 @@ library(stringr)
 library(tidyr)
 
 # Define noise generation functions
-generate_noise <- function(T, density_type, scale = 1) {
+generate_fixed_noise <- function(max_T, density_type, scale = 1) {
   if (density_type == "gaussian") {
-    return(rnorm(T, mean = 0, sd = scale))
+    return(rnorm(max_T, mean = 0, sd = scale))
   } else if (density_type == "laplace") {
-    return(rlaplace(T, scale = scale))
+    return(rlaplace(max_T, scale = scale))
   } else if (density_type == "cauchy") {
-    return(rcauchy(T, location = 0, scale = scale))
+    return(rcauchy(max_T, location = 0, scale = scale))
   } else {
     stop("Unknown density type!")
   }
 }
 
 # Generate polynomial data
-generate_polynomial_data <- function(T, beta_true, density_type, scale = 1) {
-  e <- generate_noise(T, density_type, scale = scale)
+generate_polynomial_data_fixed <- function(T, beta_true, fixed_noise) {
+  e <- fixed_noise[1:T]  # Use the first T values of the fixed noise
   t <- 1:T
   X <- sapply(0:(length(beta_true) - 1), function(p) t^p)
   y <- X %*% beta_true + e
@@ -36,6 +36,13 @@ beta_true <- c(0, 1)  # True beta values
 T_values <- c(50, 100, 200, 500, 1000, 2000, 5000)
 noise_types <- c("gaussian", "laplace", "cauchy")
 scale <- 1  # Noise scale
+max_T <- max(T_values)  # Maximum sample size
+
+# Generate fixed noise trajectories for each noise type
+fixed_noises <- lapply(noise_types, function(noise) {
+  generate_fixed_noise(max_T, density_type = noise, scale = scale)
+})
+names(fixed_noises) <- noise_types
 
 # Initialize result storage
 results <- list()
@@ -44,9 +51,10 @@ set.seed(123)
 
 # Loop over noise types and sample sizes
 for (noise in noise_types) {
+  fixed_noise <- fixed_noises[[noise]]  # Use the fixed noise trajectory
   for (T in T_values) {
     # Generate data
-    data <- generate_polynomial_data(T, beta_true, density_type = noise, scale = scale)
+    data <- generate_polynomial_data_fixed(T, beta_true, fixed_noise)
     X <- data$X
     y <- data$y
     
@@ -86,7 +94,7 @@ errors_j0_wide <- reshape_errors(errors_j0)
 errors_j1_wide <- reshape_errors(errors_j1)
 
 # Combine plots side by side
-png("convergence_combined2.png", width = 1200, height = 600, res = 120)
+png("convergence_combined.png", width = 1200, height = 600, res = 120)
 par(mfrow = c(1, 2))  # Set up a 1x2 layout
 
 # Plot for j = 0

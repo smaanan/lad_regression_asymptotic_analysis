@@ -31,13 +31,12 @@ absolute_errors <- sapply(T_values, function(T) {
   abs(beta_hat - beta_true)
 })
 
+png("convergence_in_probability.png", width = 900, height = 600, res = 120)
 # Plot the results
 plot(T_values, absolute_errors, type = "b", log = "x", pch = 19, col = "blue",
      xlab = "Sample Size (T)", 
      ylab = "",
-     # ylab = expression(paste("|", hat(beta)[j](T)-beta[j], "|")),
-     main = expression(paste("Convergence of |", hat(beta)[j]-beta[j], "| to 0 (p = 1)"))
-     # main = "Convergence of |hat{beta}_j - beta_j| to 0 (p = 1)"
-     )
+     main = expression(paste("Convergence of |", hat(beta)[j]-beta[j], "| to 0 (p = 1)")))
 title(ylab = expression(paste("|", hat(beta)[j](T)-beta[j], "|")), line = 2.5)
 grid()
+dev.off()

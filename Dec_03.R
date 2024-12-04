@@ -33,7 +33,7 @@ fit_lad <- function(X, y) {
 
 # Parameters
 beta_true <- c(0, 1)  # True beta values
-T_values <- c(50, 100, 200, 500, 1000, 2000, 5000)
+T_values <- c(50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000)
 noise_types <- c("gaussian", "laplace", "cauchy")
 scale <- 1  # Noise scale
 max_T <- max(T_values)  # Maximum sample size
@@ -94,7 +94,7 @@ errors_j0_wide <- reshape_errors(errors_j0)
 errors_j1_wide <- reshape_errors(errors_j1)
 
 # Combine plots side by side
-png("convergence_combined.png", width = 1200, height = 600, res = 120)
+png("convergence_combined_ext_2.png", width = 1200, height = 600, res = 120)
 par(mfrow = c(1, 2))  # Set up a 1x2 layout
 
 # Plot for j = 0

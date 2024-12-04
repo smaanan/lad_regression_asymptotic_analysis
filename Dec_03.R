@@ -94,7 +94,7 @@ errors_j0_wide <- reshape_errors(errors_j0)
 errors_j1_wide <- reshape_errors(errors_j1)
 
 # Combine plots side by side
-png("convergence_combined_ext_2.png", width = 1200, height = 600, res = 120)
+png("convergence_combined_ext.png", width = 1200, height = 600, res = 120)
 par(mfrow = c(1, 2))  # Set up a 1x2 layout
 
 # Plot for j = 0

@@ -73,7 +73,7 @@ combined_results <- function(beta0, beta1, T_values, scale, N) {
     })
     
     prob_beta0 <- mean(abs_diff_beta0 >= T^(-1/4))
-    prob_beta1 <- mean(abs_diff_beta1 >= T^(-5/4))
+    prob_beta1 <- mean(abs_diff_beta1 >= T^(-1/4))
     
     sigma2_beta0 <- H_inv_matrix[1, 1] / (4 * scale^2)
     sigma2_beta1 <- H_inv_matrix[2, 2] / (4 * scale^2)

@@ -53,7 +53,7 @@ for (T in T_values) {
 write.csv(results_trajectory, "results_trajectory.csv", row.names = FALSE)
 
 # Plot convergence
-png("trajectory_convergence.png", width = 800, height = 600, res = 120)
+png("trajectory_convergence.png", width = 1200, height = 600, res = 120)
 par(mfrow = c(1, 2)) # Side-by-side plots
 
 # Convergence of Beta0
@@ -61,7 +61,7 @@ plot(results_trajectory$T, results_trajectory$Beta0_Estimate, type = "b", log = 
      xlab = "Sample Size (T)", ylab = expression(hat(beta)[0]),
      main = expression(paste("Convergence of ", hat(beta)[0], " to ", beta[0])),
      pch = 16)
-abline(h = beta0, col = "blue", lty = 2) # True value of beta0
+abline(h = beta0, col = "black", lty = 2) # True value of beta0
 grid()
 
 # Convergence of Beta1
@@ -69,9 +69,10 @@ plot(results_trajectory$T, results_trajectory$Beta1_Estimate, type = "b", log = 
      xlab = "Sample Size (T)", ylab = expression(hat(beta)[1]),
      main = expression(paste("Convergence of ", hat(beta)[1], " to ", beta[1])),
      pch = 16)
-abline(h = beta1, col = "red", lty = 2) # True value of beta1
+abline(h = beta1, col = "black", lty = 2) # True value of beta1
 grid()
 
 dev.off()
 
 cat("Simulation complete. Results saved and plots generated.\n")
+

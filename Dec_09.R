@@ -182,3 +182,59 @@ plot_combined_results_all <- function(results_laplace, results_gaussian, results
 
 # Example Usage
 plot_combined_results_all(results_laplace, results_gaussian, results_cauchy)
+
+
+
+
+
+
+
+
+#==============================================================================#
+#==============================================================================#
+#==============================================================================#
+
+plot_combined_results_ratios <- function(results_laplace, results_gaussian, results_cauchy) {
+  # Helper function for individual noise type plotting
+  plot_ratios <- function(results, noise_name) {
+    # Extract Model 1 and Model 2 results
+    results_model1 <- results$model1
+    results_model2 <- results$model2
+    
+    # Merge results for easier plotting
+    results_combined <- merge(results_model1, results_model2, by = "T", all = TRUE)
+    
+    # Plot ratios for Model 1 and Model 2
+    plot(results_combined$T, results_combined$Ratio, type = "b", log = "x", col = "blue",
+         lty = 2, pch = 16, xlab = "Sample Size (T)", ylab = "Ratio",
+         main = paste("Ratios for", noise_name), ylim = c(0, max(results_combined[, -1], na.rm = TRUE)))
+    lines(results_combined$T, results_combined$Ratio_Beta0, type = "b", col = "blue", lty = 1, pch = 16)
+    lines(results_combined$T, results_combined$Ratio_Beta1, type = "b", col = "red", lty = 1, pch = 17)
+    
+    legend("topright", legend = c(expression(beta[0]), expression(beta[1])), lty = 1,
+           col = c("blue", "red"), pch = c(16, 17), bty = "n")
+    legend("topright", legend = c("Model 1", "Model 2"),
+           lty = c(2, 1), col = "black", bty = "n", inset = c(0.3, 0))
+    grid()
+  }
+  
+  # Create the combined plot
+  png("combined_experiment_results_ratios.png", width = 1200, height = 500, res = 150)
+  
+  # Set up 1x3 layout for side-by-side plots
+  par(mfrow = c(1, 3), mar = c(5, 5, 4, 2) + 0.1)
+  
+  # Plot for Laplace Noise
+  plot_ratios(results_laplace, "Laplace Noise")
+  
+  # Plot for Gaussian Noise
+  plot_ratios(results_gaussian, "Gaussian Noise")
+  
+  # Plot for Cauchy Noise
+  plot_ratios(results_cauchy, "Cauchy Noise")
+  
+  dev.off()
+}
+
+# Example Usage
+plot_combined_results_ratios(results_laplace, results_gaussian, results_cauchy)

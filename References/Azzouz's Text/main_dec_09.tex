@@ -1,0 +1,289 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition} 
+\newtheorem{corollary}{Corollary}
+\usepackage[margin=2cm]{geometry}
+\usepackage[round,sort,comma]{natbib}
+\usepackage{graphicx} 
+\usepackage[colorlinks=true,linkcolor=red,citecolor=red,urlcolor=blue]{hyperref}
+\usepackage[title]{appendix}
+\usepackage{setspace}
+\usepackage{booktabs}
+\onehalfspacing
+\title{Asymptotic normality in LAD polynomial regression and Hilbert matrices}
+\author{Sa\"{i}d Maanan \and Azzouz Dermoune \and Ahmed El Ghini}
+\date{\today}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+This paper investigates asymptotic normality in least absolute deviation (LAD) regression for linear models with polynomial regressors. Assuming i.i.d. or stationary errors having some mixing properties, we show a multiscale asymptotic normality with the asymptotic precision matrix proportional to Hilbert matrices. The coefficient of proportionality depends on the asymptotic variance of the sample median 
+from random samples from the distribution of the noise and the covariance function of the sign of the noise.  
+
+\end{abstract}
+
+\section{Introduction and Main Result}
+\label{section_one}
+Least absolute deviation (LAD) estimation is widely employed in time series modeling and other statistical applications due to its robustness against outliers, compared to classical least squares (LS) estimation (see \cite{Davis2012} and references therein). LAD estimates the \(p\)-dimensional parameter vector \(\beta\) in the linear model 
+\[
+y_t = x_t'\beta + e_t, \quad t = 1, \hdots, T,
+\]
+where \(x_t'=(x_{t1}, ...,x_{tp}\) is a \(p+1\)-dimensional arrow of regressors, \(y_t\) is the response variable, and \(e_t\) is noise, 
+by minimizing the objective function:
+\[
+g(\beta) = \sum_{t=1}^T |y_t - x_t'\beta|.
+\]
+When the noise \(e_t\) is i.i.d. with a cumulative distribution function \(F\) having zero median, and a density function \(f\) positive and continuous at zero, LAD estimators exhibit desirable asymptotic properties. If \(\frac{1}{T} \sum_{t=1}^T x_t x_t' \to P\) with \(P\) is positive definite, \cite{Bassett1978} demonstrated that:
+\[
+\sqrt{T}(\hat{\beta} - \beta) \to N(0, \omega^2 P^{-1}),
+\]
+where \(\omega^2 = \frac{1}{4f^2(0)}\) is the asymptotic variance of the sample median from random samples of distribution \(F\). Later, \cite{Pollard1991} showed 
+under the condition
+\[
+\max_{t \leq T} \|[\sum_{t=1}^T x_t x_t']^{-1/2}x_t\| \to 0 \quad \text{as } T \to \infty,
+\]
+that
+\[
+2f(0)[\sum_{t=1}^T x_t x_t']^{1/2}(\hat{\beta} - \beta) \to N(0, I_{p+1}),
+\]
+where \(I_{p+1}\) is the identity matrix of dimension \((p+1)\times (p+1)\). Observe that if 
+\(\frac{\sum_{t=1}^T x_t x_t'}{T}\to P\) with \(P\) is positive definite, then 
+\[
+\lim_{T\to +\infty} 2f(0)[\frac{\sum_{t=1}^T x_t x_t'}{T}]^{1/2}\sqrt{T}(\hat{\beta} - \beta)=
+\lim_{T\to +\infty} 2f(0)Q^{1/2}\sqrt{T}(\hat{\beta} - \beta)=N(0,I_{p+1}),
+\] 
+and we find again \[
+\sqrt{T}(\hat{\beta} - \beta) \to N(0, \omega^2 P^{-1}).
+\]
+
+We can extend this result as follows. 
+\begin{proposition} If \[
+\max_{t \leq T} \|[\sum_{t=1}^T x_t x_t']^{-1/2}x_t\| \to 0 \quad \text{as } T \to \infty,
+\]
+and 
+\[diag((\sum_{t=1}^Tx_{t1}^2)^{-1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{-1/2})
+[\sum_{t=1}^T x_t x_t']diag((\sum_{t=1}^Tx_{t1}^2)^{-1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{-1/2})\]
+converges to a positive definite matrix \(Q\)
+then
+\[
+diag((\sum_{t=1}^Tx_{t1}^2)^{1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{1/2})(\hat{\beta} - \beta) \to N(0, \omega^2 Q^{-1}).
+\] 
+\end{proposition} 
+\begin{proof} 
+From \cite{Pollard1991} we have 
+ \[
+\lim_{T\to +\infty} 2f(0)[\sum_{t=1}^T x_t x_t']^{1/2}diag((\sum_{t=1}^Tx_{t1}^2)^{-1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{-1/2})diag((\sum_{t=1}^Tx_{t1}^2)^{1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{1/2})(\hat{\beta} - \beta)\]
+equals 
+\[
+\lim_{T\to +\infty} 2f(0)Q^{1/2}diag((\sum_{t=1}^Tx_{t1}^2)^{1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{1/2})(\hat{\beta} - \beta)=N(0,I_{p+1}),
+\] 
+which achieves the proof.
+\end{proof} 
+\begin{corollary} If 
+\[\max_{t \leq T} \|[\sum_{t=1}^T x_t x_t']^{-1/2}x_t\| \to 0 \quad \text{as } T \to \infty,
+\]
+and \[\frac{\sum_{t=1}^T x_{ti}x_{tj}}{(\sum_{t=1}^Tx_{ti}^2)^{1/2}(\sum_{t=1}^Tx_{tj}^2)^{1/2}}\to Q[i,j]\] as \(T\to +\infty\), then  
+\[
+diag((\sum_{t=1}^Tx_{t1}^2)^{1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{1/2})(\hat{\beta} - \beta) \to N(0, \omega^2 Q^{-1}).
+\] 
+\end{corollary} 
+\begin{proof} 
+Observe that the matrix 
+\[diag((\sum_{t=1}^Tx_{t1}^2)^{-1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{-1/2})[\sum_{t=1}^T x_t x_t']diag((\sum_{t=1}^Tx_{t1}^2)^{-1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{-1/2})\]
+equals 
+\[[
+\frac{\sum_{t=1}^T x_{ti}x_{tj}}{(\sum_{t=1}^Tx_{ti}^2)^{1/2}(\sum_{t=1}^Tx_{tj}^2)^{1/2}},i,j=1,...,p+1]\]
+and then it 
+converges to \(Q\) if and only if \[\frac{\sum_{t=1}^T x_{ti}x_{tj}}{(\sum_{t=1}^Tx_{ti}^2)^{1/2}(\sum_{t=1}^Tx_{tj}^2)^{1/2}}\to Q[i,j]\] as \(T\to +\infty\). 
+\end{proof} 
+From the latter corollary we derive easily the following result. 
+\begin{corollary} If 
+\[\max_{t \leq T} \|[\sum_{t=1}^T x_t x_t']^{-1/2}x_t\| \to 0 \quad \text{as } T \to \infty,
+\]
+and \[\frac{\sum_{t=1}^T x_{ti}x_{tj}}{s(T,i,j)}\to H[i,j]\] as \(T\to +\infty\), with \(s(T), H\) 
+are some symmetric matrices and \(H\) is positive definite, 
+then  
+\[
+diag(s^{1/2}(T,1,1),\hdots,s^{1/2}(T,p+1,p+1)(\hat{\beta} - \beta) \to N(0, \omega^2 H^{-1}).
+\] 
+\end{corollary} 
+ 
+In the polynomials case \(x_{ti}=t^{i-1}\) with \(i=1,...,p+1\) we are going to show that the latter corollary works. 
+
+\begin{theorem}
+\label{thm:main}
+Assume that \(e_t\) are i.i.d. with cumulative distribution function \(F\), zero median, and density function \(f\) positive and continuous at zero. Then
+the latter corollary works with \(s(T,i,j)=T^{i+j-1}, i,j=1,\hdots, p+1\) and \(H=H_{p+1}\) is 
+is the \((p+1) \times (p+1)\) Hilbert matrix with elements \(H_{p+1}[i,j] = \frac{1}{i+j-1}\), and 
+\[
+\left(T^{1/2} (\hat{\beta}_0 - \beta_0), \, T^{3/2} (\hat{\beta}_1 - \beta_1), \, \dots, \, T^{p + 1/2} (\hat{\beta}_p - \beta_p)\right) \to N(0, H_{p+1}^{-1}/4f^2(0)).
+\]
+\end{theorem}
+
+\begin{proof}
+We have \(\sum_{t=1}^Tx_{ti}x_{tj}=\sum_{t=1}^Tt^{i+j-2}\). 
+Note that:
+\[
+\sum_{t=1}^T\frac{1}{T} (\frac{t}{T})^{k-1} = \frac{1}{k} + O(\frac{1}{T}),
+\]
+based on the speed of convergence for Riemann sums. 
+In the one hand from the approximation \(\tilde{H}[i,j]=\sum_{t=1}^Tt^{i+j-2}=\frac{T^{i+j-1}}{i+j-1}+O(T^{i+j-2}), i,j=1,\hdots, p+1\), and using the notations of Corollary 2, we have 
+\(s(T,i,j)=T^{i+j-1}\), and \(H[i,j]=\frac{1}{i+j-1}\). 
+In the other hand we show easily that \[
+\text{diag}(T^{-1/2}, \dots, T^{-(p+1/2)}) \tilde{H} \, \text{diag}(T^{-1/2}, \dots, T^{-(p+1/2)}) \to H + O(1/T).
+\]
+From that we derive that Pollard's condition:
+\[
+\max_{t=1, \dots, T} \|x_t' \tilde{H}^{-1} x_t\| \to 0 \quad \text{as } T \to \infty,
+\]
+is satisfied.
+We conclude that:
+\[
+\text{diag}(T^{1/2}, \dots, T^{p+1/2}) (\hat{\beta} - \beta) \to N(0, H^{-1}/4f^2(0)).
+\]
+\end{proof}
+
+{\color{blue}
+
+\section{Multiscale central limite theorem and the speed of convergence in probability and almost surely } 
+\label{section_bias_variance_lad}
+To avoid burdening the presentation, we only consider the case \(p=1\). 
+Our result 
+\[
+\text{diag}(T^{1/2},T^{3/2})(\hat{\beta} - \beta) \to N(0, H^{-1}/4f^2(0))
+\]
+implies that \(\sup_{c\geq 0}|P(|\hat{\beta}_{0}-\beta_{0}|\geq c)-P(|N(0, H^{-1}[1,1]/4f^2(0))|\geq T^{1/2}c)|\to 0\) and \(\sup_{c\geq 0}|P(|\hat{\beta}_{1}-\beta_{1}|\geq c)-P(|N(0, H^{-1}[2,2]/4f^2(0))|\geq T^{3/2}c)|\to 0\) as \(T\to +\infty\). It's known that for large \(x\) that \(P(|N(0,1)|\geq x)\) is equivalent to \(\frac{2\exp(-\frac{x^2}{2})}{x\sqrt{2\pi}}\) which was first established by Gordon (1941).
+From that we have for large \(T\) that \(P(|\hat{\beta}_{0}-\beta_{0}|\geq c)\approx 2\frac{\exp(-\frac{Tc^2}{2\sigma_0^2})}{\frac{T^{1/2}c}{\sigma_0}\sqrt{2\pi}}\) and 
+\(P(|\hat{\beta}_{1}-\beta_{1}|\geq c)\approx 2\frac{\exp(-\frac{T^3c^2}{2\sigma_1^2})}{\frac{T^{3/2}c}{\sigma_1}\sqrt{2\pi}}\) with \(\sigma_0^2=H^{-1}[1,1]/4f^2(0),\sigma_1^2=H^{-1}[2,2]/4f^2(0)\). 
+The latter results tells us that the convergence in probability of \(\hat{\beta}_{1}\to \beta_{1}\) 
+is quicker than the convergence of \(\hat{\beta}_{0}\to \beta_{0}\). 
+
+Moreover numerical result shows that the ratios 
+\(\frac{P(|\hat{\beta}_{0}-\beta_{0}|\geq T^{-1/4})}{P(|N(0, H^{-1}[1,1]/4f^2(0))|\geq T^{1/4})}
+\) and 
+\(\frac{P(|\hat{\beta}_{1}-\beta_{1}|\geq T^{-1/4})}{P(|N(0, H^{-1}[2,2]/4f^2(0))|\geq T^{5/4})}\) 
+go to zero for large \(T\). It follows from Gordon result that 
+\(T^{\alpha} P(|\hat{\beta}_{j}-\beta_{j}|\geq T^{-1/4})\to 0\) for all \(\alpha>0\) and 
+for \(j=0,1\). 
+We derive that \(\sum_{T=1}^{+\infty}P(|\hat{\beta}_{j}-\beta_{j}|\geq T^{-1/4}) <+\infty\) for all \(j=0,1\). It's known that if \(\sum_{n=1}^{+\infty}P(|X_n|\geq \varepsilon_n) < +\infty\) with \(\varepsilon_n\to 0\), then \(X_n\to 0\) almost surely. 
+It follows that \(|\hat{\beta}_{j}-\beta_{j}|\to 0\) almost surely. 
+
+\textcolor{red}{Mets ici tes courbes des ratios ainsi que la convergence d'une trajectoire pour chacun des trois bruits (laplace, gauss et cauchy.} 
+
+\end{document} 
+\subsection{Numerical Experiments}
+The following experiments investigate the behavior of the LAD estimators under two models. The first model, $y_i=\beta_0+e_i$, assumes that the observations consist of a constant $\beta_0$ perturbed by Laplace distributed noise $e_i$ with zero mean and a specified scale parameter. For this model, we computed the ratio $\frac{P\left(\left|\hat{\beta}_0(T)-\beta_0\right| \geq T^{-1 / 4}\right)}{2 P\left(N\left(0, \sigma_0^2\right) \geq T^{1 / 4}\right)}$, where $\sigma_0^2=1 /\left(4 f^2(0)\right), f(0)$ being the density of the Laplace noise at zero. The LAD estimator $\hat{\beta}_0(T)$ was obtained as the sample median of the observations $y_i$. This ratio measures the empirical deviation of the estimator from its theoretical asymptotic normality.\\
+The second model, $y_i=\beta_0+\beta_1 i+e_i$, extends the first by introducing a linear trend with slope $\beta_1$ . Here, we analyzed two ratios: $\frac{P\left(\left|\hat{\beta}_0(T)-\beta_0\right| \geq T^{-1 / 4}\right)}{2 P\left(N\left(0, \sigma_0^2\right) \geq T^{1 / 4}\right)}$ and $\frac{P\left(\left|\hat{\beta}_1(T)-\beta_1\right| \geq T^{-5 / 4}\right)}{2 P\left(N\left(0, \sigma_1^2\right) \geq T^{5 / 4}\right)}$, where $\sigma_0^2=$ $H^{-1}[1,1] /\left(4 f^2(0)\right)$ and $\sigma_1^2=H^{-1}[2,2] /\left(4 f^2(0)\right)$, with $H^{-1}$ being the inverse of the Hilbert matrix associated with the model. The LAD estimators $\hat{\beta}_0(T)$ and $\hat{\beta}_1(T)$ were computed by minimizing the sum of absolute residuals in a linear quantile regression fit.\\
+Additionally, we examine the rescaled probabilities $T^{3 / 2} P\left(\left|\hat{\beta}_j(T)-\beta_j\right| \geq\right.$ $T^{-1 / 4}$ ) for $j=0,1$, providing insight into the speed of convergence in probability. Finally, we conducte a fixed-length trajectory experiment to illustrate the almost sure convergence of the LAD estimators $\hat{\beta}_j(T)$ to their true values $\beta_j$, highlighting the estimators' asymptotic properties as the sample size $T$ increases.\\
+These experiments were performed with \( \beta_0 = 2 \) and \( \beta_1 = 0.5 \), for various sample sizes, $T=$ $1000,2000, \ldots, 50000$, and results were averaged over $N=1000$ independent iterations. The Laplace noise used in all experiments was generated with a scale parameter of 1.
+\subsubsection{Results}
+The results of the experiments are summarized in Figures~\ref{fig:beta0-ratios} and \ref{fig:trajectory-convergence}. These visualizations highlight the convergence properties of the LAD estimators under the investigated models.\\
+The left panel of Figure~\ref{fig:beta0-ratios} displays the ratios of empirical probabilities to their theoretical counterparts for Models 1 and 2. For Model 1, the ratio for \(\hat{\beta}_0\) remains at zero for all sample sizes \(T\), indicating that the empirical probabilities align perfectly with the theoretical asymptotic probabilities.\\
+For Model 2, the results show that the ratio for \(\hat{\beta}_0\) (blue line) decreases to zero as \(T\) increases, confirming the rapid decay of the empirical probabilities. In contrast, the ratio for \(\hat{\beta}_1\) (red line) remains zero across all sample sizes, reflecting even faster convergence. This behavior highlights the enhanced precision of \(\hat{\beta}_1\), which benefits from the linear trend in Model 2, compared to \(\hat{\beta}_0\).\\
+The right panel of Figure~\ref{fig:beta0-ratios} illustrates the rescaled probabilities \(T^{3/2} P(|\hat{\beta}_j(T) - \beta_j| \geq T^{-1/4})\). For \(\hat{\beta}_0\), the rescaled probabilities show a small, gradual decay before reaching zero at larger sample sizes. For \(\hat{\beta}_1\), the rescaled probabilities remain consistently at zero across all \(T\), affirming its superior rate of convergence. These results confirm the theoretical expectation that \(P(|\hat{\beta}_j(T) - \beta_j| \geq T^{-1/4}) = o(T^{-3/2})\), ensuring the summability of probabilities for both estimators.\\
+Figure~\ref{fig:trajectory-convergence} depicts the convergence of LAD estimators \(\hat{\beta}_0\) (left panel) and \(\hat{\beta}_1\) (right panel) to their true values. The estimators approach \(\beta_0 = 2\) and \(\beta_1 = 0.5\) as \(T\) increases, demonstrating the consistency of the LAD estimators. The almost sure convergence is evident as the estimates stabilize around the true values with increasing sample sizes.\\
+Overall, these results reinforce the theoretical predictions regarding the convergence in probability and almost sure convergence of the LAD estimators under the specified models, with \(\hat{\beta}_1\) exhibiting faster convergence than \(\hat{\beta}_0\). This underscores the robustness and efficiency of the LAD estimators for large sample sizes.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{combined_experiment_results.png}
+    \caption{Ratios of empirical probabilities to theoretical probabilities for the estimators \( \hat{\beta}_0 \) and \( \hat{\beta}_1 \) under Models 1 and 2 (left panel), and rescaled probabilities \(T^{3/2} P(|\hat{\beta}_j(T) - \beta_j| \geq T^{-1/4})\) (right panel). The x-axis represents the sample size \( T \), displayed on a logarithmic scale.}
+    \label{fig:beta0-ratios}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{trajectory_convergence.png}
+    \caption{Convergence of the LAD estimators \( \hat{\beta}_0 \) and \( \hat{\beta}_1 \) to their true values \( \beta_0 = 2 \) and \( \beta_1 = 0.5 \). The left panel shows the convergence of \( \hat{\beta}_0 \) (red) and the right panel shows \( \hat{\beta}_1 \) (blue). The x-axis represents the sample size \( T \), displayed on a logarithmic scale, while the dashed black lines indicate the true parameter values.}
+    \label{fig:trajectory-convergence}
+\end{figure}}
+\end{document}    
+\subsection{Experiment 1}
+This section investigates the performance of the LAD (Least Absolute Deviations) estimator for polynomial regression models in the presence of different noise distributions. We focus on the bias and variance of the LAD estimator under Gaussian, Laplace, and Cauchy noise, evaluating its behavior across four noise scaling cases. 
+
+The experimental setup involves simulating data from a polynomial regression model of degree \(p = 1\), given by:
+\[
+y_t = \beta_0 + \beta_1 t + e_t, \quad t = 1, \ldots, T,
+\]
+where \(e_t\) represents noise generated from one of the following distributions: Gaussian, Laplace, or Cauchy. The true coefficients are fixed at \(\beta = (1, 2)\). The sample sizes considered are \(T = 50, 100, 200, 500, 1000, 2000, 5000\), and for each combination of noise type, scale, and sample size, \(N = 1000\) independent replications are performed. 
+
+The bias for \(\beta_0\) and \(\beta_1\) is computed as the mean of the differences between the estimated and true coefficients over the \(N\) replications. The variance is calculated as the sample variance of these differences. The noise scaling cases are defined as follows: Case 1 assigns a uniform scale of 1 to all noise types. In Case 2, the Laplace noise scale is increased to 2, while the Gaussian and Cauchy scales remain at 1. For Case 3, the Laplace noise scale is reduced to 0.5, with the Gaussian and Cauchy scales unchanged. Finally, Case 4 employs theoretical scales derived from noise densities, specifically \(1 / \sqrt{2\pi}\) for Gaussian, \(1/2\) for Laplace, and \(1/\pi\) for Cauchy.
+
+\subsubsection{Results}
+Figures~\ref{fig:bias_variance_results} present the bias and variance curves for \(\beta_0\) and \(\beta_1\) as functions of sample size \(T\), comparing the LAD estimator's performance across Gaussian, Laplace, and Cauchy noise distributions under four noise scaling cases.
+
+\paragraph{Case 1}  
+Laplace noise achieves the smallest variance for both \(\beta_0\) and \(\beta_1\), demonstrating high efficiency within the LAD framework. Its bias remains consistently small across all sample sizes. Gaussian noise exhibits slightly larger variances but retains small biases, suggesting robustness. In contrast, Cauchy noise, due to its heavy tails, shows significantly higher variance and bias, particularly for small \(T\). However, both metrics improve noticeably with increasing sample size.
+
+\paragraph{Case 2}  
+Scaling Laplace noise increases both bias and variance for \(\beta_0\) and \(\beta_1\), highlighting the LAD estimator's sensitivity to noise scale. Gaussian noise outperforms Laplace in this scenario, maintaining lower bias and variance. Cauchy noise remains the most variable and biased but continues to improve with larger \(T\).
+
+\paragraph{Case 3}  
+Reducing the Laplace scale significantly improves bias and variance, surpassing Gaussian noise performance. This underscores the role of appropriate noise scaling in maximizing LAD efficiency. Cauchy noise still lags behind, though its metrics improve with increasing \(T\).
+
+\paragraph{Case 4}  
+Adjustments based on noise density improve the performance of Cauchy noise relative to Gaussian and Laplace distributions. This leads to a substantial reduction in variance, demonstrating that theoretical scaling can mitigate the challenges posed by heavy-tailed noise.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\textwidth]{Another_Experiment_All_Cases.png}
+    \caption{Bias and variance curves for the LAD estimator under polynomial regression (\(p=1\)) with varying noise types (Gaussian, Laplace, and Cauchy) and scaling cases. Each panel corresponds to a combination of noise scaling (Cases 1--4) and metric (Bias or Variance). Results are plotted as functions of sample size \(T\), showcasing the impact of noise distribution and scaling on estimator performance.}
+    \label{fig:bias_variance_results}
+\end{figure}
+
+\paragraph{Summary}  
+The LAD estimator demonstrates robustness across various noise types and scales. Gaussian noise generally yields the smallest bias and often the lowest variance. Laplace noise is competitive, especially with appropriate scaling. Cauchy noise, while challenging due to its heavy tails, shows significant improvements with larger \(T\), particularly when theoretical scaling is applied. These results emphasize the importance of noise distribution and scale in evaluating the LAD estimator, especially in heavy-tailed or non-Gaussian contexts.
+
+\subsection{Experiment 2}
+This second experiment investigates the absolute bias of the LAD estimator at the $25^{th}$, $50^{th}$ (median), and $75^{th}$ percentiles of the sampling distribution of \(\beta_0\) and \(\beta_1\). The same model, noise types, sample sizes, and noise scaling cases from Experiment 1 are used.
+
+Figure~\ref{fig:quartile_bias_results} illustrates the absolute bias of the LAD estimator for \(\beta_0\) and \(\beta_1\) at three quartiles across all noise types and sample sizes. The findings reveal that the absolute biases decrease consistently as the sample size \(T\) grows, reflecting the estimator's consistency.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\textwidth]{Abs_Quartile_Bias_All_Cases2.png}
+    \caption{Absolute bias of the LAD estimator for $\beta_0$ and $\beta_1$ at the $25^{th}$, $50^{th}$ (median), and $75^{th}$ percentiles of the sampling distribution across different noise types (Gaussian, Laplace, and Cauchy), sample sizes, and scaling cases. The results illustrate a consistent decrease in bias as sample size $T$ increases, with notable differences in bias magnitude and convergence speed depending on the noise type.}
+    \label{fig:quartile_bias_results}
+\end{figure}
+
+Under Gaussian noise, the biases for both coefficients diminish rapidly with increasing \(T\), demonstrating the estimator's efficiency under light-tailed noise. Laplace noise exhibits a similar pattern, though the biases are slightly higher compared to the Gaussian case, reflecting the greater influence of the noise's heavier tails. For Cauchy noise, characterized by its heavy tails, the biases remain significantly larger and converge more slowly than for the other two noise types, particularly for \(\beta_0\). This highlights the greater challenge posed by heavy-tailed distributions.
+
+The results confirm the LAD estimator's robustness across noise types, with clear reductions in bias as sample size increases. However, the noise type strongly influences the rate of convergence, with heavy-tailed noise leading to slower improvements in bias compared to lighter-tailed distributions.
+
+\section{Effect of the noise on our central limit theorem} 
+\label{section_bias_variance}
+
+Let us consider the couple \((e^{(1)}, e^{(2)})\) of noises
+having respectively the probability distributions \(f_1\) and \(f_2\). 
+If \(f_1(0)> f_2(0)\), then the asymptotic covariance \(H^{-1}/4f_1^2(0)\) contains less 
+variability than the asymptotic covariance \(H^{-1}/4f_2^2(0)\).
+Let us consider the models \(y_t=\beta_0+\beta_1t+e_t^{(1)}\), \(y_t=\beta_0+\beta_1t+e_t^{(2)}\) 
+with \(t=1, ..., T\), and \(\hat{\beta}_0^{(1)}+\hat{\beta}_1^{(1)}T\), \(\hat{\beta}_0^{(1)}+\hat{\beta}_1^{(1)}T\) the estimators of \(\beta_0+\beta T\) using respectively the model 1 and 2. 
+We expect that the convergence \(\hat{\beta}_0^{(1)}-\beta_0+(\hat{\beta}_1^{(1)}-\beta_1)T\to 0\) is quicker than the convergence \(\hat{\beta}_0^{(2)}-\beta_0+(\hat{\beta}_1^{(2)}-\beta_1)T\to 0\).
+
+\subsection{Experiment}
+This section investigates the bias and variance of the LAD (Least Absolute Deviations) estimator for polynomial regression models under various noise distributions. The analysis is performed for polynomials of degree \( p = 1 \) and \( p = 2 \), with sample sizes ranging from \( T = 50 \) to \( T = 5000 \). For each polynomial degree, simulations are conducted for Gaussian, Laplace, and Cauchy noise types across predefined noise scales. The true regression coefficients are set as \(\beta = (1, 2)\) for \( p = 1 \) and \(\beta = (1, 2, 3)\) for \( p = 2 \). For each combination of sample size \( T \), noise type, and scale, \( N = 1000 \) independent replications are generated. For each replication, LAD estimates are computed, and bias and variance metrics are derived to evaluate the consistency and efficiency of the LAD estimator under different noise conditions.
+
+The noise scales used in the analysis are specified for four cases. In Case 1, all noise types are assigned a uniform scale of 1. Case 2 increases the Laplace noise scale to 2, while Gaussian and Cauchy scales remain at 1. Case 3 reduces the Laplace noise scale to 0.5, with Gaussian and Cauchy scales remaining at 1. Finally, Case 4 uses theoretical scales derived from the noise densities, such that \( f(0) = 1 \) for all three noise types. This leads to scales of \( 1/\sqrt{2\pi} \) for Gaussian, \( 1/2 \) for Laplace, and \( 1/\pi \) for Cauchy noise.
+
+\subsubsection{Results}
+The bias and variance curves for the LAD estimator across all cases are presented in Figure~\ref{fig:second_experiment_results}. As the sample size \( T \) increases, both bias and variance consistently decrease, confirming the estimator's consistency. The rates of decrease, however, vary across noise types and scaling conditions, highlighting the impact of noise distribution and scale on estimator performance.
+
+For Gaussian noise, the LAD estimator exhibits the smallest variance due to the symmetry and light tails of the distribution. Laplace noise, despite its heavier tails, often achieves comparable or even lower variance than Gaussian noise, particularly when its scale is smaller or comparable to other noise types (e.g., Cases 1 and 3). However, when the Laplace noise scale is large, as in Case 2, both bias and variance increase significantly, surpassing those observed under Gaussian noise. Cauchy noise, as expected, consistently demonstrates much higher variance due to its extreme heavy-tailed nature, which amplifies the influence of outliers.
+
+The results reveal nuanced performance differences between Laplace and Gaussian noise. When the Laplace noise scale is appropriately adjusted, the LAD estimator under Laplace noise outperforms Gaussian noise in terms of both bias and variance, reflecting Laplace noise's resilience to moderate outliers while maintaining efficiency. However, excessive Laplace noise scale, as seen in Case 2, introduces significant variability, reducing efficiency relative to Gaussian noise. 
+
+Case 4, which normalizes the noise scales such that \( f(0) = 1 \) for all noise types, yields results consistent with asymptotic expectations. For Gaussian and Laplace noise, the theoretical predictions closely align with the empirical findings, confirming the LAD estimator's reliability in these scenarios. In contrast, the heavy-tailed nature of Cauchy noise leads to substantial deviations, emphasizing the LAD estimator's robustness but also its limitations under such extreme conditions.
+
+\begin{figure}[!ht]
+    \centering
+    \includegraphics[width=\textwidth]{First_Experiment_All_Cases.png}
+    \caption{Bias and variance of the LAD estimator for polynomial regression models under various noise types (Gaussian, Laplace, and Cauchy) and noise scaling conditions. Results are shown for four cases, where noise scales vary as described in the experimental setup. Each subplot displays bias or variance for polynomials of degree \( p = 1 \) and \( p = 2 \) across sample sizes \( T \).}
+    \label{fig:second_experiment_results}
+\end{figure}
+
+These findings validate the LAD estimator's robustness across a range of noise conditions and demonstrate its ability to handle moderate outliers effectively. The results also highlight the sensitivity of LAD performance to noise scale, especially for Laplace and Cauchy distributions, underscoring the importance of appropriate scale selection for achieving optimal performance.}
+
+\end{document} 

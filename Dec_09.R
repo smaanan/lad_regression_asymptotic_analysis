@@ -124,3 +124,61 @@ N <- 1000
 results_laplace <- combined_results(beta0, beta1, T_values, scale, N, "Laplace")
 results_gaussian <- combined_results(beta0, beta1, T_values, scale, N, "Gaussian")
 results_cauchy <- combined_results(beta0, beta1, T_values, scale, N, "Cauchy")
+
+
+plot_combined_results_all <- function(results_laplace, results_gaussian, results_cauchy) {
+  # Helper function for individual noise type plotting
+  plot_noise_results <- function(results, noise_name) {
+    # Extract individual result components
+    results_model1 <- results$model1
+    results_model2 <- results$model2
+    results_t3_over_2 <- results$t3_over_2
+    
+    # Merge results for easier plotting
+    results_combined <- merge(results_model1, results_model2, by = "T", all = TRUE)
+    
+    # Plot for Model 1 and Model 2
+    plot(results_combined$T, results_combined$Ratio, type = "b", log = "x", col = "blue",
+         lty = 2, pch = 16, xlab = "Sample Size (T)", ylab = "Ratio",
+         main = paste("Ratios for", noise_name), ylim = c(0, max(results_combined[, -1], na.rm = TRUE)))
+    lines(results_combined$T, results_combined$Ratio_Beta0, type = "b", col = "blue", lty = 1, pch = 16)
+    lines(results_combined$T, results_combined$Ratio_Beta1, type = "b", col = "red", lty = 1, pch = 17)
+    
+    legend("topright", legend = c(expression(beta[0]), expression(beta[1])), lty = 1,
+           col = c("blue", "red"), pch = c(16, 17), bty = "n")
+    legend("topright", legend = c("Model 1", "Model 2"),
+           lty = c(2, 1), col = "black", bty = "n", inset = c(0.2, 0))
+    grid()
+    
+    # Plot for T^(3/2) Results
+    matplot(results_t3_over_2$T, results_t3_over_2[, -1], type = "b", log = "x", col = c("blue", "red"),
+            xlab = "Sample Size (T)", ylab = "",
+            main = expression(T^{3/2} * P(group("|", hat(beta)[j] - beta[j], "|") >= T^{-1/4})),
+            lty = 1, pch = 16:17)
+    title(ylab = expression(T^{3/2} * P(group("|", hat(beta)[j] - beta[j], "|") >= T^{-1/4})), line = 2.5)
+    
+    legend("topright", legend = c(expression(beta[0]), expression(beta[1])),
+           col = c("blue", "red"), lty = 1, pch = 16:17, bty = "n")
+    grid()
+  }
+  
+  # Create the combined plot
+  png("combined_experiment_results_all.png", width = 1000, height = 1200, res = 150)
+  
+  # Set up 3x2 layout
+  par(mfrow = c(3, 2), mar = c(5, 5, 4, 2) + 0.1)
+  
+  # Top Row: Laplace Noise
+  plot_noise_results(results_laplace, "Laplace Noise")
+  
+  # Middle Row: Gaussian Noise
+  plot_noise_results(results_gaussian, "Gaussian Noise")
+  
+  # Bottom Row: Cauchy Noise
+  plot_noise_results(results_cauchy, "Cauchy Noise")
+  
+  dev.off()
+}
+
+# Example Usage
+plot_combined_results_all(results_laplace, results_gaussian, results_cauchy)

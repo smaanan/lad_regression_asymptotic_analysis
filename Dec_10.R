@@ -23,20 +23,21 @@ fit_lad_model2 <- function(data) {
 # Parameters
 beta0 <- 2
 beta1 <- 0.5
-max_length <- 10^6 # Fixed trajectory length
-# T_values <- c(1000, 2000, 5000, 10000, 50000, 100000, 500000) # Sample sizes
-T_values <- seq(1000, 500000, by = 1000)
+max_length <- 5*10^6 # Fixed trajectory length
+T_values <- seq(5000, 5*10^6, by = 5000) # Updated range for T values
 scale <- 1
 
 # Generate fixed trajectory of Laplace noise
 set.seed(123)
 fixed_laplace_noise <- generate_laplace_noise(max_length, scale = scale)
 
-# Initialize storage for results
-trajectory_results <- data.frame(T = numeric(), Scaled_Deviation_Beta0 = numeric())
+# Pre-allocate storage for results
+trajectory_results <- data.frame(T = T_values, Scaled_Deviation_Beta0 = numeric(length(T_values)))
 
 # Simulation
-for (T in T_values) {
+for (idx in seq_along(T_values)) {
+  T <- T_values[idx]
+  
   # Generate data for the current sample size using fixed noise
   data <- generate_data_model2(T, beta0, beta1, fixed_laplace_noise)
   
@@ -44,16 +45,15 @@ for (T in T_values) {
   beta_hat <- fit_lad_model2(data)
   
   # Compute the scaled deviation for beta_0
-  scaled_deviation_beta0 <- sqrt(T) * (beta_hat[1] - beta0)
-  
-  # Store the results
-  trajectory_results <- rbind(trajectory_results, 
-                              data.frame(T = T, 
-                                         Scaled_Deviation_Beta0 = scaled_deviation_beta0))
+  trajectory_results$Scaled_Deviation_Beta0[idx] <- sqrt(T) * (beta_hat[1] - beta0)
 }
 
 # Save results to CSV
-write.csv(trajectory_results, "trajectory_scaled_deviation_beta0.csv", row.names = FALSE)
+write.csv(trajectory_results, 
+          paste0("trajectory_scaled_deviation_beta0_", Sys.Date(), ".csv"), 
+          row.names = FALSE)
+
+
 
 par(mar = c(5, 5, 4, 2)) 
 
@@ -62,5 +62,21 @@ plot(trajectory_results$T, trajectory_results$Scaled_Deviation_Beta0, type = "b"
      xlab = "T", 
      ylab = expression(paste(T^"1/2","(",hat(beta)[0](T) - beta[0],")")), 
      main = expression(paste(T^"1/2","(",hat(beta)[0](T) - beta[0],")")),
-     col = "blue", pch = 16, lty = 1)
+     col = "blue", pch = 20, lty = 1)
 abline(h = 0, col = "red", lty = 2)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

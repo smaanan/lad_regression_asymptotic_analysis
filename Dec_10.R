@@ -53,18 +53,21 @@ write.csv(trajectory_results,
           paste0("trajectory_scaled_deviation_beta0_", Sys.Date(), ".csv"), 
           row.names = FALSE)
 
-
+# Save the plot as a PNG file
+png("scaled_deviation_beta0_plot.png", width = 900, height = 600, res = 120)
 
 par(mar = c(5, 5, 4, 2)) 
 
 # Plot the scaled deviations for beta_0
-plot(trajectory_results$T, trajectory_results$Scaled_Deviation_Beta0, type = "b", 
+plot(trajectory_scaled_deviation_beta0$T, trajectory_scaled_deviation_beta0$Scaled_Deviation_Beta0, type = "b", 
      xlab = "T", 
      ylab = expression(paste(T^"1/2","(",hat(beta)[0](T) - beta[0],")")), 
      main = expression(paste(T^"1/2","(",hat(beta)[0](T) - beta[0],")")),
      col = "blue", pch = 20, lty = 1)
 abline(h = 0, col = "red", lty = 2)
 
+# Close the device
+dev.off()
 
 
 

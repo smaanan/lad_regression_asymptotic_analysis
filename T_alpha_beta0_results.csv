@@ -1,0 +1,4 @@
+"Model","Noise_Type","T_alpha"
+"Model1","Laplace",300
+"Model1","Gaussian",200
+"Model1","Cauchy",700

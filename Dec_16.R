@@ -87,7 +87,7 @@ beta1 <- 0.5
 alpha <- 1/4
 scale <- 1
 noise_types <- c("Laplace", "Gaussian", "Cauchy")
-L <- 20000  # Corresponds to max_T
+L <- 50000  # Corresponds to max_T
 N <- 1000   # Number of trajectories
 
 # Precompute sigma^2 using H inverse

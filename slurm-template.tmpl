@@ -1,0 +1,29 @@
+#!/bin/bash
+
+# SLURM job name
+#SBATCH --job-name=<%= job.name %>
+
+# Output and error files
+#SBATCH --output=slurm-%j.out
+#SBATCH --error=slurm-%j.err
+
+# Maximum runtime
+#SBATCH --time=24:00:00
+
+# Number of nodes and tasks per node
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=1
+#SBATCH --cpus-per-task=<%= resources$cpus %>
+
+# Memory per node
+#SBATCH --mem=<%= resources$memory %>G
+
+# Partition to use
+#SBATCH --partition=standard
+
+# Load R module and set R library path
+module load R
+export R_LIBS=/data/$USER/myLibs/R_LIBS
+
+# Run the R script
+Rscript -e "<%= rscript %>"

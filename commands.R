@@ -4,8 +4,7 @@ library(future)
 library(future.apply)
 
 library(future.batchtools)
-# plan(batchtools_slurm, template = "slurm-template.tmpl")
-
+plan(future.batchtools::batchtools_slurm, template = "slurm-template.tmpl")
 
 # Noise generator function
 generate_noise <- function(n, scale = 1, type = "Laplace") {
@@ -59,9 +58,6 @@ find_T_alpha_model2 <- function(alpha, beta0, beta1, scale, noise_type, max_T, N
 compute_percentages_parallel <- function(T_values, beta0, beta1, scale, noise_type, sigma_0, N) {
   satisfied_percentages <- numeric(length(T_values))
   
-  # Initialize progress bar
-  pb <- txtProgressBar(min = 0, max = length(T_values), style = 3)
-  
   for (i in seq_along(T_values)) {
     T <- T_values[i]
     
@@ -74,13 +70,7 @@ compute_percentages_parallel <- function(T_values, beta0, beta1, scale, noise_ty
     }, future.packages = 'quantreg')
     
     satisfied_percentages[i] <- (sum(unlist(satisfied_counts)) / N) * 100
-    
-    # Update progress bar
-    setTxtProgressBar(pb, i)
   }
-  
-  # Close progress bar
-  close(pb)
   
   return(satisfied_percentages)
 }
@@ -98,22 +88,8 @@ N <- 1000   # Number of trajectories
 H_inv_matrix <- H_inv(1)  # For beta0 and beta1
 sigma_0 <- H_inv_matrix[1, 1] / (4 * scale^2)
 
-# Steps to setup future topology
-
-# Step 1: Login to the cluster (this is typically done outside the R script)
-# ssh user@cluster
-
-# Step 2: Set up the SLURM job scheduler
-# Define future plan to use SLURM with a specified template
-plan(future.batchtools::batchtools_slurm, template = "slurm-template.tmpl")
-
-# Step 3: Perform parallel computation
-# Storage for results for Model 2
-percentage_results_model2 <- list()
-T_alpha_results_model2 <- list()
-
-# Outer loop: Process each noise type for Model 2
-for (noise_type in noise_types) {
+# Parallelize the outer loop
+results <- future_lapply(noise_types, function(noise_type) {
   cat(sprintf("Processing noise type: %s (Model 2)\n", noise_type))
   
   # Find T(alpha) for Model 2
@@ -121,22 +97,29 @@ for (noise_type in noise_types) {
   
   if (is.na(T_alpha)) {
     cat(sprintf("No valid T(alpha) found for %s (Model 2).\n", noise_type))
-    next
+    return(NULL)
   }
-  T_alpha_results_model2[[noise_type]] <- T_alpha
+  
   cat(sprintf("T(alpha) for %s (Model 2): %d\n", noise_type, T_alpha))
   
   # Check condition for T in [(1.96 * sqrt(sigma_0))^(-1/2 + alpha), L]
   T_min <- ceiling((1.96 * sqrt(sigma_0))^(-1/2 + alpha))
   T_values <- seq(max(T_min, T_alpha), L, by = 100)
   
-  # Compute satisfied percentages in parallel with progress bar
+  # Compute satisfied percentages in parallel
   satisfied_percentages <- compute_percentages_parallel(T_values, beta0, beta1, scale,
                                                         noise_type, sigma_0, N)
   
-  # Store results for Model 2
-  percentage_results_model2[[noise_type]] <- data.frame(T = T_values, Percentage = satisfied_percentages)
-}
+  # Return results for this noise type
+  list(
+    noise_type = noise_type,
+    T_alpha = T_alpha,
+    percentages = data.frame(T = T_values, Percentage = satisfied_percentages)
+  )
+})
 
-# Stop future plan
+# Stop the future plan
 plan(sequential)
+
+# Organize results
+names(results) <- noise_types

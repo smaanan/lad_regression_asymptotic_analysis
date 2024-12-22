@@ -123,3 +123,10 @@ plan(sequential)
 
 # Organize results
 names(results) <- noise_types
+
+output_dir <- "/home/$USER/Cluster_Files/results"
+dir.create(output_dir, showWarnings = FALSE)
+
+# Save the results
+saveRDS(results, file = file.path(output_dir, "results.rds"))
+

@@ -6,4 +6,4 @@
 #SBATCH --partition=standard
 
 module load R
-Rscript installPackages.R
+Rscript InstallPackages.R

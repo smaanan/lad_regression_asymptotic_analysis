@@ -2,18 +2,9 @@
 library(quantreg)
 library(future)
 library(future.apply)
+
 library(future.batchtools)
-
-# Setup nested future topology
-login <- tweak(cluster, workers = "your-username@login.cluster.url", persistent = TRUE)
-slurm <- tweak(batchtools_slurm, template = "slurm-template.tmpl", resources = list(
-  n_cpu = 20,
-  mem = "32G",
-  queue = "standard",
-  walltime = "06:00:00"
-))
-
-plan(list(login, slurm))
+plan(future.batchtools::batchtools_slurm, template = "slurm-template.tmpl")
 
 # Noise generator function
 generate_noise <- function(n, scale = 1, type = "Laplace") {
@@ -40,6 +31,12 @@ compute_beta0_hat_model2 <- function(data) {
   model <- rq(y ~ t, data = data, tau = 0.5, method = "fn")  # LAD regression
   return(coef(model)[1])  # Extract beta_0
 }
+
+# Compute H inverse for the covariance matrix calculation
+# H_inv <- function(p) {
+#   H <- matrix(1 / (outer(1:(p + 1), 1:(p + 1), +) - 1), nrow = p + 1)
+#   solve(H)
+# }
 
 # Compute H inverse for the covariance matrix calculation
 H_inv <- function(p) {
@@ -101,27 +98,37 @@ sigma_0 <- H_inv_matrix[1, 1] / (4 * scale^2)
 results <- future_lapply(noise_types, function(noise_type) {
   cat(sprintf("Processing noise type: %s (Model 2)\n", noise_type))
   
+  # Find T(alpha) for Model 2
   T_alpha <- find_T_alpha_model2(alpha, beta0, beta1, scale, noise_type, L, N)
+  
   if (is.na(T_alpha)) {
     cat(sprintf("No valid T(alpha) found for %s (Model 2).\n", noise_type))
     return(NULL)
   }
   
   cat(sprintf("T(alpha) for %s (Model 2): %d\n", noise_type, T_alpha))
+  
+  # Check condition for T in [(1.96 * sqrt(sigma_0))^(-1/2 + alpha), L]
   T_min <- ceiling((1.96 * sqrt(sigma_0))^(-1/2 + alpha))
   T_values <- seq(max(T_min, T_alpha), L, by = 100)
   
-  satisfied_percentages <- compute_percentages_parallel(T_values, beta0, beta1, scale, noise_type, sigma_0, N)
+  # Compute satisfied percentages in parallel
+  satisfied_percentages <- compute_percentages_parallel(T_values, beta0, beta1, scale,
+                                                        noise_type, sigma_0, N)
   
+  # Return results for this noise type
   list(
     noise_type = noise_type,
     T_alpha = T_alpha,
     percentages = data.frame(T = T_values, Percentage = satisfied_percentages)
   )
-}, future.packages = c("quantreg"))
+})
 
-# Stop nested plan after execution
+# Stop the future plan
 plan(sequential)
+
+# Organize results
+names(results) <- noise_types
 
 # Organize and save results
 output_dir <- file.path(getwd(), "results")

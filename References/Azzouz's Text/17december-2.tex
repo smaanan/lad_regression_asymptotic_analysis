@@ -1,0 +1,244 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition} 
+\newtheorem{corollary}{Corollary}
+\usepackage[margin=2cm]{geometry}
+\usepackage[round,sort,comma]{natbib}
+\usepackage{graphicx} 
+\usepackage[colorlinks=true,linkcolor=red,citecolor=red,urlcolor=blue]{hyperref}
+\usepackage[title]{appendix}
+\usepackage{setspace}
+\usepackage{booktabs}
+\onehalfspacing
+\title{Asymptotic normality in LAD polynomial regression and Hilbert matrices}
+\author{Sa\"{i}d Maanan \and Azzouz Dermoune \and Ahmed El Ghini}
+\date{\today}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+This paper investigates asymptotic normality in least absolute deviation (LAD) regression for linear models with polynomial regressors. Assuming i.i.d. errors, we show a multiscale asymptotic normality with the asymptotic precision matrix proportional to Hilbert matrices. The coefficient of proportionality depends on the asymptotic variance of the sample median 
+from random samples from the distribution of the noise and the covariance function of the sign of the noise. We also analyse by simulations the speed of convergence in probability and almost surely to the true parameters.    
+
+\end{abstract}
+
+\section{Introduction}
+\label{section_one}
+Least absolute deviation (LAD) estimation is widely employed in time series modeling and other statistical applications due to its robustness against outliers, compared to classical least squares (LS) estimation see Robust Regression in R
+An Appendix to An R Companion to Applied Regression, third edition
+John Fox and Sanford Weisberg, Least Absolute Deviation Estimation of
+Linear Econometric Models : A Literature Review
+M DasGupta
+SK Mishra
+Dept. of Economics
+NEHU, Shillong, India. To see the robustness of LAD against the havy tailed noise, compared to classical least squares (LS) estimation consider the simple model \(y_t=\beta+e_t, t=1, ..., T\) 
+with \(e\) has Cauchy distribution. LAD estimator \(y_{1/2}\) of \(\beta\) equals the median of the observations 
+\(y_t, t=1,..., T\), and LS estimator equals the empirical mean \(\frac{\sum_{t=1}^Ty_t}{T}\). 
+It's known that \(y_{1/2}\) satistifies the asymptotic normality see 
+Stigler, Stephen M. (1973), "Laplace, Fisher, and the Discovery of
+the Concept of Sufficiency," Biometrika, 60, 43!}--445, but clearly 
+\(\frac{\sum_{t=1}^Ty_t}{T}\) does not satisfy neither the asymptotic normality nor the convergence 
+in probability. In fact it's known that the convergences in probability and almost sur of the sum 
+of independent variables are equivalent, and clearly the empirical mean of the Cauchy noise does not converges almost surely.  
+
+
+Gilbert Bassett Jr. and Roger Koenker
+\cite{Bassett1978} have considered the familiar problem of estimating 
+the \(p\)-dimensional parameter vector \(\beta\) using LAD in the linear model 
+\[
+y_t = x_t'\beta + e_t, \quad t = 1, \hdots, T,
+\]
+where \(x_t'=(x_{t1}, ...,x_{tp}\) is a \(p+1\)-dimensional arrow of regressors, \(y_t\) is the response variable, and \(e_t\) is noise, 
+by minimizing the objective function:
+\[
+g(\beta) = \sum_{t=1}^T |y_t - x_t'\beta|.
+\]
+When the noise \(e_t\) is i.i.d. with a cumulative distribution function \(F\) having zero median, and a density function \(f\) positive and continuous at zero, LAD estimators exhibit desirable asymptotic properties. If \(\frac{1}{T} \sum_{t=1}^T x_t x_t' \to P\) with \(P\) is positive definite, \cite{Bassett1978} demonstrated that:
+\[
+\sqrt{T}(\hat{\beta} - \beta) \to N(0, \omega^2 P^{-1}),
+\]
+where \(\omega^2 = \frac{1}{4f^2(0)}\) is the asymptotic variance of the sample median from random samples of distribution \(F\). Later, Pollard \cite{Pollard1991} showed 
+under the condition
+\[
+\max_{t \leq T} \|[\sum_{t=1}^T x_t x_t']^{-1/2}x_t\| \to 0 \quad \text{as } T \to \infty,
+\]
+that
+\[
+2f(0)[\sum_{t=1}^T x_t x_t']^{1/2}(\hat{\beta} - \beta) \to N(0, I_{p+1}),
+\]
+where \(I_{p+1}\) is the identity matrix of dimension \((p+1)\times (p+1)\). Observe that if 
+\(\frac{\sum_{t=1}^T x_t x_t'}{T}\to P\) with \(P\) is positive definite, then 
+\[
+\lim_{T\to +\infty} 2f(0)[\frac{\sum_{t=1}^T x_t x_t'}{T}]^{1/2}\sqrt{T}(\hat{\beta} - \beta)=
+\lim_{T\to +\infty} 2f(0)Q^{1/2}\sqrt{T}(\hat{\beta} - \beta)=N(0,I_{p+1}),
+\] 
+and we find again \[
+\sqrt{T}(\hat{\beta} - \beta) \to N(0, \omega^2 P^{-1}).
+\]
+Later By Richard A. Davis1 and Rongning Wu \cite{Davis2012} extended these results to the ARMA model. 
+
+Our work consider the multisacle asymptotic normality for (LAD) regression for the polynomial 
+regressors. We also analyse by simulations the speed of convergence in probability and almost surely to the true parameters.  
+
+\section{Multiscale asymptotic normality for (LAD) regression in linear models with polynomial regressors} 
+\begin{proposition} If \[
+\max_{t \leq T} \|[\sum_{t=1}^T x_t x_t']^{-1/2}x_t\| \to 0 \quad \text{as } T \to \infty,
+\]
+and 
+\[diag((\sum_{t=1}^Tx_{t1}^2)^{-1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{-1/2})
+[\sum_{t=1}^T x_t x_t']diag((\sum_{t=1}^Tx_{t1}^2)^{-1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{-1/2})\]
+converges to a positive definite matrix \(Q\)
+then
+\[
+diag((\sum_{t=1}^Tx_{t1}^2)^{1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{1/2})(\hat{\beta} - \beta) \to N(0, \omega^2 Q^{-1}).
+\] 
+\end{proposition} 
+\begin{proof} 
+From \cite{Pollard1991} we have 
+ \[
+\lim_{T\to +\infty} 2f(0)[\sum_{t=1}^T x_t x_t']^{1/2}diag((\sum_{t=1}^Tx_{t1}^2)^{-1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{-1/2})diag((\sum_{t=1}^Tx_{t1}^2)^{1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{1/2})(\hat{\beta} - \beta)\]
+equals 
+\[
+\lim_{T\to +\infty} 2f(0)Q^{1/2}diag((\sum_{t=1}^Tx_{t1}^2)^{1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{1/2})(\hat{\beta} - \beta)=N(0,I_{p+1}),
+\] 
+which achieves the proof.
+\end{proof} 
+\begin{corollary} If 
+\[\max_{t \leq T} \|[\sum_{t=1}^T x_t x_t']^{-1/2}x_t\| \to 0 \quad \text{as } T \to \infty,
+\]
+and \[\frac{\sum_{t=1}^T x_{ti}x_{tj}}{(\sum_{t=1}^Tx_{ti}^2)^{1/2}(\sum_{t=1}^Tx_{tj}^2)^{1/2}}\to Q[i,j]\] as \(T\to +\infty\), then  
+\[
+diag((\sum_{t=1}^Tx_{t1}^2)^{1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{1/2})(\hat{\beta} - \beta) \to N(0, \omega^2 Q^{-1}).
+\] 
+\end{corollary} 
+\begin{proof} 
+Observe that the matrix 
+\[diag((\sum_{t=1}^Tx_{t1}^2)^{-1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{-1/2})[\sum_{t=1}^T x_t x_t']diag((\sum_{t=1}^Tx_{t1}^2)^{-1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{-1/2})\]
+equals 
+\[[
+\frac{\sum_{t=1}^T x_{ti}x_{tj}}{(\sum_{t=1}^Tx_{ti}^2)^{1/2}(\sum_{t=1}^Tx_{tj}^2)^{1/2}},i,j=1,...,p+1]\]
+and then it 
+converges to \(Q\) if and only if \[\frac{\sum_{t=1}^T x_{ti}x_{tj}}{(\sum_{t=1}^Tx_{ti}^2)^{1/2}(\sum_{t=1}^Tx_{tj}^2)^{1/2}}\to Q[i,j]\] as \(T\to +\infty\). 
+\end{proof} 
+From the latter corollary we derive easily the following result. 
+\begin{corollary} If 
+\[\max_{t \leq T} \|[\sum_{t=1}^T x_t x_t']^{-1/2}x_t\| \to 0 \quad \text{as } T \to \infty,
+\]
+and \[\frac{\sum_{t=1}^T x_{ti}x_{tj}}{s(T,i,j)}\to H[i,j]\] as \(T\to +\infty\), with \(s(T), H\) 
+are some symmetric matrices and \(H\) is positive definite, 
+then  
+\[
+diag(s^{1/2}(T,1,1),\hdots,s^{1/2}(T,p+1,p+1)(\hat{\beta} - \beta) \to N(0, \omega^2 H^{-1}).
+\] 
+\end{corollary} 
+ 
+In the polynomials case \(x_{ti}=t^{i-1}\) with \(i=1,...,p+1\) we are going to show that the latter corollary works. 
+
+\begin{theorem}
+\label{thm:main}
+Assume that \(e_t\) are i.i.d. with cumulative distribution function \(F\), zero median, and density function \(f\) positive and continuous at zero. Then
+the latter corollary works with \(s(T,i,j)=T^{i+j-1}, i,j=1,\hdots, p+1\) and \(H=H_{p+1}\) is 
+is the \((p+1) \times (p+1)\) Hilbert matrix with elements \(H_{p+1}[i,j] = \frac{1}{i+j-1}\), and 
+\[
+\left(T^{1/2} (\hat{\beta}_0 - \beta_0), \, T^{3/2} (\hat{\beta}_1 - \beta_1), \, \dots, \, T^{p + 1/2} (\hat{\beta}_p - \beta_p)\right) \to N(0, H_{p+1}^{-1}/4f^2(0)).
+\]
+\end{theorem}
+
+\begin{proof}
+We have \(\sum_{t=1}^Tx_{ti}x_{tj}=\sum_{t=1}^Tt^{i+j-2}\). 
+Note that:
+\[
+\sum_{t=1}^T\frac{1}{T} (\frac{t}{T})^{k-1} = \frac{1}{k} + O(\frac{1}{T}),
+\]
+based on the speed of convergence for Riemann sums. 
+In the one hand from the approximation \(\tilde{H}[i,j]=\sum_{t=1}^Tt^{i+j-2}=\frac{T^{i+j-1}}{i+j-1}+O(T^{i+j-2}), i,j=1,\hdots, p+1\), and using the notations of Corollary 2, we have 
+\(s(T,i,j)=T^{i+j-1}\), and \(H[i,j]=\frac{1}{i+j-1}\). 
+In the other hand we show easily that \[
+\text{diag}(T^{-1/2}, \dots, T^{-(p+1/2)}) \tilde{H} \, \text{diag}(T^{-1/2}, \dots, T^{-(p+1/2)}) \to H + O(1/T).
+\]
+From that we derive that Pollard's condition:
+\[
+\max_{t=1, \dots, T} \|x_t' \tilde{H}^{-1} x_t\| \to 0 \quad \text{as } T \to \infty,
+\]
+is satisfied.
+We conclude that:
+\[
+\text{diag}(T^{1/2}, \dots, T^{p+1/2}) (\hat{\beta} - \beta) \to N(0, H^{-1}/4f^2(0)).
+\]
+\end{proof}
+
+
+\section{Multiscale central limite theorem and the speed of convergence in probability and almost surely } 
+\label{section_bias_variance_lad}
+To avoid burdening the presentation, we only consider the case \(p=1\). 
+Our result 
+\[
+\text{diag}(T^{1/2},T^{3/2})(\hat{\beta} - \beta) \to N(0, H^{-1}/4f^2(0))
+\]
+implies that \(\sup_{c\geq 0}|P(|\hat{\beta}_{0}-\beta_{0}|\geq c)-P(|N(0, H^{-1}[1,1]/4f^2(0))|\geq T^{1/2}c)|\to 0\) and \(\sup_{c\geq 0}|P(|\hat{\beta}_{1}-\beta_{1}|\geq c)-P(|N(0, H^{-1}[2,2]/4f^2(0))|\geq T^{3/2}c)|\to 0\) as \(T\to +\infty\). It's known that for large \(x\) that \(P(|N(0,1)|\geq x)\) is equivalent to \(\frac{2\exp(-\frac{x^2}{2})}{x\sqrt{2\pi}}\) which was first established by Gordon (1941).
+From that we have for large \(T\) that \(P(|\hat{\beta}_{0}-\beta_{0}|\geq c)\approx 2\frac{\exp(-\frac{Tc^2}{2\sigma_0^2})}{\frac{T^{1/2}c}{\sigma_0}\sqrt{2\pi}}\) and 
+\(P(|\hat{\beta}_{1}-\beta_{1}|\geq c)\approx 2\frac{\exp(-\frac{T^3c^2}{2\sigma_1^2})}{\frac{T^{3/2}c}{\sigma_1}\sqrt{2\pi}}\) with \(\sigma_0^2=H^{-1}[1,1]/4f^2(0),\sigma_1^2=H^{-1}[2,2]/4f^2(0)\). 
+The latter results tells us that the convergence in probability of \(\hat{\beta}_{1}\to \beta_{1}\) 
+is quicker than the convergence of \(\hat{\beta}_{0}\to \beta_{0}\). 
+
+Moreover, from the convergences \(T^{1/2}(\hat{\beta}_{0}-\beta_{0})\to N(0,\sigma_0^2)\),
+\(T^{3/2}(\hat{\beta}_{1}-\beta_{1})\to N(0,\sigma_1^2)\),
+we have  
+\(T^{-\gamma+1/2}(\hat{\beta}_{0}-\beta_{0})\to 0\)
+\(T^{-\gamma+3/2}(\hat{\beta}_{1}-\beta_{1})\to 0\)
+ in probability for all \(\gamma >0\). We are going to analyse by simulations the evenents
+ \([|\hat{\beta}_{0}-\beta_{0}|<T^{\gamma-\frac{1}{2}}]\) with \(\gamma\in (0,1/2)\), and 
+ \([|\hat{\beta}_{1}-\beta_{1}|<T^{\gamma-\frac{3}{2}}]\) with \(\gamma\in (0,3/2)\). 
+ 
+\subsection{Speed of convergence from simulations}
+The following experiments investigate the behavior of the LAD estimators under two models, considering three types of noise: Laplace, Gaussian, and Cauchy.\\
+The first model, \( y_t = \beta_0 + e_t \), assumes that the observations consist of a constant \( \beta_0 \) perturbed by noise \( e_t \), which is distributed according to one of the three noise types. 
+
+Let \(\alpha\in (0,1/2)\). 1) For each \(T\) we generate \(N\) independent trajectories \(e_t^i(T), t=1,\hdots, T\) of the noise with \(i=1,\hdots, N\). 
+Here the trajectories \(e_t^i(T), t=1,\hdots, T\) and \(e_t^i(T+1), t=1,\hdots, T+1\) are independent for all \(i=1,\hdots, N\) and for all \(T\). 
+For each trajectory \(i\), we calculate the estimator 
+\(\hat{\beta}_0^i(T)\)
+using the observations \( y_t^i = \beta_0 + e_t^i, t=1,\hdots, T\), and we 
+find \(T(\alpha)\) which satisfies \(|\hat{\beta}_0^i(T)-\beta_{0}|<T^{-\alpha}\) for all \(T\geq T(\alpha)\)
+and for all \(i\).  
+
+\textcolor{red}{Put here your results for T=? (your first time), ...., T=L (your last time) and find \(T(\alpha)\) which satisfies \(|\hat{\beta}_0^i(T)-\beta_{0}|<T^{-\alpha}\) for all \(T\geq T(\alpha)\)}.  
+
+2) For each fixed trajectory \(e_t^i, t=1,\hdots, L\) and for each \(T=?, ...., L\) we calculate the estimator 
+\(\hat{\beta}_0^i(T)\)
+using the observations \( y_t^i = \beta_0 + e_t^i, t=1,\hdots, T\), and we 
+find \(T(\alpha)\) which satisfies \(|\hat{\beta}_0^i(T)-\beta_{0}|<T^{-\alpha}\) for all \(T\geq T(\alpha)\)
+and for all \(i\). Here the noise \(e_t^i\) depends only on \(L\) for all \(t=1, \hdots, L\). 
+
+\textcolor{red}{find \(T(\alpha)\) which satisfies \(|\hat{\beta}_0^i(T)-\beta_{0}|<T^{-\alpha}\) for all \(T\geq T(\alpha)\)}.
+
+
+\textcolor{red}{Do the same work for the second model \( y_t = \beta_0 +\beta_1+ e_t \).} 
+ 
+\subsection{Theoritical asymptotic normality and simulations} 
+In the one hand we showed that for all \(\alpha \in (0,1/2)\) there exists \(T(alpha)\) which satisfies 
+\(|\hat{\beta}_0(T)-\beta_{0}|<T^{-\alpha}\) for \(T\geq T(\alpha)\). In the other from the asymptotic normality  we have 
+\(P(\(|\hat{\beta}_0-\beta_0|\leq (1.96\sigma_0)T^{-1/2})\to P(|N(0,\sigma_0^2)\leq 1.96\sigma_0)=0.95\).
+We propose to analyse the gap between  \(P(\(T^{1/2}(\hat{\beta}_0-\beta_0)\leq 1.96\sigma_0)\) 
+for fixe \(T\) and the asymptotic percentage 0.95. 
+
+We showed from simulations that for each \(\alpha\in (0,1/2)\) there exists \(T(\alpha)\) such that 
+ \(|\hat{\beta}_0(T)-\beta_0|<T^{-\alpha)\) for all \(T\geq T(\alpha))\).  
+ If \((1.96\sigma_0)T^{-1/2}\geq T^{-\alpha}\) and \(T\geq T(\alpha)\), then empirical probability
+ \(P(\(|\hat{\beta}_0-\beta_0|\leq (1.96\sigma_0)T^{-1/2})=1\). 
+
+\textcolor{red}{Put here the list of \(\alpha\in (0,1/2)\) such that  
+\((1.96\sigma_0)T^{-1/2}\geq T^{-\alpha}\) and \(T\geq T(\alpha)\). This equivalent to say that 
+T(\alpha)\leq T\leq (1.96 \sigma_0)^{1/(1/2-\alpha)}.}  
+
+If \( T\geq (1.96 \sigma_0)^{1/(1/2-\alpha)}\), plot the empirical probabilities 
+\(P(\(|\hat{\beta}_0-\beta_0|\leq (1.96\sigma_0)T^{-1/2})\). 
+
+Do the same work for the second model.  
+  
+
+
+
+\end{document} 

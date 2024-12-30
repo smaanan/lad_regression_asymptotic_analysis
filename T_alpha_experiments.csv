@@ -1,0 +1,13 @@
+"Model","Experiment","Noise_Type","T_alpha"
+"Model1","Experiment1","Laplace",400
+"Model1","Experiment2","Laplace",100
+"Model2","Experiment1","Laplace",1500
+"Model2","Experiment2","Laplace",100
+"Model1","Experiment1","Gaussian",400
+"Model1","Experiment2","Gaussian",100
+"Model2","Experiment1","Gaussian",3300
+"Model2","Experiment2","Gaussian",100
+"Model1","Experiment1","Cauchy",600
+"Model1","Experiment2","Cauchy",100
+"Model2","Experiment1","Cauchy",8600
+"Model2","Experiment2","Cauchy",100

@@ -1,0 +1,321 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition} 
+\newtheorem{corollary}{Corollary}
+\usepackage[margin=2cm]{geometry}
+\usepackage[round,sort,comma]{natbib}
+\usepackage{graphicx} 
+\usepackage[colorlinks=true,linkcolor=red,citecolor=red,urlcolor=blue]{hyperref}
+\usepackage[title]{appendix}
+\usepackage{setspace}
+\usepackage{booktabs}
+\onehalfspacing
+\title{Asymptotic normality in LAD polynomial regression and Hilbert matrices}
+\author{Sa\"{i}d Maanan \and Azzouz Dermoune \and Ahmed El Ghini}
+\date{\today}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+This paper investigates asymptotic normality in least absolute deviation (LAD) regression for linear models with polynomial regressors. Assuming i.i.d. errors, we show a multiscale asymptotic normality with the asymptotic precision matrix proportional to Hilbert matrices. The coefficient of proportionality depends on the asymptotic variance of the sample median 
+from random samples from the distribution of the noise. We also analyze by simulations the speed of convergence in probability and almost surely to the true parameters.    
+
+\end{abstract}
+
+\section{Introduction}
+\label{section_one}
+Least absolute deviation (LAD) estimation is widely employed in time series modeling and other statistical applications, due to its robustness against outliers compared to classical least squares (LS) estimation \citep{Fox2018,Dasgupta2004}. To see the robustness of LAD against the heavy tailed noise compared to classical least squares (LS) estimation, consider the simple model \(y_t=\beta+e_t, t=1, ..., T\) 
+where \(e_t\) has a Cauchy distribution. LAD estimator \(y_{1/2}\) of \(\beta\) equals the median of the observations 
+\(y_t, t=1,..., T\), and LS estimator equals the empirical mean \(\frac{\sum_{t=1}^Ty_t}{T}\). 
+It's known that \(y_{1/2}\) satisfies the asymptotic normality \citep{Stigler1973}, but clearly 
+\(\frac{\sum_{t=1}^Ty_t}{T}\) does not satisfy neither the asymptotic normality nor the convergence 
+in probability. In fact it's known that the convergences in probability and almost sure of the sum 
+of independent variables are equivalent, and clearly the empirical mean of the Cauchy noise does not converge almost surely.  
+
+
+\cite{Bassett1978} have considered the familiar problem of estimating 
+the \(p\)-dimensional parameter vector \(\beta\) using LAD in the linear model 
+\[
+y_t = x_t'\beta + e_t, \quad t = 1, \hdots, T,
+\]
+where \(x_t'=(x_{t0}, ...,x_{tp})\) is a \(p+1\)-dimensional arrow of regressors, \(y_t\) is the response variable, and \(e_t\) is noise, 
+by minimizing the objective function:
+\[
+g(\beta) = \sum_{t=1}^T |y_t - x_t'\beta|.
+\]
+When the noise \((e_t)\) is i.i.d. with a cumulative distribution function \(F\) having zero median, and a density function \(f\) positive and continuous at zero, LAD estimators exhibit desirable asymptotic properties. If \(\frac{1}{T} \sum_{t=1}^T x_t x_t' \to P\) with \(P\) is positive definite, \cite{Bassett1978} demonstrated that:
+\[
+\sqrt{T}(\hat{\beta} - \beta) \to N(0, \omega^2 P^{-1}),
+\]
+where \(\omega^2 = \frac{1}{4f^2(0)}\) is the asymptotic variance of the sample median from random samples of distribution \(F\). Later, \cite{Pollard1991} showed 
+under the condition
+\[
+\max_{t \leq T} \|[\sum_{t=1}^T x_t x_t']^{-1/2}x_t\| \to 0 \quad \text{as } T \to \infty,
+\]
+that
+\[
+2f(0)[\sum_{t=1}^T x_t x_t']^{1/2}(\hat{\beta} - \beta) \to N(0, I_{p+1}),
+\]
+where \(I_{p+1}\) is the identity matrix of dimension \((p+1)\times (p+1)\). Observe that if 
+\(\frac{\sum_{t=1}^T x_t x_t'}{T}\to P\) with \(P\) is positive definite, then 
+\[
+\lim_{T\to +\infty} 2f(0)[\frac{\sum_{t=1}^T x_t x_t'}{T}]^{1/2}\sqrt{T}(\hat{\beta} - \beta)=
+\lim_{T\to +\infty} 2f(0)Q^{1/2}\sqrt{T}(\hat{\beta} - \beta)=N(0,I_{p+1}),
+\] 
+and we find again \[
+\sqrt{T}(\hat{\beta} - \beta) \to N(0, \omega^2 P^{-1}).
+\]
+Later \cite{Davis2012} extended these results to the ARMA model. 
+
+Our work consider the multisacle asymptotic normality for (LAD) regression for the polynomial 
+regressors. We also analyze by simulations the speed of convergence in probability and almost surely to the true parameters.  
+
+\section{Multiscale asymptotic normality for LAD regression in linear models with polynomial regressors} 
+\begin{proposition} If \[
+\max_{t \leq T} \|[\sum_{t=1}^T x_t x_t']^{-1/2}x_t\| \to 0 \quad \text{as } T \to \infty,
+\]
+and 
+\[diag((\sum_{t=1}^Tx_{t0}^2)^{-1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{-1/2})
+[\sum_{t=1}^T x_t x_t']diag((\sum_{t=1}^Tx_{t1}^2)^{-1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{-1/2})\]
+converges to a positive definite matrix \(Q\)
+then
+\[
+diag((\sum_{t=1}^Tx_{t0}^2)^{1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{1/2})(\hat{\beta} - \beta) \to N(0, \omega^2 Q^{-1}).
+\] 
+\end{proposition} 
+\begin{proof} 
+From \cite{Pollard1991} we have 
+ \[
+\lim_{T\to +\infty} 2f(0)[\sum_{t=1}^T x_t x_t']^{1/2}diag((\sum_{t=1}^Tx_{t0}^2)^{-1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{-1/2})diag((\sum_{t=1}^Tx_{t0}^2)^{1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{1/2})(\hat{\beta} - \beta)\]
+equals 
+\[
+\lim_{T\to +\infty} 2f(0)Q^{1/2}diag((\sum_{t=1}^Tx_{t0}^2)^{1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{1/2})(\hat{\beta} - \beta)=N(0,I_{p+1}),
+\] 
+which achieves the proof.
+\end{proof} 
+\begin{corollary} If 
+\[\max_{t \leq T} \|[\sum_{t=1}^T x_t x_t']^{-1/2}x_t\| \to 0 \quad \text{as } T \to \infty,
+\]
+and for all \(i,j=0, \hdots, p\), \[\frac{\sum_{t=1}^T x_{ti}x_{tj}}{(\sum_{t=1}^Tx_{ti}^2)^{1/2}(\sum_{t=1}^Tx_{tj}^2)^{1/2}}\to Q[i,j]\] as \(T\to +\infty\), then  
+\[
+diag((\sum_{t=1}^Tx_{t0}^2)^{1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{1/2})(\hat{\beta} - \beta) \to N(0, \omega^2 Q^{-1}).
+\] 
+\end{corollary} 
+\begin{proof} 
+Observe that the matrix 
+\[diag((\sum_{t=1}^Tx_{t0}^2)^{-1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{-1/2})[\sum_{t=1}^T x_t x_t']diag((\sum_{t=1}^Tx_{t0}^2)^{-1/2},\hdots,(\sum_{t=1}^Tx_{tp}^2)^{-1/2})\]
+equals 
+\[[
+\frac{\sum_{t=1}^T x_{ti}x_{tj}}{(\sum_{t=1}^Tx_{ti}^2)^{1/2}(\sum_{t=1}^Tx_{tj}^2)^{1/2}},i,j=0,...,p]\]
+and then it 
+converges to \(Q\) if and only if \[\frac{\sum_{t=1}^T x_{ti}x_{tj}}{(\sum_{t=1}^Tx_{ti}^2)^{1/2}(\sum_{t=1}^Tx_{tj}^2)^{1/2}}\to Q[i,j]\] as \(T\to +\infty\). 
+\end{proof} 
+From the latter corollary we derive easily the following result. 
+\begin{corollary} If 
+\[\max_{t \leq T} \|[\sum_{t=1}^T x_t x_t']^{-1/2}x_t\| \to 0 \quad \text{as } T \to \infty,
+\]
+and \[\frac{\sum_{t=1}^T x_{ti}x_{tj}}{s(T,i,j)}\to H[i,j]\] as \(T\to +\infty\), with \(s(T), H\) 
+are some symmetric matrices and \(H\) is positive definite, 
+then  
+\[
+diag(s^{1/2}(T,1,1),\hdots,s^{1/2}(T,p+1,p+1)(\hat{\beta} - \beta) \to N(0, \omega^2 H^{-1}).
+\] 
+\end{corollary} 
+ 
+In the polynomials case \(x_{ti}=t^{i}\) with \(i=0,...,p\) we are going to show that the latter corollary works. 
+
+\begin{theorem}
+\label{thm:main}
+Assume that \((e_t)\) are i.i.d. with cumulative distribution function \(F\), zero median, and density function \(f\) positive and continuous at zero. Then
+the latter corollary works with \(s(T,i,j)=T^{i+j-1}, i,j=1,\hdots, p+1\) and \(H=H_{p+1}\) is 
+is the \((p+1) \times (p+1)\) Hilbert matrix with elements \(H_{p+1}[i,j] = \frac{1}{i+j-1}\), and 
+\[
+\left(T^{1/2} (\hat{\beta}_0 - \beta_0), \, T^{3/2} (\hat{\beta}_1 - \beta_1), \, \dots, \, T^{p + 1/2} (\hat{\beta}_p - \beta_p)\right) \to N(0, H_{p+1}^{-1}/4f^2(0)).
+\]
+\end{theorem}
+
+\begin{proof}
+We have \(\sum_{t=1}^Tx_{ti}x_{tj}=\sum_{t=1}^Tt^{i+j}\) with \(i,j=0,\hdots, p\). 
+Note that:
+\[
+\sum_{t=1}^T\frac{1}{T} (\frac{t}{T})^{k-1} = \frac{1}{k} + O(\frac{1}{T}),
+\]
+based on the speed of convergence for Riemann sums. 
+In the one hand from the approximation \(\tilde{H}[i,j]=\sum_{t=1}^Tt^{i+j-2}=\frac{T^{i+j-1}}{i+j-1}+O(T^{i+j-2}), i,j=1,\hdots, p+1\), and using the notations of Corollary 2, we have 
+\(s(T,i,j)=T^{i+j-1}\), and \(H[i,j]=\frac{1}{i+j-1}\). 
+In the other hand we show easily that \[
+\text{diag}(T^{-1/2}, \dots, T^{-(p+1/2)}) \tilde{H} \, \text{diag}(T^{-1/2}, \dots, T^{-(p+1/2)}) \to H + O(1/T).
+\]
+From that we derive that Pollard's condition:
+\[
+\max_{t=1, \dots, T} \|x_t' \tilde{H}^{-1} x_t\| \to 0 \quad \text{as } T \to \infty,
+\]
+is satisfied.
+We conclude that:
+\[
+\text{diag}(T^{1/2}, \dots, T^{p+1/2}) (\hat{\beta} - \beta) \to N(0, H^{-1}/4f^2(0)).
+\]
+\end{proof}
+
+
+\section{Multiscale central limit theorem and the speed of convergence in probability and almost surely} 
+\label{section_bias_variance_lad}
+To avoid burdening the presentation, we only consider the case \(p=1\). 
+Our result 
+\[
+\text{diag}(T^{1/2},T^{3/2})(\hat{\beta} - \beta) \to N(0, H^{-1}/4f^2(0))
+\]
+implies that \(\sup_{c\geq 0}|P(|\hat{\beta}_{0}-\beta_{0}|\geq c)-P(|N(0, H^{-1}[1,1]/4f^2(0))|\geq T^{1/2}c)|\to 0\) and \(\sup_{c\geq 0}|P(|\hat{\beta}_{1}-\beta_{1}|\geq c)-P(|N(0, H^{-1}[2,2]/4f^2(0))|\geq T^{3/2}c)|\to 0\) as \(T\to +\infty\). It's known that for large \(x\) that \(P(|N(0,1)|\geq x)\) is equivalent to \(\frac{2\exp(-\frac{x^2}{2})}{x\sqrt{2\pi}}\) which was first established by \cite{Gordon1941}.
+From that we have for large \(T\) that \(P(|\hat{\beta}_{0}-\beta_{0}|\geq c)\approx 2\frac{\exp(-\frac{Tc^2}{2\sigma_0^2})}{\frac{T^{1/2}c}{\sigma_0}\sqrt{2\pi}}\) and 
+\(P(|\hat{\beta}_{1}-\beta_{1}|\geq c)\approx 2\frac{\exp(-\frac{T^3c^2}{2\sigma_1^2})}{\frac{T^{3/2}c}{\sigma_1}\sqrt{2\pi}}\) with \(\sigma_0^2=H^{-1}[1,1]/4f^2(0),\sigma_1^2=H^{-1}[2,2]/4f^2(0)\). 
+The latter results tells us that the convergence in probability of \(\hat{\beta}_{1}\to \beta_{1}\) 
+is quicker than the convergence of \(\hat{\beta}_{0}\to \beta_{0}\). 
+
+Moreover, from the convergences \(T^{1/2}(\hat{\beta}_{0}-\beta_{0})\to N(0,\sigma_0^2)\),
+\(T^{3/2}(\hat{\beta}_{1}-\beta_{1})\to N(0,\sigma_1^2)\),
+we have  
+\(T^{-\gamma+1/2}(\hat{\beta}_{0}-\beta_{0})\to 0\),\,
+\(T^{-\gamma+3/2}(\hat{\beta}_{1}-\beta_{1})\to 0\)
+ in probability for all \(\gamma >0\). We are going to analyze by simulations the events
+ \([|\hat{\beta}_{0}-\beta_{0}|<T^{\gamma-\frac{1}{2}}]\) with \(\gamma\in (0,1/2)\), and 
+ \([|\hat{\beta}_{1}-\beta_{1}|<T^{\gamma-\frac{3}{2}}]\) with \(\gamma\in (0,3/2)\). 
+ 
+{\color{blue} 
+\subsection{Pathwise speed of convergence from simulations}
+The following experiments investigate the behavior of the LAD estimators under two models, considering three types of noise: Laplace, Gaussian, and Cauchy. The simulations ensure variability by generating independent noise trajectories without using a fixed seed, guaranteeing randomness across iterations and sample sizes. The first model, \( y_t = \beta_0 + e_t \), assumes that the observations consist of a constant \( \beta_0 \) perturbed by noise \( e_t \), which is distributed according to one of the three noise types. We recall for this model that \(\sqrt{T}(\hat{\beta}_0-\beta_0)\to N(0,\frac{1}{4f^2(0)})\),   
+and \( f(0) \) is the density of the noise at zero. 
+
+Let \(\alpha\in (0,1/2)\). To assess the convergence properties of the LAD estimator \( \hat{\beta}_0 \), we conducted two types of experiments:
+\paragraph{Experiment 1: Independent Noise Trajectories.} 
+For each \(T\), \(N = 1000\) independent noise trajectories \(e_t^i(T), t=1,\hdots, T\) were generated, with \(i=1,\hdots, N\). The trajectories \(e_t^i(T), t=1,\hdots, T, i=1, \hdots, N\) and 
+\(e_t^i(T+1), t=1,\hdots, T+1, i=1,\hdots, N\) were independent for all \(T\). For each trajectory \(i\), the LAD estimator \( \hat{\beta}_0^i(T) \) was calculated using the observations \( y_t^i = \beta_0 + e_t^i, t=1,\hdots, T \). We are looking for the first sample size 
+\( T(\alpha) \), such that \( |\hat{\beta}_0^i(T) - \beta_0| < T^{-\alpha} \) for all \( T \geq T(\alpha) \) across all \( i \).\\
+For the model \( y_t = \beta_0 + e_t \), we set \( \beta_0 = 2 \) and \( \alpha = \frac{1}{4} \), and conducted experiments for Laplace, Gaussian, and Cauchy noise. The results showed that \( T(\alpha) = 300 \) for Laplace noise, \( T(\alpha) = 500 \) for Gaussian noise, and \( T(\alpha) = 900 \) for Cauchy noise. This difference highlights the increased sample size required to achieve convergence under heavier-tailed distributions like the Cauchy.
+\paragraph{Experiment 2: Fixed Noise Trajectory.}
+In the second experiment, a single fixed noise trajectory \( e_t^i, t=1,\hdots, L \) was generated for a maximum sample size \( L \). The LAD estimator \( \hat{\beta}_0^i(T) \) was calculated for each \( T \) from 100 to \( L \), using the same fixed trajectory. 
+The results showed significantly faster convergence compared to Experiment 1, with \( T(\alpha) = 100 \) for all noise types: Laplace, Gaussian, and Cauchy. The fixed noise trajectory reduced variability across trajectories, enabling the LAD estimator to satisfy the convergence condition with much smaller sample sizes.
+\paragraph{Extension to Model \( y_t = \beta_0 + \beta_1 t + e_t \).}
+We extended the analysis to the model \( y_t = \beta_0 + \beta_1 t + e_t \), where \( \beta_0 = 2 \), \( \beta_1 = 1 \), and \( \alpha = \frac{1}{4} \). The experiments were conducted similarly to those for the first model.\\
+For Experiment 1, \( T(\alpha) \) values were substantially larger due to the increased complexity of the model. Specifically, \( T(\alpha) \) was found to be \( 1300 \), \( 3500 \), and \( 8600 \) for Laplace, Gaussian, and Cauchy noise, respectively. 
+Conversely, in Experiment 2, \( T(\alpha) \) was \( 200 \) for Laplace noise, \( 100 \) for Gaussian noise, and \( 600 \) for Cauchy noise. These findings demonstrate the interplay between model complexity, noise structure, and the convergence properties of LAD estimators.\\
+A summary of \( T(\alpha) \) values for both models and experiments is presented in Table~\ref{tab:results}.\\
+\begin{table}[htbp]
+\centering
+\begin{tabular}{lcccc}
+\hline
+\textbf{Noise Type} & \textbf{Model} & \textbf{Experiment 1: \( T(\alpha) \)} & \textbf{Experiment 2: \( T(\alpha) \)} \\
+\hline
+Laplace  & \(y_t = \beta_0 + e_t\) & 300  & 100 \\
+Gaussian & \(y_t = \beta_0 + e_t\) & 500  & 100 \\
+Cauchy   & \(y_t = \beta_0 + e_t\) & 900  & 100 \\
+Laplace  & \(y_t = \beta_0 + \beta_1 t + e_t\) & 1300 & 200 \\
+Gaussian & \(y_t = \beta_0 + \beta_1 t + e_t\) & 3500 & 100 \\
+Cauchy   & \(y_t = \beta_0 + \beta_1 t + e_t\) & 8600 & 600 \\
+\hline
+\end{tabular}
+\caption{\( T(\alpha) \) values for Models 1 and 2 under Laplace, Gaussian, and Cauchy noise. Results are shown for Experiment 1 (independent trajectories) and Experiment 2 (fixed noise trajectory) with \( \beta_0 = 2 \), \( \beta_1 = 0.5 \), and \( \alpha = \frac{1}{4} \).}
+\label{tab:results}
+\end{table}
+
+We established numerically that for \(\alpha=1/4\) there 
+exists \(T(\alpha)\) such that \(|\hat{\beta}_j(T)-\beta_j|\leq T^{-\alpha}\) 
+for all \(T\geq T(\alpha)\) and for a large number of trajectories, i.e., the integer \(T(\alpha)\) 
+depends on the distribution of the noise and the indix \(j=0,1\). 
+
+From our simulations we expect for the first model \(y_t=\beta_0+e_t\) for \(T\geq T(\alpha)\) that  
+\[
+\frac{P\left(\left|\hat{\beta}_0(T) - \beta_0\right| \geq T^{-1/4}\right)}{P\left(|N\left(0,\frac{1}{4f^2(0)}\right)| \geq T^{1/4}\right)}=0.
+\]
+
+We also expect for the second model, \( y_i = \beta_0 + \beta_1 i + e_i \) that 
+\[
+\frac{P\left(\left|\hat{\beta}_0(T) - \beta_0\right| \geq T^{-1/4}\right)}{2 P\left(N\left(0, \sigma_0^2\right) \geq T^{1/4}\right)}=0, \quad \text{and} \quad \frac{P\left(\left|\hat{\beta}_1(T) - \beta_1\right| \geq T^{-1/4}\right)}{2 P\left(N\left(0, \sigma_1^2\right) \geq T^{5/4}\right)}=0,
+\]
+for \(T\geq T(\alpha)\), 
+where \( \sigma_0^2 = H^{-1}[1,1] / \left(4 f^2(0)\right) \) and \( \sigma_1^2 = H^{-1}[2,2] / \left(4 f^2(0)\right) \), with \( H^{-1} \) being the inverse of the Hilbert matrix associated with the model.
+
+These experiments were performed with \( \beta_0 = 2 \) and \( \beta_1 = 0.5 \), for various sample sizes, \( T = 1000, 2000, \ldots, 50000 \), and results were averaged over \( N = 1000 \) independent iterations. The scale parameters for Laplace, Gaussian, and Cauchy noise were chosen to ensure comparability of results.
+ 
+
+\subsubsection{Results}
+
+The experimental results, visualized in Figures~\ref{fig:beta0-ratios} through \ref{fig:trajectory-convergence}, reveal notable differences in the convergence properties of LAD estimators under Laplace, Gaussian, and Cauchy noise.\\
+Figure~\ref{fig:beta0-ratios} compares the ratios of empirical probabilities to theoretical predictions for Models 1 and 2. For Model 1, all noise types exhibit ratios of zero across sample sizes, indicating rapid alignment with theoretical asymptotics. For Model 2, these ratios decrease sharply for both \( \hat{\beta}_0 \) and \( \hat{\beta}_1 \) under Laplace noise, with \( \hat{\beta}_0 \) converging at a faster rate compared to Gaussian and Cauchy noise. In particular, under Cauchy noise, \( \hat{\beta}_0 \) ratios are initially higher but eventually approach zero, albeit more slowly.\\
+Figure~\ref{fig:trajectory-convergence} highlights the consistency of \( \hat{\beta}_0 \) and \( \hat{\beta}_1 \) estimates, converging to their true values (\( \beta_0 = 2 \), \( \beta_1 = 0.5 \)) as \( T \) increases. Notably, Laplace noise leads to the most stable trajectories, with faster and more precise convergence compared to Gaussian and Cauchy noise. Under Gaussian noise, the trajectories converge more slowly, while Cauchy noise introduces significant fluctuations, particularly for smaller \( T \).\\
+Overall, the findings underscore the robustness of LAD estimators across noise types, with Laplace noise consistently outperforming Gaussian and Cauchy noise in terms of both convergence speed and stability. These results confirm the theoretical predictions that \( P(|\hat{\beta}_j(T) - \beta_j| \geq T^{-1/4}) = o(T^{-3/2}) \) and highlight the enhanced performance of LAD under Laplace noise, making it a superior choice for robust regression in the presence of heavy-tailed or asymmetric errors.
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{combined_experiment_results_ratios.png}
+    \caption{Comparison of the ratios of empirical probabilities to their theoretical counterparts for the LAD estimators \( \hat{\beta}_0 \) and \( \hat{\beta}_1 \) across three different noise types: Laplace, Gaussian, and Cauchy. The three panels display results for each noise type, with \( \hat{\beta}_0 \) shown in blue lines and \( \hat{\beta}_1 \) in red lines. The ratios are computed for Models 1 and 2, with distinct line styles for each model. The plots illustrate the convergence behavior of the ratios as the sample size \( T \) increases.}
+    \label{fig:beta0-ratios}
+\end{figure}
+
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\linewidth]{trajectory_convergence_3x2.png}
+    \caption{Convergence of the LAD estimators \( \hat{\beta}_0 \) and \( \hat{\beta}_1 \) to their true values \( \beta_0 = 2 \) and \( \beta_1 = 0.5 \), respectively, for three different noise types: Laplace (top row), Gaussian (middle row), and Cauchy (bottom row). The left column shows the behavior of \( \hat{\beta}_0 \), and the right column shows the behavior of \( \hat{\beta}_1 \). The x-axis represents the sample size \( T \) (logarithmic scale), and the y-axis represents the estimated parameter values. The dashed black line indicates the true parameter value, highlighting the consistency of the LAD estimators across different noise distributions.}
+    \label{fig:trajectory-convergence}
+\end{figure}}
+ 
+\subsection{Theoretical asymptotic normality and simulations} 
+In the one hand we showed that for all \(\alpha \in (0,1/2)\) there exists \(T(\alpha)\) which satisfies 
+\(|\hat{\beta}_0(T)-\beta_{0}|<T^{-\alpha}\) for \(T\geq T(\alpha)\). In the other hand from the asymptotic normality  we have 
+\[
+P\big(|\hat{\beta}_0 - \beta_0| \leq (1.96 \sigma_0) T^{-1/2} \big) \to P\big(|N(0, \sigma_0^2)| \leq 1.96 \sigma_0\big) = 0.95.
+\]
+
+We propose to analyze the gap between  
+\[
+P\big(T^{1/2} (\hat{\beta}_0 - \beta_0) \leq 1.96 \sigma_0\big)
+\]
+for fixed \(T\) and the asymptotic percentage 0.95. 
+
+We showed from simulations that for each \(\alpha\in (0,1/2)\) there exists \(T(\alpha)\) such that 
+\[
+|\hat{\beta}_0(T) - \beta_0| < T^{-\alpha} \quad \text{for all } T \geq T(\alpha).
+\] 
+ If \((1.96\sigma_0)T^{-1/2}\geq T^{-\alpha}\) and \(T\geq T(\alpha)\), then empirical probability
+ \[
+P\big(|\hat{\beta}_0 - \beta_0| \leq (1.96 \sigma_0) T^{-1/2}\big) = 1.
+\]
+
+% \textcolor{red}{Put here the list of \(\alpha\in (0,1/2)\) such that  
+% \((1.96\sigma_0)T^{-1/2}\geq T^{-\alpha}\) and \(T\geq T(\alpha)\). This equivalent to say that \(T \geq T(\alpha)\) and \(T \leq (1.96 \sigma_0)^{1/(1/2-\alpha)}\).}  
+
+% If \( T\geq (1.96 \sigma_0)^{1/(1/2-\alpha)}\), plot the empirical probabilities 
+% \[
+% P\big(|\hat{\beta}_0 - \beta_0| \leq (1.96 \sigma_0) T^{-1/2}\big).
+% \]
+
+{\color{blue}
+\subsubsection{Experiment}
+
+This experiment evaluates the convergence properties of the LAD estimator \( \hat{\beta}_0 \) for the model \( y_t = \beta_0 + e_t \), where \( \beta_0 = 2 \), and \( e_t \) represents noise generated from one of three distributions: Laplace, Gaussian, and Cauchy. The objective is to determine the sample size threshold \( T(\alpha) \) required to satisfy specific convergence criteria and to examine the percentage of trajectories that conform to theoretical predictions at different sample sizes \( T \).\\
+For a given \( T \), the synthetic data were generated according to the model \( y_t = \beta_0 + e_t \). The LAD estimator \( \hat{\beta}_0 \) was computed as the median of the \( y_t \) values, minimizing the sum of absolute residuals. To determine \( T(\alpha) \), the experiment considered \( \alpha = 1/4 \) and iteratively increased \( T \) from 100 to 50,000 in increments of 100. For each \( T \), \( N = 1000 \) trajectories were simulated, and the condition \( |\hat{\beta}_0 - \beta_0| < T^{-\alpha} \) was verified across all trajectories. The smallest \( T \) meeting this criterion was recorded as \( T(\alpha) \). The values of \( T(\alpha) \) were found to be 300 for Laplace and Gaussian noise distributions and 900 for the Cauchy distribution.\\
+Once \( T(\alpha) \) was identified, the experiment evaluated the percentage of trajectories satisfying the condition $\sqrt{T} |\hat{\beta}_0 - \beta_0| \leq 1.96 \sigma_0$, where \( \sigma_0^2 = \frac{1}{4f^2(0)} \) and \( f(0) \) is the density of the noise distribution at zero. For Laplace noise, \( f(0) = \frac{1}{2} \) and \( \sigma_0 = 1 \); for Gaussian noise, \( f(0) = \frac{1}{\sqrt{2\pi}} \) and \( \sigma_0 = \sqrt{\pi/2} \); and for Cauchy noise, \( f(0) = \frac{1}{\pi} \) and \( \sigma_0 = \pi/2 \). For \( T \) values ranging from \( T(\alpha) \) to 50,000, the experiment calculated the percentage of trajectories satisfying the condition and visualized the results. This analysis provided insight into the estimator's convergence behavior and robustness under each noise distribution.
+
+\paragraph{Results}
+
+The results of the experiment are summarized in Figure \ref{fig:results_plot}, which displays the percentage of trajectories satisfying the condition $\sqrt{T} |\hat{\beta}_0 - \beta_0| \leq 1.96 \sigma_0$ plotted against the sample size \(T\) for Laplace, Gaussian, and Cauchy noise distributions. In each plot, a red dashed line represents the 95\% threshold, and a black dotted line indicates the average percentage across all values of \(T\). These visualizations illustrate the convergence properties and comparative performance of the estimators under the three noise types.\\
+The empirical results demonstrate that for the Laplace noise distribution, the percentage of trajectories satisfying the condition rapidly converges towards 95\%, closely aligning with the theoretical prediction \(P(|N(0, \sigma_0^2)| \leq 1.96 \sigma_0) = 0.95\). For Gaussian and Cauchy noise distributions, the percentages consistently exceeded 95\%. While these results exceed the theoretical threshold, they suggest that the CLT approximation may underestimate the probability of the observed trajectories satisfying the condition for these noise types. However, these distributions require larger sample sizes (\(T > 50,000\)) to align more closely with the 95\% theoretical probability.\\
+These results validate the robustness of the estimator \(\hat{\beta}_0\) under different noise distributions and emphasize the differences in convergence rates and behavior across Laplace, Gaussian, and Cauchy noises.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{percentage_satisfied_conditions14.png}
+    \caption{Percentage of trajectories satisfying \(\sqrt{T} |\hat{\beta}_0 - \beta_0| \leq 1.96 \sigma_0\) across different sample sizes \(T\) for Laplace, Gaussian, and Cauchy noise distributions. The red dashed line represents the theoretical 95\% threshold, and the black dotted line shows the average percentage.}
+    \label{fig:results_plot}
+\end{figure}}
+
+
+Do the same work for the second model.  
+  
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{ref}
+
+
+\end{document} 

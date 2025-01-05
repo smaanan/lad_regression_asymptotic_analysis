@@ -89,7 +89,7 @@ experiment2 <- function(alpha, beta0, beta1, scale, noise_type, max_T, N, model)
 # Parameters
 alpha <- 1/4
 beta0 <- 2
-beta1 <- 1
+beta1 <- 0.5
 scale <- 1
 noise_types <- c("Laplace", "Gaussian", "Cauchy")
 max_T <- 20000

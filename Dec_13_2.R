@@ -109,7 +109,7 @@ cat("Simulation complete. Results saved.\n")
 
 
 # Plot the results with adjusted ylim and side-by-side layout
-png("condition_check_plot2.png", width = 1200, height = 500, res = 120)
+png("condition_check_plot2x.png", width = 1200, height = 500, res = 120)
 par(mfrow = c(1, 3), mar = c(5, 5, 4, 2) + 0.1)
 
 for (noise_type in noise_types) {

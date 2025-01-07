@@ -86,30 +86,37 @@ for (noise_type in noise_types) {
   all_results[[noise_type]] <- noise_results
 }
 
-# Plot results
-png("T_half_abs_diff_trajectories_fixed_seeds.png", width = 1200, height = 800, res = 150)
-par(mfrow = c(3, 1), mar = c(5, 5, 4, 2) + 0.1)
+# Plot results with side-by-side alignment and differentiated seeds
+png("T_half_abs_diff_trajectories_fixed_seeds.png", width = 1200, height = 500, res = 120)
+par(mfrow = c(1, 3), mar = c(5, 5, 4, 2) + 0.1)  # Adjust to 1x3 layout
+
+seed_colors <- c("red", "black", "blue")  # Colors for seeds
 
 for (noise_type in noise_types) {
   noise_data <- all_results[[noise_type]]
   
-  for (seed_name in names(noise_data)) {
+  for (seed_index in seq_along(noise_data)) {
+    seed_name <- names(noise_data)[seed_index]
     data <- noise_data[[seed_name]]
     
-    if (seed_name == names(noise_data)[1]) {
-      # Create the initial plot
-      plot(data$T, data$T_half_abs_diff, type = "l", col = "blue", lty = 1,
+    if (seed_index == 1) {
+      # Create the initial plot for the first trajectory
+      plot(data$T, data$T_half_abs_diff, type = "l", col = seed_colors[seed_index], lty = seed_index,
            xlab = "T", ylab = expression(T^{1/2} * "|" * hat(beta)[0](T) - beta[0] * "|"),
            main = paste(noise_type, "Noise"),
            ylim = range(sapply(noise_data, function(d) d$T_half_abs_diff), na.rm = TRUE))
     } else {
-      # Add additional trajectories to the same plot
-      lines(data$T, data$T_half_abs_diff, col = "blue", lty = as.integer(gsub("Seed_", "", seed_name)))
+      # Overlay additional trajectories on the same plot
+      lines(data$T, data$T_half_abs_diff, col = seed_colors[seed_index], lty = seed_index)
     }
   }
   
-  # Add a legend for the seeds
-  legend("topright", legend = names(noise_data), lty = 1:length(names(noise_data)), col = "blue")
+  # Determine legend position based on noise_type
+  legend_position <- ifelse(noise_type == "Laplace", "topright", "topleft")
+  
+  # Add a legend for the trajectories
+  legend(legend_position, legend = gsub("_", " ", names(noise_data)), 
+         lty = 1:length(noise_data), col = seed_colors, bty = "n")
 }
 
 dev.off()
@@ -117,3 +124,4 @@ dev.off()
 # Save results
 saveRDS(all_results, "fixed_trajectories_results.rds")
 cat("Analysis complete. Results saved to 'fixed_trajectories_results.rds'.\n")
+

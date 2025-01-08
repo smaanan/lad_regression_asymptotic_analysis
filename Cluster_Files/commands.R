@@ -2,9 +2,11 @@
 library(quantreg)
 library(future)
 library(future.apply)
-
 library(future.batchtools)
-plan(future.batchtools::batchtools_slurm, template = "slurm-template.tmpl")
+
+# Set the batchtools plan for Slurm
+plan(batchtools_slurm, template = "slurm-template.tmpl")
+
 
 # Noise generator function
 generate_noise <- function(n, scale = 1, type = "Laplace") {

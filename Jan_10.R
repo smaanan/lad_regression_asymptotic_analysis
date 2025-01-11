@@ -126,3 +126,40 @@ for (noise_type in names(all_results)) {
 # Close the plotting device
 dev.off()
 
+
+
+# Set up output image
+png("T_half_trajectory_single_seed.png", width = 1200, height = 500, res = 120)
+par(mfrow = c(1, 3), mar = c(5, 5, 4, 2) + 0.1)  # Adjust layout for 1x3 grid
+
+# Define the seed to plot
+single_seed <- 123
+seed_color <- "blue"
+
+# Loop through noise types
+for (noise_type in names(all_results)) {
+  # Retrieve data for the specified seed
+  seed_name <- paste0("Seed_", single_seed)
+  data <- all_results[[noise_type]][[seed_name]]
+  
+  # Plot T^{1/2} scale trajectory for the specified seed
+  plot(
+    data$T, 
+    data$T_half_abs_diff, 
+    type = "l", 
+    col = seed_color, 
+    lwd = 1, 
+    xlab = "T", 
+    ylab = expression(T^{1/2} * "|" * hat(beta)[0](T) - beta[0] * "|"),
+    main = paste(noise_type, "Noise"),
+    ylim = range(data$T_half_abs_diff, na.rm = TRUE)
+  )
+  
+  # Add grid for better readability
+  grid()
+}
+
+# Close the plotting device
+dev.off()
+
+cat("Trajectory plots for T^{1/2} saved as 'T_half_trajectory_single_seed.png'.\n")

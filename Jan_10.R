@@ -125,3 +125,4 @@ for (noise_type in names(all_results)) {
 
 # Close the plotting device
 dev.off()
+

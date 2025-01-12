@@ -102,46 +102,6 @@ for (noise_type in names(all_results)) {
   }
 }
 
-# Plotting empirical probabilities
-png("empirical_probabilities_adjusted.png", width = 1200, height = 800, res = 120)
-par(mfrow = c(length(sample_alpha), length(noise_types)), mar = c(4, 4, 2, 1))  # Grid layout for plots
-
-for (noise_type in names(all_results)) {
-  for (alpha_name in names(all_results[[noise_type]])) {
-    data <- all_results[[noise_type]][[alpha_name]]
-    
-    # Check if data is empty
-    if (nrow(data) == 0) {
-      message(sprintf("Skipping plot for %s, %s: No valid data", noise_type, alpha_name))
-      next
-    }
-    
-    # Plot the empirical probabilities
-    plot(
-      data$T, data$Prob,
-      type = "l",               # Line plot
-      col = "blue",             # Line color
-      xlab = "T",               # X-axis label
-      ylab = "Empirical Probability", # Y-axis label
-      main = sprintf("%s, %s", noise_type, alpha_name), # Title
-      ylim = c(0, 1)            # Limit Y-axis from 0 to 1
-    )
-    abline(h = 0.95, col = "red", lty = 2, lwd = 1.5)  # Add 95% reference line
-    grid()  # Add grid for readability
-    
-    # Add diagnostic information
-    message(sprintf("Plotted for %s, %s: T range = [%d, %d]", 
-                    noise_type, alpha_name, 
-                    min(data$T, na.rm = TRUE), max(data$T, na.rm = TRUE)))
-  }
-}
-
-dev.off()  # Save the plot
-message("Empirical probability plots saved as 'empirical_probabilities_adjusted.png'.")
-
-
-
-
 
 # Plotting empirical probabilities
 png("empirical_probabilities_adjusted.png", width = 1200, height = 800, res = 120)

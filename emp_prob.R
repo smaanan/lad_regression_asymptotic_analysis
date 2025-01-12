@@ -115,7 +115,7 @@ for (noise_type in names(all_results)) {
 
 
 # Plotting empirical probabilities
-png("empirical_probabilities_adjusted.png", width = 1200, height = 800, res = 120)
+png("empirical_probabilities_adjusted.png", width = 1200, height = 1200, res = 120)
 par(mfrow = c(length(sample_alpha), length(noise_types)), mar = c(4, 4, 2, 1))  # Grid layout for plots
 
 for (noise_type in names(all_results)) {
@@ -139,7 +139,7 @@ for (noise_type in names(all_results)) {
       data$T, data$Prob,
       type = "p",               # Points instead of lines
       pch = 20,                 # Filled circles
-      col = "gray",             # Point color
+      col = "blue",             # Point color
       xlab = "T",               # X-axis label
       ylab = "Empirical Probability", # Y-axis label
       main = sprintf("%s (α = %.2f)", noise_type, alpha_value), # Title as an expression
@@ -156,7 +156,7 @@ for (noise_type in names(all_results)) {
     legend(
       "bottomright", 
       legend = c("Empirical Probabilities", "Threshold (0.95)", "Average"),
-      col = c("gray", "red", "black"),
+      col = c("blue", "red", "black"),
       pch = c(20, NA, NA),       # Points for data, lines for others
       lty = c(NA, 2, 2),         # No line for points, dashed for threshold
       lwd = c(NA, 1.5, 1.5),     # Line widths

@@ -90,15 +90,26 @@ valid_alpha_df <- data.frame(
   T_Lower = (1.96 * sigma0)^(1 / (1/2 - valid_alpha)),
   T_Upper = max_T
 )
-write.csv(valid_alpha_df, "valid_alpha_values.csv", row.names = FALSE)
-cat("Valid alpha values and ranges saved to 'valid_alpha_values.csv'.\n")
 
-# Save results to CSV
+# Create a directory for saving CSV files
+output_dir <- "simulation_results"
+if (!dir.exists(output_dir)) {
+  dir.create(output_dir)
+  cat(sprintf("Directory '%s' created.\n", output_dir))
+}
+
+# Save the valid alpha values CSV file in the directory
+valid_alpha_file <- file.path(output_dir, "valid_alpha_values.csv")
+write.csv(valid_alpha_df, valid_alpha_file, row.names = FALSE)
+cat(sprintf("Valid alpha values and ranges saved to '%s'.\n", valid_alpha_file))
+
+# Save results to CSV files in the directory
 for (noise_type in names(all_results)) {
   for (alpha_name in names(all_results[[noise_type]])) {
     file_name <- sprintf("empirical_probs_%s_%s.csv", noise_type, alpha_name)
-    write.csv(all_results[[noise_type]][[alpha_name]], file_name, row.names = FALSE)
-    message(sprintf("Results saved to %s", file_name))
+    output_file <- file.path(output_dir, file_name)
+    write.csv(all_results[[noise_type]][[alpha_name]], output_file, row.names = FALSE)
+    message(sprintf("Results saved to '%s'.", output_file))
   }
 }
 

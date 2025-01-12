@@ -163,3 +163,61 @@ for (noise_type in names(all_results)) {
 dev.off()
 
 cat("Trajectory plots for T^{1/2} saved as 'T_half_trajectory_single_seed.png'.\n")
+
+
+
+
+
+# Set up output image
+png("T_quarter_trajectory_all_seeds.png", width = 1200, height = 500, res = 120)
+par(mfrow = c(1, 3), mar = c(5, 5, 4, 2) + 0.1)  # Adjust layout for 1x3 grid
+
+# Define colors for the seeds
+seed_colors <- c("red", "black", "blue")
+seed_labels <- c("Seed 123", "Seed 456", "Seed 789")
+
+# Loop through noise types
+for (noise_type in names(all_results)) {
+  # Initialize the plot for the first seed
+  for (seed_index in seq_along(seeds)) {
+    seed <- seeds[seed_index]
+    seed_name <- paste0("Seed_", seed)
+    data <- all_results[[noise_type]][[seed_name]]
+    
+    if (seed_index == 1) {
+      # Create the base plot for the first trajectory
+      plot(
+        data$T, 
+        data$T_quarter_abs_diff, 
+        type = "l", 
+        col = seed_colors[seed_index], 
+        lwd = 1, 
+        xlab = "T", 
+        ylab = expression(T^{1/4} * "|" * hat(beta)[0](T) - beta[0] * "|"),
+        main = paste(noise_type, "Noise"),
+        ylim = range(unlist(lapply(all_results[[noise_type]], function(d) d$T_quarter_abs_diff)), na.rm = TRUE)
+      )
+    } else {
+      # Add other trajectories to the same plot
+      lines(data$T, data$T_quarter_abs_diff, col = seed_colors[seed_index], lwd = 1)
+    }
+  }
+  
+  # Add a legend to the plot
+  legend(
+    "topright", 
+    legend = seed_labels, 
+    col = seed_colors, 
+    lty = 1, 
+    bty = "n", 
+    lwd = 1
+  )
+  
+  # Add grid for readability
+  grid()
+}
+
+# Close the plotting device
+dev.off()
+
+cat("Trajectory plots for T^{1/4} saved as 'T_quarter_trajectory_all_seeds.png'.\n")

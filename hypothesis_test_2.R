@@ -41,8 +41,18 @@ perform_hypothesis_test <- function(beta0, noise_type, max_T, sigma0, power_thre
     T_half_error <- sqrt(T) * (compute_beta0_hat(data) - beta0)
     
     # Test normality of T_half_error under H0
-    shapiro_result <- shapiro.test(T_half_error)
+    
+    # Test normality of T_half_error under H0
+    if (T > 5000) {
+      sample_T_half_error <- sample(T_half_error, size = 5000, replace = FALSE)
+    } else {
+      sample_T_half_error <- T_half_error
+    }
+    shapiro_result <- shapiro.test(sample_T_half_error)
     normality_pval <- shapiro_result$p.value
+    
+    # shapiro_result <- shapiro.test(T_half_error)
+    # normality_pval <- shapiro_result$p.value
     
     # Test under H0
     reject_H0 <- abs(T_half_error) > critical_value

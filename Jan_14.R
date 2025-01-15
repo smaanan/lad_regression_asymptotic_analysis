@@ -1,7 +1,8 @@
 library(quantreg)
 
 # Noise generator with variance adjustment
-generate_noise <- function(n, scale = 1, type = "Laplace", sigma_factor = 1) {
+generate_noise <- function(n, scale = 1, type = "Laplace") {
+  sigma_factor <- 0.5
   adjusted_scale <- scale * sqrt(sigma_factor)  # Adjust scale based on sigma_factor
   if (type == "Laplace") {
     return(rexp(n, rate = 1 / adjusted_scale) - rexp(n, rate = 1 / adjusted_scale))
@@ -26,11 +27,10 @@ compute_beta0_hat <- function(data) {
 }
 
 # Compute T(alpha) for a given noise trajectory
-compute_T_alpha <- function(alpha, beta0, noise, max_T, N, sigma_factor) {
+compute_T_alpha <- function(alpha, beta0, noise, max_T, N) {
   for (T in seq(100, max_T, by = 100)) {
     abs_diff <- replicate(N, {
-      fixed_noise <- generate_noise(T, scale = 1, type = "Laplace", sigma_factor = sigma_factor)  # Adjusted noise
-      data <- generate_data_model1(T, beta0, fixed_noise)
+      data <- generate_data_model1(T, beta0, noise)
       abs(compute_beta0_hat(data) - beta0)
     })
     if (all(abs_diff < T^(-alpha))) {
@@ -41,25 +41,26 @@ compute_T_alpha <- function(alpha, beta0, noise, max_T, N, sigma_factor) {
 }
 
 # Compute max(T^{1/2}|hat(beta_0) - beta_0|) for T >= T(alpha)
-compute_max_half_diff <- function(beta0, noise, T_alpha, max_T, sigma_factor) {
-  if (is.na(T_alpha)) return(NA)  # Return NA if T_alpha is not found
+compute_max_half_diff <- function(beta0, max_T, noise, T_alpha = 100) {
   T_values <- seq(T_alpha, max_T, by = 100)
   pb <- txtProgressBar(min = 0, max = length(T_values), style = 3)  # Progress bar for T values
+  
   max_T_half_diff <- max(sapply(seq_along(T_values), function(i) {
     T <- T_values[i]
-    fixed_noise <- generate_noise(T, scale = 1, type = "Laplace", sigma_factor = sigma_factor)  # Adjusted noise
-    data <- generate_data_model1(T, beta0, fixed_noise)
+    # truncated_noise <- noise[1:T]  # Truncate noise to current T
+    data <- generate_data_model1(T, beta0, noise)
     abs_hat_beta <- abs(compute_beta0_hat(data) - beta0)
     setTxtProgressBar(pb, i)  # Update progress bar
     sqrt(T) * abs_hat_beta
   }))
+  
   close(pb)  # Close progress bar
   return(max_T_half_diff)
 }
 
 # Parameters
 beta0 <- 2
-sigma_factor <- 0.5  # Adjusted variance (use this to change the variance of the noise)
+# sigma_factor <- 0.5  # Adjusted variance (use this to change the variance of the noise)
 max_T <- 1e6
 seed_count <- 50  # Use a large number of seeds
 alpha <- 1/4  # Desired alpha value
@@ -79,17 +80,17 @@ for (noise_type_index in seq_along(noise_types)) {
   for (i in 1:seed_count) {
     seed <- sample.int(1e6, 1)  # Random seed
     set.seed(seed)
-    fixed_noise <- generate_noise(max_T, scale = 1, type = noise_type, sigma_factor = sigma_factor)  # Adjusted noise
+    fixed_noise <- generate_noise(max_T, scale = 1, type = noise_type)  # Generate noise once for max_T
     
     # Compute T(alpha)
-    T_alpha <- compute_T_alpha(alpha, beta0, fixed_noise, max_T, 100, sigma_factor)  # N set to 100 as an example
+    T_alpha <- compute_T_alpha(alpha, beta0, fixed_noise, max_T, N = 100)  # N set to 100 as an example
     if (is.na(T_alpha)) {
       cat(sprintf("  Seed: %d, T(alpha) not found, skipping...\n", seed))
       next
     }
     
     # Compute maximum T^{1/2}|hat(beta_0) - beta_0|
-    max_diff <- compute_max_half_diff(beta0, fixed_noise, T_alpha, max_T, sigma_factor)
+    max_diff <- compute_max_half_diff(beta0, max_T, fixed_noise, T_alpha)
     cat(sprintf("  Seed: %d, T(alpha): %d, Max_T_Half_Diff: %.4f\n", seed, T_alpha, max_diff))
     
     # Store results
@@ -100,6 +101,8 @@ for (noise_type_index in seq_along(noise_types)) {
   setTxtProgressBar(pb_outer, noise_type_index)  # Update progress bar for noise types
 }
 close(pb_outer)  # Close progress bar for noise types
+
+
 
 # Save results
 write.csv(results, "max_T_half_diff_results_with_adjusted_variance.csv", row.names = FALSE)
@@ -112,7 +115,7 @@ results <- read.csv("max_T_half_diff_results_with_adjusted_variance.csv")
 results$Noise_Type <- factor(results$Noise_Type, levels = c("Laplace", "Gaussian", "Cauchy"))
 
 # Define plot layout and parameters
-png("max_T_half_diff_plots_with_adjusted_variance.png", width = 1200, height = 600, res = 120)
+png("max_T_half_diff_plots_with_adjusted_variance.png", width = 1200, height = 500, res = 120)
 par(mfrow = c(1, 3), mar = c(5, 5, 4, 2) + 0.1)  # Set 1x3 layout
 
 # Define labels for the noise types

@@ -72,7 +72,7 @@ compute_max_signed_diff <- function(beta0, max_T, noise, T_c_values) {
 # Parameters
 beta0 <- 2
 max_T <- 500000
-T_c_values <- c(1000, 5000, 10000)
+T_c_values <- c(100, 1000, 5000, 10000, 20000, 30000, 40000, 50000)
 noise_types <- c("Laplace", "Gaussian", "Cauchy")
 variance_cases <- c("Original", "Reduced")
 results <- data.frame()
@@ -106,18 +106,26 @@ for (noise_type in noise_types) {
   plot(original_data$T_c, original_data$Max_Signed_Diff, type = "b", 
        xlab = expression(T[c]), 
        ylab = expression(max ~ sqrt(T) * (hat(beta)[0] - beta[0])),
-       main = paste("Max Signed Diff for", noise_type, "Noise"),
-       col = "blue", pch = 19, lwd = 2,
+       main = paste(noise_type, "Noise"),
+       col = "blue", pch = 19, lwd = 1,
        ylim = range(c(original_data$Max_Signed_Diff, reduced_data$Max_Signed_Diff)))
   
   # Add reduced variance results to the same plot
   points(reduced_data$T_c, reduced_data$Max_Signed_Diff, type = "b", 
-         col = "red", pch = 17, lwd = 2)
+         col = "red", pch = 17, lwd = 1)
+  
+  # Add grid
+  grid(col = "gray", lty = "dotted", lwd = 0.8)
+  
+  # Set legend position based on noise type
+  legend_position <- ifelse(noise_type == "Laplace", "right", "topright")
   
   # Add legend to distinguish the variance cases
-  legend("topright", legend = c("Original Variance", "Reduced Variance"), 
-         col = c("blue", "red"), pch = c(19, 17), lwd = 2)
+  legend(legend_position, legend = c("Original Variance", "Reduced Variance"), 
+         col = c("blue", "red"), pch = c(19, 17), lwd = 1)
 }
 
 dev.off()
 cat("Plots saved as 'max_signed_diff_comparison.png'.\n")
+
+

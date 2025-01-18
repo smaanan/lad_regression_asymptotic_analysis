@@ -1,5 +1,8 @@
 # Required libraries
 library(quantreg)
+library(parallel)
+library(doParallel)
+library(foreach)
 
 # Noise generator with variance normalization
 generate_noise <- function(n, scale = 1, type = "Laplace") {
@@ -23,7 +26,6 @@ compute_beta0_hat <- function(data) {
   return(median(data$y))
 }
 
-# Function to calculate the supremum of T^{1/2} * (hat(beta_0) - beta_0) across predefined seeds
 compute_supremum_signed_diff <- function(beta0, max_T, T_c_values, predefined_seeds, noise_type) {
   supremum_results <- numeric(length(T_c_values))
   main_pb <- txtProgressBar(min = 0, max = length(T_c_values), style = 3)  # Main progress bar
@@ -32,10 +34,18 @@ compute_supremum_signed_diff <- function(beta0, max_T, T_c_values, predefined_se
     T_c <- T_c_values[i]
     T_values <- seq(T_c, max_T, by = 100)
     
-    seed_maxima <- numeric(length(predefined_seeds))
-    seed_pb <- txtProgressBar(min = 0, max = length(predefined_seeds), style = 3)  # Seed progress bar
+    # Set up parallel backend
+    num_cores <- detectCores() - 1
+    cl <- makeCluster(num_cores)
+    registerDoParallel(cl)
     
-    for (j in seq_along(predefined_seeds)) {
+    # Parallel computation across seeds
+    seed_maxima <- foreach(
+      j = seq_along(predefined_seeds),
+      .combine = c,
+      .packages = c("quantreg"),
+      .export = c("generate_noise", "generate_data_model1", "compute_beta0_hat")
+    ) %dopar% {
       seed <- predefined_seeds[j]
       set.seed(seed)
       noise <- generate_noise(max_T, scale = 1, type = noise_type)
@@ -44,12 +54,10 @@ compute_supremum_signed_diff <- function(beta0, max_T, T_c_values, predefined_se
         data <- generate_data_model1(T, beta0, noise)
         sqrt(T) * (compute_beta0_hat(data) - beta0)
       })
-      
-      seed_maxima[j] <- max(abs(traced_diff))
-      setTxtProgressBar(seed_pb, j)  # Update seed progress bar
+      max(abs(traced_diff))
     }
     
-    close(seed_pb)  # Close seed progress bar
+    stopCluster(cl)  # Stop the cluster
     supremum_results[i] <- max(seed_maxima)  # Supremum across seeds
     setTxtProgressBar(main_pb, i)  # Update main progress bar
   }
@@ -63,7 +71,7 @@ beta0 <- 2
 max_T <- 500000
 T_c_values <- c(100, 1000, 5000, 10000, 20000, 30000, 40000, 50000)
 noise_types <- c("Laplace", "Gaussian", "Cauchy")
-num_seeds <- 5
+num_seeds <- 50
 predefined_seeds <- sample.int(1e6, num_seeds)  # Generate 'num_seeds' unique predefined seeds
 results <- data.frame()
 

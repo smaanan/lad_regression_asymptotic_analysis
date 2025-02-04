@@ -166,3 +166,36 @@ for (i in seq_along(noise_types)) {
 legend("topright", legend = names(noise_types), col = 1:3, lwd = 2)
 
 dev.off()
+
+
+# ------------------------------------------------------------
+# Plot with Confidence Intervals for Predicted Values
+# ------------------------------------------------------------
+
+# Compute predicted values and their standard errors
+predicted_log <- predict(lad_model)
+grad_pred <- cbind(1, t, t2)  # Gradient of the linear predictor
+var_pred <- diag(grad_pred %*% Sigma_beta %*% t(grad_pred))
+se_pred <- sqrt(var_pred)
+
+# Compute confidence intervals for the predicted values
+ci_pred_lower <- predicted_log - 1.96 * se_pred
+ci_pred_upper <- predicted_log + 1.96 * se_pred
+
+# Back-transform to original scale
+predicted <- exp(predicted_log)
+ci_lower <- exp(ci_pred_lower)
+ci_upper <- exp(ci_pred_upper)
+
+png("plot_with_ci.png", width = 600, height = 400, res = 120)
+# Plot observed data, fitted curve, and confidence bands
+plot(weeks, cases, type = "l", col = "blue", 
+     main = "Weekly Flu vs LAD Fit and 95% CI",
+     xlab = "Week", ylab = "Case Count", ylim = range(c(cases, ci_upper)))
+lines(weeks, predicted, col = "red", lwd = 2)
+polygon(c(weeks, rev(weeks)), c(ci_lower, rev(ci_upper)), 
+        col = rgb(1, 0, 0, 0.2), border = NA)
+legend("topright", legend = c("Observed", "LAD Fit", "95% CI"), 
+       col = c("blue", "red", rgb(1, 0, 0, 0.2)), lty = c(1, 1, 1), lwd = c(1, 2, 10))
+dev.off()
+

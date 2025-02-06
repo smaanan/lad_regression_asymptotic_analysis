@@ -44,8 +44,12 @@ noise_types <- list(
 )
 
 # For all calculations we need the scaling factors:
-T_length <- nrow(co2_gdp)
-scaling_factors <- c(T_length^(1/2), T_length^(3/2), T_length^(5/2))
+# T_length <- nrow(co2_gdp)
+# scaling_factors <- c(T_length^(1/2), T_length^(3/2), T_length^(5/2))
+
+GDP_max <- max(gdp)
+scaling_factors <- c(GDP_max^(1/2), GDP_max^(3/2), GDP_max^(5/2))
+
 
 # ------------------------------------------------------------
 # Delta Method Implementation for EKC Peak Parameterization
@@ -159,7 +163,7 @@ for (noise_name in names(ci_noise)) {
 }
 
 # Add legend
-legend("topright", legend = c("Observed", "LAD Fit", 
+legend("topleft", legend = c("Observed", "LAD Fit", 
                               "Laplace CI", "Gaussian CI", "Cauchy CI"),
        col = c("darkgreen", "orange", 
                colors["Laplace"], colors["Gaussian"], colors["Cauchy"]),

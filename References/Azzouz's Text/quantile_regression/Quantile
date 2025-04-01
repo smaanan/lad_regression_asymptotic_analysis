@@ -1,0 +1,99 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition} 
+\newtheorem{corollary}{Corollary}
+\usepackage[margin=2cm]{geometry}
+\usepackage[round,sort,comma]{natbib}
+\usepackage{graphicx} 
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=red,citecolor=red,urlcolor=blue]{hyperref}
+\usepackage[title]{appendix}
+\usepackage{setspace}
+\usepackage{booktabs}
+\onehalfspacing
+\title{Asymptotic normality in LAD polynomial regression and Hilbert matrices}
+\author{Sa\"{i}d Maanan \and Azzouz Dermoune \and Ahmed El Ghini}
+\date{\today}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+This paper investigates asymptotic normality in least absolute deviation (LAD) regression for linear models with polynomial regressors. Assuming i.i.d. errors, we show a multiscale asymptotic normality with the asymptotic precision matrix proportional to Hilbert matrices. The coefficient of proportionality depends on the asymptotic variance of the sample median 
+from random samples from the distribution of the noise. We also analyze by simulations the speed of convergence in probability and almost surely to the true parameters.    
+
+\end{abstract}
+\section{Introduction}
+Let us consider the model $y_i=x_i^T\beta^*+u_i$ with $P(u_i<0)=\tau$. 
+This equivalent to say that the quantile of order $\tau$ of $y_i$ known $x_i$ equals $\xi_i=x_i^T\beta^*$. 
+The objective function 
+$$
+varphi_1(\beta)=\sum_{i=1}^n\rho(y_i-x_i^T\beta)
+$$
+with $\rho(u)=u(\tau-1_{[u<0]})$ 
+is minimized at $\hat{\beta}$. The latter furnishes an estimator of $\beta^*$.  
+We denote by $f_i$ the pdf of $y_i$ known $x_i$ and $\xi_i$ is its quantile of order $\tau$. We assume that $f_i$ is continuous and bounded away from 0 and $+\infty$ 
+at the point $\xi_i$. 
+We also assume that $(y_1, ...., y_n|x_1, ...., x_n)$ are independent. 
+
+Lat us assume that 
+$$
+A1:\quad \sum_{i=1}^n \Delta_n^{-1}x_ix_i^T\Delta_n^{-1}\to D_0
+$$
+with $D_0$ is positive definite, and $\Delta_n=diag((\sum_{i=1}^nx_{i1}^2)^{1/2}, ..., (\sum_{i=1}^nx_{ip}^2)^{1/2})$, 
+$$
+A2:\quad \sum_{i=1}^nf_i(\xi_i)\Delta_n^{-1}x_ix_i^T\Delta_n^{-1}\to D_1
+$$
+with $D_1$ is positive definite, and 
+$$
+A3:\quad \max_{i=1,..., n}|\Delta_n^{-1}x_i|\to 0
+$$
+as $n\to +\infty$.  Then we have 
+$$
+\Delta_n(\hat{\beta}-\beta^*)\to N(0,\tau(1-\tau)D_1^{-1}D_0D_1^{-1}).
+$$
+
+The proof is similar to Koenker and works as follows. 
+The new objective function 
+$$
+\varphi_2(\theta)=\sum_{i=1}^n[\rho(u_i-x_i^T\Delta_n^{-1}\theta)-\rho(u_i)],
+$$
+is minimized at $\hat{\theta}=\Delta_n(\hat{\beta}-\beta^*)$. Using Knight's identity 
+$$
+\rho(u-v)-\rho(u)=-v\psi(u)+\int_0^v(1_{[u\leq s]}-1_{[u\leq 0]})ds
+$$
+with $\psi(u)=\tau- 1_{[u<0]}$. It follows that 
+$$
+\varphi_2(\theta)=T_1+T_2,
+$$
+with $T_1=-\sum_{i=1}^n\psi(u_i)x_i^T\Delta_n^{-1}\theta$,  
+$T_2=\sum_{i=1}^n\int_0^{s_i}(1_{[u_i\leq s]}-1_{[u_i\leq 0]})ds$,
+and $s_i=x_i^T\Delta_n^{-1}\theta$.  
+
+We have $T_1\to W^T\theta$ with $W=N(0,\tau(1-\tau)D_0)$. The term 
+$$ 
+T_2=E(T_2)+(T_2-E(T_2))
+$$
+with
+$$
+E(T_2)=\sum_{i=1}^n E(\sum_{i=1}^n\int_0^{s_i}(1_{[u_i\leq s]}-1_{[u_i\leq 0]})ds)\\
+&&=\sum_{i=1}^n\int_0^{s_i}(F_i(\xi_i+s)-F_i(\xi_i))ds\\
+&&=\sum_{i=1}^n\int_0^{1}(F_i(\xi_i+ts_i)-F_i(\xi_i)) s_idt\\
+&&=\sum_{i=1}^n\int_0^{1}\frac{F_i(\xi_i+ts_i)-F_i(\xi_i)}{s_i} s_i^2dt.
+$$
+Here $F_i$ is the conditional distribution function of $y_i|x_i$. From the conditions 
+$A_2$ and $A_3$ we derive that 
+$$
+E(T_2)=\sum_{i=1}^n\int_0^{1}f_i(\xi_i)s_i^2tdt+o(1)\\
+\to \frac{\theta^TD_1\theta}{2}.
+$$
+Pour conclure on doit comprendre la majoration de Koenker 
+$$
+V(Z_{2n(\delta))\leq \frac{1}{\sqrt{n}}max(|x_i^T\delta|)\sum E(Z_{2ni}) ?? 
+$$
+L'as-tu compris? 
+
+
+
+\end{document} 

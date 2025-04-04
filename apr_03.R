@@ -3,6 +3,7 @@ library(dplyr)
 library(lubridate)
 library(forecast)
 library(quantreg)
+library(ggplot2)
 
 # 1. Data Preprocessing ------------------------------------------------------
 process_hourly_data <- function(data) {
@@ -41,7 +42,9 @@ decompose_daily <- function(daily_data) {
 spain_decomp <- decompose_daily(spain_daily)
 
 # Plot decomposition
-autoplot(spain_decomp) + ggtitle("Spain Daily Load Decomposition")
+png("series_decompostion.png", width = 900, height = 600, res = 120)
+autoplot(spain_decomp) + ggtitle("Spain Daily Load Decomposition") + theme_bw()
+dev.off()
 
 # 4. Quantile Regression Model ------------------------------------------------
 fit_qr_model <- function(daily_data) {

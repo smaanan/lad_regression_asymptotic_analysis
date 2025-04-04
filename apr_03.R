@@ -1,7 +1,6 @@
 # Load required packages
 library(dplyr)
 library(lubridate)
-library(ggplot2)
 library(forecast)
 library(quantreg)
 
@@ -10,7 +9,7 @@ process_hourly_data <- function(data) {
   data %>%
     mutate(DateTime = dmy_hm(DateUTC, tz = "UTC")) %>%
     select(CountryCode, DateTime, Value) %>%
-    filter(CountryCode %in% c("ES", "FR"))
+    filter(CountryCode == "ES")  # Keep only Spain
 }
 
 # Process and combine all years
@@ -24,19 +23,13 @@ combined_data <- bind_rows(
 create_daily_data <- function(country_data) {
   country_data %>%
     mutate(Date = as.Date(DateTime)) %>%
-    group_by(CountryCode, Date) %>%
+    group_by(Date) %>%  # Removed CountryCode grouping since we're only using ES
     summarise(Daily_Load = mean(Value), .groups = "drop") %>%
     arrange(Date)
 }
 
-# Split into country-specific datasets
-spain_daily <- combined_data %>% 
-  filter(CountryCode == "ES") %>% 
-  create_daily_data()
-
-france_daily <- combined_data %>% 
-  filter(CountryCode == "FR") %>% 
-  create_daily_data()
+# Create Spain daily dataset
+spain_daily <- combined_data %>% create_daily_data()
 
 # 3. Time Series Decomposition ------------------------------------------------
 decompose_daily <- function(daily_data) {
@@ -44,13 +37,11 @@ decompose_daily <- function(daily_data) {
   mstl(msts_data)
 }
 
-# Decompose both countries
+# Decompose Spain data
 spain_decomp <- decompose_daily(spain_daily)
-france_decomp <- decompose_daily(france_daily)
 
 # Plot decomposition
 autoplot(spain_decomp) + ggtitle("Spain Daily Load Decomposition")
-autoplot(france_decomp) + ggtitle("France Daily Load Decomposition")
 
 # 4. Quantile Regression Model ------------------------------------------------
 fit_qr_model <- function(daily_data) {
@@ -64,11 +55,36 @@ fit_qr_model <- function(daily_data) {
        data = ., tau = 0.95)
 }
 
-# Fit models for both countries
+# Fit model for Spain
 spain_model <- fit_qr_model(spain_daily)
-france_model <- fit_qr_model(france_daily)
 
-# Show model summaries
+# 5. Calculate Turning Point --------------------------------------------------
+calculate_turning_point <- function(model, daily_data) {
+  # Extract coefficients
+  beta1 <- coef(model)["t"]
+  beta2 <- coef(model)["I(t^2)"]
+  
+  # Calculate turning point
+  turning_day <- round(-beta1 / (2 * beta2))
+  
+  # Get corresponding date
+  turning_date <- daily_data$Date[turning_day]
+  
+  list(
+    turning_day = turning_day,
+    turning_date = turning_date,
+    formula = paste0("t = -β1/(2β2) = -", round(beta1, 2), "/(2*", round(beta2, 4), ")")
+  )
+}
+
+# Get turning point results
+turning_point <- calculate_turning_point(spain_model, spain_daily)
+
+# Show results
+cat("Turning point calculation:\n")
+cat(turning_point$formula, "\n")
+cat("Estimated turning point at day", turning_point$turning_day, "\n")
+cat("Corresponding date:", as.character(turning_point$turning_date), "\n")
+
+# Show model summary
 summary(spain_model)
-summary(france_model)
-

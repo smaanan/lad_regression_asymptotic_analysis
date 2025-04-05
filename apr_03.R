@@ -54,7 +54,8 @@ png("series_decomposition.png", width = 900, height = 600, res = 120)
 autoplot(spain_decomp) + 
   ggtitle("Spain Daily Load Decomposition") + 
   theme_bw() +
-  theme(plot.title = element_text(hjust = 0.5))
+  theme(plot.title = element_text(hjust = 0.5)) +
+  scale_x_continuous(breaks=1:4, labels=2022:2025)
 dev.off()
 
 # ------------------------------------------------------------

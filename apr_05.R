@@ -7,53 +7,93 @@ library(pracma)
 library(forecast)
 library(quantreg)
 
+# ------------------------------------------------------------
+# 1. Data Import and Preprocessing
+# ------------------------------------------------------------
 river_tsibble <- read_delim("river_discharge.txt", delim = ";", skip = 36, trim_ws = TRUE) %>%
   select(-`hh:mm`) %>%
   rename(Date = `YYYY-MM-DD`) %>%
   as_tsibble(index = Date) %>%
   filter(Date >= as.Date("2000-01-01"), Date < as.Date("2020-03-01"))
 
+# ------------------------------------------------------------
+# 2. Decomposition Plot
+# ------------------------------------------------------------
 ts_msts <- msts(river_tsibble$Value, seasonal.periods = c(365.25))
 decomp_msts <- mstl(ts_msts)
-autoplot(decomp_msts)
+autoplot(decomp_msts) +
+  ggtitle("River Discharge Decomposition") +
+  theme_bw()
 
+# ------------------------------------------------------------
+# 3. Prepare Data for Regression
+# ------------------------------------------------------------
 river_data <- river_tsibble %>%
   mutate(t = as.numeric(Date - min(Date)) + 1,
          t_sq = t^2)
-fourier_terms <- forecast::fourier(ts(river_data$Value, frequency = 365.25), K = 1)
-river_data <- bind_cols(river_data, as.data.frame(fourier_terms))
 
-qr_low <- rq(Value ~ t + t_sq + `S1-365` + `C1-365`, tau = 0.05, data = river_data, method = "fn")
+# ------------------------------------------------------------
+# 4. Compute and Orthogonalize Fourier Terms for Yearly Seasonality
+# ------------------------------------------------------------
+# Compute Fourier terms for yearly seasonality with K = 1
+fourier_terms <- forecast::fourier(ts(river_data$Value, frequency = 365.25), K = 1)
+
+# Orthogonalize each Fourier term with respect to t and t_sq
+fourier_residuals <- apply(fourier_terms, 2, function(col) {
+  lm(col ~ t + t_sq, data = river_data)$residuals
+})
+# Convert the residuals matrix to a data frame and rename columns
+fourier_resid_df <- as.data.frame(fourier_residuals)
+colnames(fourier_resid_df) <- c("yearly_sin", "yearly_cos")
+
+# Bind the orthogonalized Fourier terms to the data
+river_data <- bind_cols(river_data, fourier_resid_df)
+
+# ------------------------------------------------------------
+# 5. Fit the Quantile Regression Model (tau = 0.05)
+# ------------------------------------------------------------
+qr_low <- rq(Value ~ t + t_sq + yearly_sin + yearly_cos, tau = 0.05, data = river_data, method = "fn")
 summary(qr_low)
 
+# ------------------------------------------------------------
+# 6. Hilbert-Based Confidence Intervals
+# ------------------------------------------------------------
 compute_hilbert_cis <- function(model, data, tau = 0.05) {
   beta_poly <- coef(model)[c("(Intercept)", "t", "t_sq")]
   n <- nrow(data)
   scaling_factors <- c(n^(1/2), n^(3/2), n^(5/2))
+  
   H3 <- hilb(3)
   H3_inv <- solve(H3)
+  
   noise_params <- list(
     Laplace = list(f0 = (1/2) * exp(-abs(VGAM::qlaplace(tau))), name = "Laplace"),
     Gaussian = list(f0 = dnorm(qnorm(tau)), name = "Gaussian"),
-    Cauchy = list(f0 = dcauchy(qcauchy(tau)), name = "Cauchy")
+    Cauchy  = list(f0 = dcauchy(qcauchy(tau)), name = "Cauchy")
   )
+  
   results <- lapply(noise_params, function(np) {
     omega2 <- (tau * (1 - tau)) / (np$f0^2)
     Sigma <- omega2 * diag(1 / scaling_factors) %*% H3_inv %*% diag(1 / scaling_factors)
     se <- sqrt(diag(Sigma))
     data.frame(
-      Parameter = c("Intercept", "t", "t_sq"),
+      Parameter = c("Intercept", "t", "t^2"),
       Estimate = beta_poly,
       CI_Lower = beta_poly - 1.96 * se,
       CI_Upper = beta_poly + 1.96 * se,
       Noise = np$name
     )
   }) %>% bind_rows()
+  
   return(results)
 }
+
 hilbert_cis <- compute_hilbert_cis(qr_low, river_data, tau = 0.05)
 print(hilbert_cis)
 
+# ------------------------------------------------------------
+# 7. Prediction and Plotting
+# ------------------------------------------------------------
 predicted_values <- predict(qr_low, newdata = river_data)
 yrange <- range(c(river_data$Value, predicted_values), na.rm = TRUE)
 

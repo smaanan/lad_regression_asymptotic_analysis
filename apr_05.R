@@ -17,13 +17,25 @@ river_tsibble <- read_delim("river_discharge.txt", delim = ";", skip = 36, trim_
   filter(Date >= as.Date("2000-01-01"), Date < as.Date("2020-03-01"))
 
 # ------------------------------------------------------------
-# 2. Decomposition Plot
+# 2. Time Series Decomposition for River Discharge Data
 # ------------------------------------------------------------
-ts_msts <- msts(river_tsibble$Value, seasonal.periods = c(365.25))
+# Convert the river discharge data into an msts object.
+# Here we assume the time series starts in 2000.
+ts_msts <- msts(river_tsibble$Value, seasonal.periods = c(365.25), start = 2000)
+
+# Decompose the time series using mstl.
 decomp_msts <- mstl(ts_msts)
-autoplot(decomp_msts) +
-  ggtitle("River Discharge Decomposition") +
-  theme_bw()
+
+# Create a decomposition plot with enhanced formatting.
+png("river_series_decomposition.png", width = 900, height = 600, res = 120)
+autoplot(decomp_msts) + 
+  ggtitle("River Discharge Decomposition") + 
+  theme_bw() +
+  theme(plot.title = element_text(hjust = 0.5)) +
+  scale_x_continuous(name = "Year", 
+                     breaks = seq(2000, 2020, by = 5))  # Adjust breaks as needed
+dev.off()
+
 
 # ------------------------------------------------------------
 # 3. Prepare Data for Regression

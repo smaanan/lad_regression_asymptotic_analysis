@@ -109,13 +109,23 @@ print(hilbert_cis)
 predicted_values <- predict(qr_low, newdata = river_data)
 yrange <- range(c(river_data$Value, predicted_values), na.rm = TRUE)
 
+# Calculate the turning point date (mid-2007)
+turning_point_date <- as.Date("2000-01-01") + 2556  # t = 2557 days ≈ mid-2007
+
 png("fit_line_plot.png", width = 900, height = 600, res = 120)
 plot(river_data$Date, river_data$Value, type = "l", col = "gray", lwd = 2,
      xlab = "Date", ylab = "Discharge Value",
      main = "River Discharge with Quantile Regression Fit (tau = 0.05)",
      ylim = yrange)
 lines(river_data$Date, predicted_values, col = "red", lwd = 2)
+
+# Add vertical line for the turning point
+abline(v = turning_point_date, lty = 2, col = "blue", lwd = 2)
+
 grid()
-legend("topright", legend = c("Observed", "Fitted Line"),
-       col = c("gray", "red"), lty = c(1, 1), lwd = c(2, 2))
+legend("topright", 
+       legend = c("Observed", "Fitted Line", "Turning Point"),
+       col = c("gray", "red", "blue"), 
+       lty = c(1, 1, 2), 
+       lwd = c(2, 2, 2))
 dev.off()

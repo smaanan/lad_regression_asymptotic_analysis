@@ -68,7 +68,29 @@ qr_low <- rq(Value ~ t + t_sq + yearly_sin + yearly_cos, tau = 0.05, data = rive
 summary(qr_low)
 
 # ------------------------------------------------------------
-# 6. Hilbert-Based Confidence Intervals
+# 6. Calculate Turning Point
+# ------------------------------------------------------------
+calculate_turning_point <- function(model, data) {
+  beta1 <- coef(model)["t"]
+  beta2 <- coef(model)["t_sq"]
+  turning_day <- round(-beta1 / (2 * beta2))
+  turning_date <- data$Date[turning_day]
+  
+  list(
+    turning_day = turning_day,
+    turning_date = turning_date,
+    formula = paste0("t = -β1/(2β2) = -", round(beta1, 2), "/(2*", round(beta2, 4), ")")
+  )
+}
+
+turning_point <- calculate_turning_point(qr_low, river_data)
+cat("Turning point calculation:\n")
+cat(turning_point$formula, "\n")
+cat("Estimated turning point at day", turning_point$turning_day, "\n")
+cat("Corresponding date:", as.character(turning_point$turning_date), "\n")
+
+# ------------------------------------------------------------
+# 7. Hilbert-Based Confidence Intervals
 # ------------------------------------------------------------
 compute_hilbert_cis <- function(model, data, tau = 0.05) {
   beta_poly <- coef(model)[c("(Intercept)", "t", "t_sq")]
@@ -104,14 +126,12 @@ hilbert_cis <- compute_hilbert_cis(qr_low, river_data, tau = 0.05)
 print(hilbert_cis)
 
 # ------------------------------------------------------------
-# 7. Prediction and Plotting
+# 8. Prediction and Plotting
 # ------------------------------------------------------------
 predicted_values <- predict(qr_low, newdata = river_data)
 yrange <- range(c(river_data$Value, predicted_values), na.rm = TRUE)
 
 # Calculate the turning point date (mid-2007)
-turning_point_date <- as.Date("2000-01-01") + 2556  # t = 2557 days ≈ mid-2007
-
 png("fit_line_plot.png", width = 900, height = 600, res = 120)
 plot(river_data$Date, river_data$Value, type = "l", col = "gray", lwd = 2,
      xlab = "Date", ylab = "Discharge Value",
@@ -120,7 +140,7 @@ plot(river_data$Date, river_data$Value, type = "l", col = "gray", lwd = 2,
 lines(river_data$Date, predicted_values, col = "red", lwd = 2)
 
 # Add vertical line for the turning point
-abline(v = turning_point_date, lty = 2, col = "blue", lwd = 2)
+abline(v = turning_point$turning_date, lty = 2, col = "blue", lwd = 2)
 
 grid()
 legend("topright", 

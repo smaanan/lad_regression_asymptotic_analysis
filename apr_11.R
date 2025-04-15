@@ -61,19 +61,28 @@ qr_low_simultaneous <- rq(Value ~ t + t_sq + yearly_sin + yearly_cos, tau = 0.05
 summary(qr_low_simultaneous)
 
 # ------------------------------------------------------------
-# 5. FFT-Based Seasonal Extraction Approach
+# 5. FFT-Based Seasonal Extraction Approach (Yearly Cycle)
 # ------------------------------------------------------------
 fft_data <- river_data
 
 # Apply FFT to identify and extract the seasonal component
 fft_values <- fft(fft_data$Value)
-fft_magnitude <- Mod(fft_values)
+N <- length(fft_values)
 
-# Reconstruct the seasonal component using dominant frequencies
-seasonal_indices <- c(1, 2, length(fft_values))  # Keep DC and main seasonal frequencies
-fft_seasonal <- fft_values
-fft_seasonal[-seasonal_indices] <- 0  # Zero out non-seasonal frequencies
-seasonal_component <- Re(fft(fft_seasonal, inverse = TRUE) / length(fft_values))
+# Calculate the FFT index corresponding to the yearly frequency (1 cycle/365.25 days)
+f_yearly <- 1 / 365.25  # Correct frequency in cycles/day
+k_yearly <- f_yearly * N  # Correct index calculation
+k_round <- round(k_yearly)
+
+# Handle Nyquist frequency and R's 1-based indexing
+seasonal_indices <- c(k_round + 1, (N - k_round) + 1)  # Positive + mirrored negative frequency
+
+# Zero out all frequencies except the yearly cycle
+fft_seasonal <- fft_values * 0
+fft_seasonal[seasonal_indices] <- fft_values[seasonal_indices]
+
+# Reconstruct the seasonal component
+seasonal_component <- Re(fft(fft_seasonal, inverse = TRUE) / N)
 
 # Subtract seasonal component from original data
 fft_data <- fft_data %>%

@@ -183,24 +183,6 @@ plot_fit <- y_fit_full[mask]
 
 y_range <- range(c(plot_obs, plot_fit), na.rm = TRUE)
 
-# png("full_model_fit_plot_last2m.png", width = 900, height = 600, res = 120)
-# plot(plot_dates, plot_obs, 
-#      pch = 16, col = "grey50", cex = 0.7,
-#      xlab = "Date", ylab = "Daily Load (MW)",
-#      main = "Quantile Regression Fit (τ = 0.95) for Spain Electricity Demand",
-#      ylim = y_range)
-# lines(plot_dates, plot_fit, col = "darkorange", lwd = 2)
-# grid()
-# legend("bottomright", 
-#        legend = c("Observations", "Fitted Line"),
-#        col = c("grey50", "darkorange"), 
-#        pch = c(16, NA), 
-#        lty = c(NA, 1),
-#        lwd = c(NA, 2),
-#        bg = "white")
-# dev.off()
-
-
 png("full_model_fit_plot_last2m.png", width = 900, height = 600, res = 120)
 plot(plot_dates, plot_obs, type = "l", col = "grey", lwd = 2,
      xlab = "Date", ylab = "Daily Load (MW)",

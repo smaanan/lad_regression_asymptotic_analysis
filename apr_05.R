@@ -36,6 +36,17 @@ autoplot(decomp_msts) +
                      breaks = seq(2000, 2020, by = 5))  # Adjust breaks as needed
 dev.off()
 
+# # Decompose
+# dcmp <- AutoSTR(ts_msts)
+# 
+# png("river_series_decomposition.png", width = 900, height = 600, res = 120)
+# plot(
+#   components(dcmp),
+#   nc = 1,
+#   # cex.lab = 0.8,
+#   main = "River Discharge Decomposition"
+# )
+# dev.off()
 
 # ------------------------------------------------------------
 # 3. Prepare Data for Regression

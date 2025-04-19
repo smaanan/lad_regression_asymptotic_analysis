@@ -59,6 +59,24 @@ autoplot(spain_decomp) +
   scale_x_continuous(breaks = 1:4, labels = 2022:2025)
 dev.off()
 
+# library(forecast)
+# library(stR)
+# 
+# # Create msts object with start time
+# y <- msts(spain_daily$Daily_Load, start = decimal_date(as.Date("2022-01-01")),
+#           seasonal.periods = c(7, 365))
+# # Decompose
+# dcmp <- AutoSTR(y)
+# 
+# png("series_decomposition.png", width = 900, height = 600, res = 100)
+# plot(
+#   components(dcmp),
+#   nc = 1,
+#   cex.lab = 0.8,
+#   main = "Spain Daily Load Decomposition"
+# )
+# dev.off()
+
 # ------------------------------------------------------------
 # 4. Quantile Regression Model Fitting
 # ------------------------------------------------------------

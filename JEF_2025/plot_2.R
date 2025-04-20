@@ -30,6 +30,31 @@ plot_data <- data.frame(
 )
 
 # Create plot
+# ggplot(data.frame(x, y), aes(x, y)) +
+#   geom_point(alpha = 0.6, color = "gray50") +
+#   geom_line(data = plot_data, aes(x, OLS, color = "OLS"), linewidth = 1.2) +
+#   geom_line(data = plot_data, aes(x, Q05, color = "τ = 0.05"), linewidth = 1.2) +
+#   geom_line(data = plot_data, aes(x, Q50, color = "τ = 0.50"), linewidth = 1.2) +
+#   geom_line(data = plot_data, aes(x, Q95, color = "τ = 0.95"), linewidth = 1.2) +
+#   scale_color_manual(
+#     name = "Regression Type",
+#     values = c("OLS" = "darkgreen", 
+#                "τ = 0.05" = "blue",
+#                "τ = 0.50" = "black",
+#                "τ = 0.95" = "red")) +
+#   labs(title = "Regression Comparison: OLS vs Quantile Fits",
+#        subtitle = "Quadratic model with heteroscedastic noise",
+#        x = "Predictor (x)",
+#        y = "Response (y)") +
+#   theme_minimal() +
+#   theme(legend.position = "bottom",
+#         plot.title = element_text(face = "bold", size = 14),
+#         legend.text = element_text(size = 10))
+
+
+# Save the plot as PNG
+png("regression_comparison.png", width = 900, height = 600, res = 120)
+
 ggplot(data.frame(x, y), aes(x, y)) +
   geom_point(alpha = 0.6, color = "gray50") +
   geom_line(data = plot_data, aes(x, OLS, color = "OLS"), linewidth = 1.2) +
@@ -50,3 +75,5 @@ ggplot(data.frame(x, y), aes(x, y)) +
   theme(legend.position = "bottom",
         plot.title = element_text(face = "bold", size = 14),
         legend.text = element_text(size = 10))
+
+dev.off()

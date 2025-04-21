@@ -1,79 +1,50 @@
-library(ggplot2)
-library(quantreg) # For quantile regression
+library(quantreg)
 
-# Generate synthetic data with heteroscedastic noise
+# Generate synthetic data with linear relationship + heteroscedastic noise
 set.seed(123)
 n <- 200
 x <- seq(0, 4, length.out = n)
-y <- 2 + 1.5*x + 0.5*x^2 + rnorm(n, sd = 0.5*x)
+y <- 2 + 1.5*x + rnorm(n, sd = 0.5*x)  # Linear relationship
 
 # Fit models
-ols_fit <- lm(y ~ x + I(x^2)) # Quadratic OLS
-qr_05 <- rq(y ~ x + I(x^2), tau = 0.05) # Lower quantile
-qr_50 <- rq(y ~ x + I(x^2), tau = 0.5) # Median
-qr_95 <- rq(y ~ x + I(x^2), tau = 0.95) # Upper quantile
+tau_levels <- c(0.05, 0.25, 0.5, 0.75, 0.95)
+qr_fits <- lapply(tau_levels, function(t) rq(y ~ x, tau = t))
+ols_fit <- lm(y ~ x)
 
 # Create prediction data
-new_data <- data.frame(x = seq(0, 4, length.out = 300))
-pred_ols <- predict(ols_fit, newdata = new_data)
-pred_05 <- predict(qr_05, newdata = new_data)
-pred_50 <- predict(qr_50, newdata = new_data)
-pred_95 <- predict(qr_95, newdata = new_data)
+new_x <- seq(0, 4, length.out = 300)
+preds <- sapply(qr_fits, predict, newdata = data.frame(x = new_x))
+ols_pred <- predict(ols_fit, newdata = data.frame(x = new_x))
 
-# Combine predictions
-plot_data <- data.frame(
-  x = new_data$x,
-  OLS = pred_ols,
-  Q05 = pred_05,
-  Q50 = pred_50,
-  Q95 = pred_95
+# Set up color scheme
+colors <- c(
+  "darkgreen",   # OLS
+  "blue",        # τ=0.05
+  "dodgerblue",  # τ=0.25
+  "black",       # τ=0.50
+  "red",         # τ=0.75
+  "darkred"      # τ=0.95
 )
 
 # Create plot
-# ggplot(data.frame(x, y), aes(x, y)) +
-#   geom_point(alpha = 0.6, color = "gray50") +
-#   geom_line(data = plot_data, aes(x, OLS, color = "OLS"), linewidth = 1.2) +
-#   geom_line(data = plot_data, aes(x, Q05, color = "τ = 0.05"), linewidth = 1.2) +
-#   geom_line(data = plot_data, aes(x, Q50, color = "τ = 0.50"), linewidth = 1.2) +
-#   geom_line(data = plot_data, aes(x, Q95, color = "τ = 0.95"), linewidth = 1.2) +
-#   scale_color_manual(
-#     name = "Regression Type",
-#     values = c("OLS" = "darkgreen", 
-#                "τ = 0.05" = "blue",
-#                "τ = 0.50" = "black",
-#                "τ = 0.95" = "red")) +
-#   labs(title = "Regression Comparison: OLS vs Quantile Fits",
-#        subtitle = "Quadratic model with heteroscedastic noise",
-#        x = "Predictor (x)",
-#        y = "Response (y)") +
-#   theme_minimal() +
-#   theme(legend.position = "bottom",
-#         plot.title = element_text(face = "bold", size = 14),
-#         legend.text = element_text(size = 10))
-
-
-# Save the plot as PNG
 png("regression_comparison.png", width = 900, height = 600, res = 120)
+par(mar = c(5, 4, 4, 2) + 0.1)  # Adjust margins
 
-ggplot(data.frame(x, y), aes(x, y)) +
-  geom_point(alpha = 0.6, color = "gray50") +
-  geom_line(data = plot_data, aes(x, OLS, color = "OLS"), linewidth = 1.2) +
-  geom_line(data = plot_data, aes(x, Q05, color = "τ = 0.05"), linewidth = 1.2) +
-  geom_line(data = plot_data, aes(x, Q50, color = "τ = 0.50"), linewidth = 1.2) +
-  geom_line(data = plot_data, aes(x, Q95, color = "τ = 0.95"), linewidth = 1.2) +
-  scale_color_manual(
-    name = "Regression Type",
-    values = c("OLS" = "darkgreen", 
-               "τ = 0.05" = "blue",
-               "τ = 0.50" = "black",
-               "τ = 0.95" = "red")) +
-  labs(title = "Regression Comparison: OLS vs Quantile Fits",
-       subtitle = "Quadratic model with heteroscedastic noise",
-       x = "Predictor (x)",
-       y = "Response (y)") +
-  theme_minimal() +
-  theme(legend.position = "bottom",
-        plot.title = element_text(face = "bold", size = 14),
-        legend.text = element_text(size = 10))
+# Base plot
+plot(x, y, col = "gray50", pch = 19, cex = 0.8,
+     main = "Regression Comparison: OLS vs Quantile Fits",
+     xlab = "Predictor (x)", ylab = "Response (y)",
+     panel.first = grid())
+
+# Add prediction lines
+lines(new_x, ols_pred, col = colors[1], lwd = 2)
+for(i in 1:ncol(preds)) {
+  lines(new_x, preds[,i], col = colors[i+1], lwd = 2)
+}
+
+# Add legend
+legend("topleft", 
+       legend = c("OLS", paste("τ =", tau_levels)),
+       col = colors, lwd = 2, cex = 0.9, bg = "white")
 
 dev.off()

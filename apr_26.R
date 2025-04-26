@@ -98,35 +98,6 @@ cat("\nSimulation completed!\n")
 # Visualization
 # ------------------------
 
-# # Plot empirical vs theoretical covariance matrices
-# png("Hilbert_Covariance_Comparison.png", width = 1200, height = 800)
-# par(mfrow = c(2, 3))  # 2 rows, 3 columns
-# 
-# for (noise_type in noise_types) {
-#   
-#   # Empirical Covariance
-#   heatmap.2(
-#     results[[noise_type]]$empirical,
-#     main = paste(noise_type, "Empirical Covariance"),
-#     dendrogram = "none", Rowv = FALSE, Colv = FALSE,
-#     trace = "none", key = TRUE, symkey = FALSE,
-#     col = bluered(100), breaks = 100
-#   )
-#   
-#   # Theoretical Covariance
-#   heatmap.2(
-#     results[[noise_type]]$theoretical,
-#     main = paste(noise_type, "Theoretical H3^{-1}"),
-#     dendrogram = "none", Rowv = FALSE, Colv = FALSE,
-#     trace = "none", key = TRUE, symkey = FALSE,
-#     col = bluered(100), breaks = 100
-#   )
-# }
-# 
-# dev.off()
-# cat("Covariance comparison plots saved as 'Hilbert_Covariance_Comparison.png'.\n")
-
-
 # Plot empirical vs theoretical covariance matrices
 png("Hilbert_Covariance_Comparison.png", width = 1200, height = 800)
 par(mfrow = c(2, 3))  # 2 rows, 3 columns

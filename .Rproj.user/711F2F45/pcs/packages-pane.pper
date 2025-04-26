@@ -1,7 +1,7 @@
 {
     "installOptions": {
         "installFromRepository": true,
-        "libraryPath": "/home/saidmaanan/R/x86_64-redhat-linux-gnu-library/4.4",
+        "libraryPath": "/home/saidmaanan/R/x86_64-redhat-linux-gnu-library/4.5",
         "installDependencies": true
     }
 }

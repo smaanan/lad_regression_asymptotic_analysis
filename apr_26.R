@@ -217,3 +217,124 @@ for (noise_type in noise_types) {
 
 dev.off()
 cat("Convergence plots saved as 'Quadratic_Term_Convergence.png'.\n")
+
+
+# ----------------------------------------
+# Confidence Interval Coverage Analysis for beta2 (with Progress Bar and Base R)
+# ----------------------------------------
+
+cat("Starting confidence interval coverage analysis...\n")
+
+# Setup parameters
+alphas <- c(5/2, 5/2 - 0.1, 5/2 - 0.2)  # Different scaling exponents
+critical_value <- 1.96
+T_sample <- max_T  # Use the final sample size T = 1e5
+n_seeds <- num_seeds
+
+# Initialize storage
+coverage_results <- data.frame()
+
+total_steps <- length(noise_types) * length(alphas) * n_seeds
+pb <- txtProgressBar(min = 0, max = total_steps, style = 3)  # Create progress bar
+step_counter <- 0
+
+for (noise_type in noise_types) {
+  
+  set.seed(789)  # Different seed for coverage analysis
+  noise <- switch(
+    noise_type,
+    "Laplace" = rexp(T_sample, 1/scale) - rexp(T_sample, 1/scale),
+    "Gaussian" = rnorm(T_sample, sd = scale),
+    "Cauchy" = rcauchy(T_sample, scale = scale)
+  )
+  
+  # Compute theoretical standard deviation for beta2
+  f0 <- switch(
+    noise_type,
+    "Laplace" = 1/2,
+    "Gaussian" = dnorm(0),
+    "Cauchy" = dcauchy(0)
+  )
+  omega2 <- (0.5 * 0.5) / (f0^2)
+  sigma_beta2 <- sqrt(omega2 * H3_inv[3, 3])  # Focus on variance of beta2
+  
+  for (alpha_val in alphas) {
+    
+    coverage_count <- 0
+    
+    for (seed in 1:n_seeds) {
+      set.seed(seed + 1000)  # To ensure reproducibility but vary seeds
+      
+      # Generate data
+      data <- generate_quadratic_data(T_sample, beta_true, noise)
+      
+      # Fit quantile regression
+      fit <- rq(y ~ t + t2, data = data, tau = 0.5)
+      beta2_hat <- coef(fit)[3]
+      
+      # Compute confidence interval
+      lower_bound <- beta2_hat - critical_value * sigma_beta2 / T_sample^alpha_val
+      upper_bound <- beta2_hat + critical_value * sigma_beta2 / T_sample^alpha_val
+      
+      # Check coverage
+      if (beta_true[3] >= lower_bound && beta_true[3] <= upper_bound) {
+        coverage_count <- coverage_count + 1
+      }
+      
+      # Update progress bar
+      step_counter <- step_counter + 1
+      setTxtProgressBar(pb, step_counter)
+    }
+    
+    # Store results
+    coverage_rate <- coverage_count / n_seeds
+    coverage_results <- rbind(
+      coverage_results,
+      data.frame(
+        Noise_Type = noise_type,
+        Alpha = round(alpha_val, 3),
+        Coverage = round(coverage_rate, 3)
+      )
+    )
+  }
+}
+
+close(pb)
+cat("\nConfidence interval coverage analysis completed!\n")
+
+# ------------------------
+# Visualization with Base R
+# ------------------------
+
+png("Beta2_Coverage_Comparison.png", width = 1000, height = 600)
+par(mfrow = c(1, 3), mar = c(5, 5, 4, 2) + 0.1)
+
+for (noise_type in noise_types) {
+  
+  # Subset results for current noise type
+  subset_data <- subset(coverage_results, Noise_Type == noise_type)
+  
+  # Bar plot
+  barplot(
+    height = subset_data$Coverage,
+    names.arg = subset_data$Alpha,
+    ylim = c(0, 1),
+    col = "skyblue",
+    main = paste(noise_type, "Noise"),
+    xlab = expression(alpha),
+    ylab = "Coverage Probability",
+    cex.names = 1.2,
+    cex.lab = 1.2,
+    cex.main = 1.4
+  )
+  
+  # Add target line at 0.95
+  abline(h = 0.95, col = "red", lty = 2, lwd = 2)
+  
+  # Add grid
+  grid(nx = NA, ny = NULL)
+}
+
+dev.off()
+
+cat("Coverage comparison plots saved as 'Beta2_Coverage_Comparison.png'.\n")

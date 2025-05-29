@@ -93,11 +93,11 @@ scaling <- c(
 
 # (b) Build Hilbert matrix H[i,j] = 1/(i+j+1) for i,j=0,1,2
 H3 <- hilbert(3)
-H3 <- matrix(c(
-  1,   1/2, 1/3,
-  1/2, 1/3, 1/4,
-  1/3, 1/4, 1/5
-), nrow = 3, byrow = TRUE)
+# H3 <- matrix(c(
+#   1,   1/2, 1/3,
+#   1/2, 1/3, 1/4,
+#   1/3, 1/4, 1/5
+# ), nrow = 3, byrow = TRUE)
 H_inv <- solve(H3)
 
 # (c) Estimate f(0) from residuals
@@ -134,3 +134,16 @@ diag_comparison <- data.frame(
   Ratio = diag(cov_beta_delta)/diag(cov_beta_hilbert)
 )
 print(diag_comparison)
+
+
+
+# Find log(I(78)) from actual data
+obs_log_I_78 <- france_cases %>% filter(t == 78) %>% pull(log_cases)
+cat(sprintf("Observed log(I(78)) = %.3f\n", obs_log_I_78))
+
+# Compare with Hilbert-based CI from previous result
+ci_lower <- res_T70$ci[1]
+ci_upper <- res_T70$ci[2]
+in_ci <- obs_log_I_78 >= ci_lower & obs_log_I_78 <= ci_upper
+cat(sprintf("Is observed value within CI? %s\n", ifelse(in_ci, "YES", "NO")))
+

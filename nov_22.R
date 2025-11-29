@@ -59,8 +59,9 @@ assumed_distributions <- c("Laplace", "Gaussian", "Cauchy")
 beta0 <- 2
 tau_values <- c(0.25, 0.50, 0.75)
 alpha_values <- c(0.5, 0.4, 0.3)
-T_values <- c(200, 1000, 5000)
-num_sim <- 500
+T_values <- c(100, 200, 500, 1000, 2000)
+# T_values <- c(200, 1000, 5000)
+num_sim <- 1000
 
 # ============================================================
 # 5. Function: compute coverage for one simulation run
@@ -158,75 +159,94 @@ alpha_vals    <- sort(unique(results$Alpha))
 tau_vals      <- sort(unique(results$Tau))
 
 # Aesthetics
-col_alpha  <- c("blue", "red", "darkgreen")[match(alpha_vals, alpha_vals)]
-lty_assumed <- c("solid", "dashed", "dotted")[match(assumed_vals, assumed_vals)]
+col_alpha  <- c("blue", "red", "darkgreen")
+lty_assumed <- c(1, 2, 3)
 
-# map taus to pch
-pch_tau <- c("0.25"=19, "0.5"=17, "0.75"=15)
+# ============================================================
+# Output as EPS
+# ============================================================
+postscript("robustness_plots_by_tau.eps",
+           width = 10, height = 8,
+           horizontal = FALSE,
+           onefile = FALSE,
+           paper = "special")
 
-png("robustness_plots_by_tau.png", width=1600, height=1200, res=140)
 par(mfrow = c(length(tau_vals), length(true_vals)),
-    mar = c(4.5,4.5,3.5,1))
+    # mar = c(4, 3, 2.5, 1),
+    # oma = c(0, 4, 2, 0), 
+    mar = c(4, 2, 1.1, 1), 
+    oma = c(0, 4, 2, 0))    # reserve space for unified labels
 
-for (tau in tau_vals) {
-  for (true_dist in true_vals) {
+for (row in seq_along(tau_vals)) {
+  tau <- tau_vals[row]
+  
+  for (col in seq_along(true_vals)) {
+    true_dist <- true_vals[col]
     
     sub <- subset(results, TrueDist == true_dist & Tau == tau)
     
-    # dynamic y-limits
-    y_min <- min(sub$Coverage)
-    y_max <- max(sub$Coverage)
-    y_range <- range(y_min, y_max)
+    # ---- Dynamic y-limits ----
+    y_min_raw <- min(sub$Coverage)
+    y_max_raw <- max(sub$Coverage)
     
-    plot(
-      NA, NA, 
-      xlim = range(T_values),
-      ylim = y_range,
-      log = "x",
-      xlab = "T", 
-      ylab = "Coverage",
-      main = paste("True:", true_dist, "| tau =", tau)
-    )
+    if (y_max_raw == 0) {
+      y_range <- c(0, 0.05)
+    } else {
+      y_min <- if (y_min_raw <= 0.01) 0 else max(0, y_min_raw - 0.05 * y_min_raw)
+      buffer <- max(0.005, 0.05 * y_max_raw)
+      y_max <- min(1, y_max_raw + buffer)
+      y_range <- c(y_min, y_max)
+    }
+    
+    # ---- Base plot ----
+    plot(NA, NA,
+         xlim = range(T_values),
+         ylim = y_range,
+         log = "x",
+         # xlab = if (row == length(tau_vals)) "T" else "",
+         xlab = "T",
+         # ylab = if (col == 1) bquote(tau == .(tau)) else "",
+         ylab = "",
+         main = if (row == 1) paste("True:", true_dist) else "")
     
     grid(col = "lightgray", lty = "dotted")
-    abline(h = 0.95, col = "gray30", lty = 2)
     
-    # Draw curves for each assumed distribution and alpha
+    # ---- Draw curves ----
     for (assumed_dist in assumed_vals) {
       subA <- subset(sub, AssumedDist == assumed_dist)
       
       for (alpha in alpha_vals) {
         subB <- subset(subA, Alpha == alpha)
-        
-        if (nrow(subB) == 0) 
-          next
+        if (nrow(subB) == 0) next
         
         ord <- order(subB$T)
         
-        lines(
-          subB$T[ord],
-          subB$Coverage[ord],
-          col = col_alpha[match(alpha, alpha_vals)],
-          lty = lty_assumed[match(assumed_dist, assumed_vals)],
-          type = "b",
-          pch = pch_tau[as.character(tau)],
-          cex = 1
-        )
+        lines(subB$T[ord], subB$Coverage[ord],
+              col = col_alpha[match(alpha, alpha_vals)],
+              lty = lty_assumed[match(assumed_dist, assumed_vals)],
+              type = "b", cex = 1, pch = 20)
       }
+    }
+    
+    # ---- Legend only in top row, last column or first column? ----
+    if (row == 1 && col == 1) {
+      legend("topright",
+             legend = c(
+               lapply(alpha_vals, function(a) bquote(alpha == .(a))),
+               paste("Assumed:", assumed_vals)
+             ),
+             col = c(col_alpha, rep("black", length(lty_assumed))),
+             lty = c(rep(1, length(alpha_vals)), lty_assumed),
+             bty = "o", cex = 0.9, bg = "white")
+    }
+    
+    if (col == 1) {
+      mtext(bquote(tau == .(tau)), side = 2, line = 2, at = mean(y_range), las = 0, cex = 0.8)
     }
   }
 }
 
-# Add legends outside plotting area
-par(xpd = TRUE)
-
-legend("bottom", inset = -0.15, horiz = TRUE,
-       legend = paste("alpha =", alpha_vals),
-       col = col_alpha, lty = 1, pch = NA, bty = "n", title = "Scaling exponent α")
-
-legend("bottom", inset = -0.24, horiz = TRUE,
-       legend = paste("Assumed:", assumed_vals),
-       col = "black", lty = lty_assumed, pch = NA, bty = "n",
-       title = "Assumed distribution")
+# ----- Unified Y-axis label -----
+mtext("Coverage", side = 2, line = 2, outer = TRUE)
 
 dev.off()

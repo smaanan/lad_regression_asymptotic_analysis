@@ -1,14 +1,14 @@
 {
     "left": {
-        "splitterpos": 360,
+        "splitterpos": 359,
         "topwindowstate": "NORMAL",
-        "panelheight": 945,
-        "windowheight": 983
+        "panelheight": 944,
+        "windowheight": 982
     },
     "right": {
-        "splitterpos": 560,
+        "splitterpos": 559,
         "topwindowstate": "NORMAL",
-        "panelheight": 945,
-        "windowheight": 983
+        "panelheight": 944,
+        "windowheight": 982
     }
 }

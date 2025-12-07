@@ -1,131 +1,159 @@
-# ------------------------------------------------------------
-# Revised Code: Noise-Specific Confidence Intervals
-# ------------------------------------------------------------
+# =====================================================================
+# Global Temperature Trend Analysis (Median Quantile, τ = 0.5)
+# Experiments:
+#   1. Noise-specific confidence intervals (Laplace, Gaussian, Cauchy)
+#   2. Kernel-based confidence intervals
+# =====================================================================
+
 library(quantreg)
 library(dplyr)
 library(pracma)
+library(KernSmooth)
 
-# ---- Data Preparation (Unchanged) ----
+# ---------------------------------------------------------------------
+# 0. Data preparation (shared by both experiments)
+# ---------------------------------------------------------------------
 temp_data <- data.frame(
   Year = tempAnomaly$Year,
   Anomaly = tempAnomaly$Anomaly
 ) %>% 
   mutate(
-    t = Year - min(Year) + 1,  # Time index starting at 1 (1850 = t=1)
+    t = Year - min(Year) + 1,
     t_sq = t^2
   )
 
-# ---- Median Regression (τ = 0.5) ----
-lad_model <- rq(Anomaly ~ t + t_sq, tau = 0.5, data = temp_data, method = 'fn')
-beta_hat <- coef(lad_model)
-
-# ---- Theoretical Setup ----
 T_length <- nrow(temp_data)
 scaling_factors <- c(T_length^(1/2), T_length^(3/2), T_length^(5/2))
-H_inv <- solve(hilbert(3))  # For intercept + t + t²
+H_inv <- solve(hilbert(3))   # Asymptotic Hilbert inverse for {1, t, t^2}
 
-# Noise-specific densities at median (F^{-1}(0.5))
+# ---------------------------------------------------------------------
+# 1. LAD estimation (shared)
+# ---------------------------------------------------------------------
+lad_model <- rq(Anomaly ~ t + t_sq, tau = 0.5, data = temp_data, method = "fn")
+beta_hat <- coef(lad_model)
+
+cat("\n===============================================================\n")
+cat("             LAD ESTIMATION COMPLETE (τ = 0.5)\n")
+cat("===============================================================\n")
+print(beta_hat)
+
+# =====================================================================
+# Experiment 1 — Noise-specific confidence intervals
+# =====================================================================
+
 noise_types <- list(
-  Laplace = list(
-    f0 = 1/2,  # Laplace density at median (0)
-    label = "Laplace"
-  ),
-  Gaussian = list(
-    f0 = dnorm(0),  # Gaussian density at median (0)
-    label = "Gaussian"
-  ),
-  Cauchy = list(
-    f0 = dcauchy(0),  # Cauchy density at median (0)
-    label = "Cauchy"
-  )
+  Laplace = list(f0 = 1/2,        label = "Laplace"),
+  Gaussian = list(f0 = dnorm(0),  label = "Gaussian"),
+  Cauchy = list(f0 = dcauchy(0),  label = "Cauchy")
 )
 
-# ---- Compute CIs for Each Noise Type ----
-results <- lapply(noise_types, function(noise) {
-  # Asymptotic variance adjustment
-  omega2 <- 1 / (4 * noise$f0^2)
+noise_results <- lapply(noise_types, function(noise) {
+  omega2 <- 1 / (4 * noise$f0^2)   # τ(1−τ)=0.25 for τ=0.5
   Sigma_beta <- omega2 * diag(1/scaling_factors) %*% H_inv %*% diag(1/scaling_factors)
-  
-  # Standard errors and CIs
   se <- sqrt(diag(Sigma_beta))
+  
   data.frame(
-    Parameter = c("Intercept", "t", "t²"),
+    Parameter = c("Intercept", "t", "t^2"),
     Estimate = beta_hat,
-    CI_Lower = beta_hat - 1.96 * se,
-    CI_Upper = beta_hat + 1.96 * se,
+    CI_Lower = beta_hat - 1.96*se,
+    CI_Upper = beta_hat + 1.96*se,
     Noise = noise$label
   )
 }) %>% bind_rows()
 
-# ---- Print Results ----
-cat("Noise-Specific Confidence Intervals:\n")
-print(results, row.names = FALSE)
+cat("\n===============================================================\n")
+cat("    EXPERIMENT 1: Noise-specific Confidence Intervals\n")
+cat("===============================================================\n")
+print(noise_results, row.names = FALSE)
 
-# ------------------------------------------------------------
-# Base R Plot with Confidence Lines
-# ------------------------------------------------------------
-
-png("temperature_anomaly.png", width = 900, height = 600, res = 120)
-
-# Scatter plot of observations
-plot(temp_data$Year, temp_data$Anomaly,
-     main = "Global Temperature Anomalies (1850-2025)\nLAD Fit with 95% Confidence Lines",
-     xlab = "Year", ylab = "Temperature Anomaly (°C)",
-     pch = 19, col = "grey60", cex = 0.7,
-     ylim = range(temp_data$Anomaly) * 1)
-
-
-# Generate predictions across full time range
+# --- Prediction grid (shared with experiment 2)
 pred_years <- seq(min(temp_data$Year), max(temp_data$Year))
 pred_t <- pred_years - min(temp_data$Year) + 1
-X_pred <- cbind(1, pred_t, pred_t^2)  # Model matrix for predictions
+X_pred <- cbind(1, pred_t, pred_t^2)
 
-# Define line styles
-line_styles <- c(Laplace = "dashed", 
-                 Gaussian = "dotted", 
-                 Cauchy = "dotdash")
-line_colors <- c(Laplace = "blue", 
-                 Gaussian = "darkgreen", 
-                 Cauchy = "red")
+# --- Plot noise-specific CIs
+png("temperature_anomaly_noise_specific.png", width = 900, height = 600, res = 120)
 
-# Plot confidence lines for each noise type
-for(noise_name in names(noise_types)) {
-  # Get noise-specific covariance matrix
-  noise <- noise_types[[noise_name]]
-  omega2 <- 1/(4 * noise$f0^2)
+plot(temp_data$Year, temp_data$Anomaly,
+     main = "Temperature Anomalies (1850–2025)\nLAD Fit with Noise-Specific CIs",
+     xlab = "Year", ylab = "Temperature Anomaly (°C)",
+     pch = 19, col = "grey60", cex = 0.7)
+
+line_styles <- c(Laplace = "dashed", Gaussian = "dotted", Cauchy = "dotdash")
+line_colors <- c(Laplace = "blue", Gaussian = "darkgreen", Cauchy = "red")
+
+for (noise_name in names(noise_types)) {
+  f0 <- noise_types[[noise_name]]$f0
+  omega2 <- 1/(4 * f0^2)
   Sigma_beta <- omega2 * diag(1/scaling_factors) %*% H_inv %*% diag(1/scaling_factors)
   
-  # Calculate prediction variance
-  pred_var <- diag(X_pred %*% Sigma_beta %*% t(X_pred))
-  pred_se <- sqrt(pred_var)
-  
-  # Confidence limits
+  pred_se <- sqrt(diag(X_pred %*% Sigma_beta %*% t(X_pred)))
   y_fit <- X_pred %*% beta_hat
-  y_lower <- y_fit - 1.96 * pred_se
-  y_upper <- y_fit + 1.96 * pred_se
   
-  # Plot upper and lower bounds
-  lines(pred_years, y_lower, 
-        col = line_colors[noise_name], lty = line_styles[noise_name], lwd = 1.5)
-  lines(pred_years, y_upper, 
-        col = line_colors[noise_name], lty = line_styles[noise_name], lwd = 1.5)
+  lines(pred_years, y_fit - 1.96*pred_se, col = line_colors[noise_name],
+        lty = line_styles[noise_name], lwd = 1.5)
+  lines(pred_years, y_fit + 1.96*pred_se, col = line_colors[noise_name],
+        lty = line_styles[noise_name], lwd = 1.5)
 }
 
-# Add LAD fit line
-lines(pred_years, X_pred %*% beta_hat,
-      col = "darkorange", lwd = 2.5)
+# LAD fit
+lines(pred_years, X_pred %*% beta_hat, col = "darkorange", lwd = 2.5)
 
-grid()
-
-# Add legend
 legend("topleft", 
        legend = c("Observations", "Median fit", 
-                  "Laplace c.i.", "Gaussian c.i.", "Cauchy c.i."),
+                  "Laplace", "Gaussian", "Cauchy"),
        col = c("grey60", "darkorange", line_colors),
        pch = c(19, NA, NA, NA, NA),
        lty = c(NA, 1, 2, 3, 4),
-       lwd = c(NA, 2.5, rep(1.5, 3)),
-       pt.cex = c(0.7, NA, NA, NA, NA),
-       bg = "white", ncol = 1, bty = "o")
+       lwd = c(NA, 2.5, rep(1.5, 3)))
+
+dev.off()
+
+# =====================================================================
+# Experiment 2 — Kernel-based sparsity estimation
+# =====================================================================
+
+residuals <- resid(lad_model)
+h <- bw.SJ(residuals)
+kde <- bkde(residuals, bandwidth = h)
+f0_est <- approx(kde$x, kde$y, xout = 0)$y
+
+omega2_kernel <- 1/(4 * f0_est^2)
+Sigma_kernel <- omega2_kernel * diag(1/scaling_factors) %*% H_inv %*% diag(1/scaling_factors)
+se_kernel <- sqrt(diag(Sigma_kernel))
+
+kernel_results <- data.frame(
+  Parameter = c("Intercept", "t", "t^2"),
+  Estimate = beta_hat,
+  CI_Lower = beta_hat - 1.96*se_kernel,
+  CI_Upper = beta_hat + 1.96*se_kernel,
+  Method = "Kernel"
+)
+
+cat("\n===============================================================\n")
+cat("      EXPERIMENT 2: Kernel-based Confidence Intervals\n")
+cat("===============================================================\n")
+print(kernel_results, row.names = FALSE)
+
+# --- Kernel CI plot
+png("temperature_anomaly_kernel.png", width = 900, height = 600, res = 120)
+
+plot(temp_data$Year, temp_data$Anomaly,
+     main = "Temperature Anomalies (1850–2025)\nKernel-based 95% Confidence Band",
+     xlab = "Year", ylab = "Temperature Anomaly (°C)",
+     pch = 19, col = "grey60", cex = 0.7)
+
+pred_se_kernel <- sqrt(diag(X_pred %*% Sigma_kernel %*% t(X_pred)))
+y_fit <- X_pred %*% beta_hat
+
+polygon(c(pred_years, rev(pred_years)),
+        c(y_fit - 1.96*pred_se_kernel, rev(y_fit + 1.96*pred_se_kernel)),
+        col = rgb(0, 0, 1, 0.2), border = NA)
+
+lines(pred_years, y_fit, col = "darkorange", lwd = 2.5)
+
+legend("topleft", legend = c("Observations", "Median fit", "Kernel CI"),
+       col = c("grey60", "darkorange", rgb(0,0,1,0.2)),
+       pch = c(19, NA, 15), lty = c(NA, 1, NA))
 
 dev.off()

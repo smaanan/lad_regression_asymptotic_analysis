@@ -1,5 +1,6 @@
 # ------------------------------------------------------------
-# Combined R Script for Quantile Regression Applications
+# Spain Peak Demand – Unified Quantile Regression Script
+# τ = 0.95
 # ------------------------------------------------------------
 
 library(dplyr)
@@ -9,6 +10,7 @@ library(quantreg)
 library(ggplot2)
 library(pracma)
 library(jmuOutlier)
+library(KernSmooth)
 
 # ------------------------------------------------------------
 # 1. Data Preprocessing
@@ -28,7 +30,7 @@ combined_data <- bind_rows(
 ) %>% arrange(DateTime)
 
 # ------------------------------------------------------------
-# 2. Create Daily Data
+# 2. Daily Aggregation
 # ------------------------------------------------------------
 
 create_daily_data <- function(country_data) {
@@ -39,108 +41,68 @@ create_daily_data <- function(country_data) {
     arrange(Date)
 }
 
-spain_daily <- combined_data %>% create_daily_data()
+spain_daily <- create_daily_data(combined_data)
 
 # ------------------------------------------------------------
-# 3. Time Series Decomposition
-# ------------------------------------------------------------
-
-decompose_daily <- function(daily_data) {
-  msts_data <- msts(daily_data$Daily_Load, seasonal.periods = c(7, 365.25))
-  mstl(msts_data)
-}
-
-spain_decomp <- decompose_daily(spain_daily)
-png("series_decomposition.png", width = 900, height = 600, res = 120)
-autoplot(spain_decomp) + 
-  ggtitle("Spain Daily Load Decomposition") + 
-  theme_bw() +
-  theme(plot.title = element_text(hjust = 0.5)) +
-  scale_x_continuous(breaks = 1:4, labels = 2022:2025)
-dev.off()
-
-# library(forecast)
-# library(stR)
-# 
-# # Create msts object with start time
-# y <- msts(spain_daily$Daily_Load, start = decimal_date(as.Date("2022-01-01")),
-#           seasonal.periods = c(7, 365))
-# # Decompose
-# dcmp <- AutoSTR(y)
-# 
-# png("series_decomposition.png", width = 900, height = 600, res = 100)
-# plot(
-#   components(dcmp),
-#   nc = 1,
-#   cex.lab = 0.8,
-#   main = "Spain Daily Load Decomposition"
-# )
-# dev.off()
-
-# ------------------------------------------------------------
-# 4. Quantile Regression Model Fitting
+# 3. Fourier + Polynomial Quantile Regression (τ = 0.95)
 # ------------------------------------------------------------
 
 fit_qr_model <- function(daily_data, tau_val = 0.95) {
-  daily_data <- daily_data %>%
-    mutate(t = row_number(), t_sq = t^2)
+  daily_data <- daily_data %>% mutate(t = row_number(), t_sq = t^2)
   
-  weekly_fourier <- forecast::fourier(ts(daily_data$Daily_Load, frequency = 7), K = 1)
-  yearly_fourier <- forecast::fourier(ts(daily_data$Daily_Load, frequency = 365.25), K = 2)
+  weekly_fourier  <- forecast::fourier(ts(daily_data$Daily_Load, frequency = 7), K = 1)
+  yearly_fourier  <- forecast::fourier(ts(daily_data$Daily_Load, frequency = 365.25), K = 2)
   
   fourier_terms <- cbind(weekly_fourier, yearly_fourier)
-  colnames(fourier_terms) <- c("weekly_sin", "weekly_cos", 
-                               "yearly_sin1", "yearly_cos1", 
-                               "yearly_sin2", "yearly_cos2")
+  colnames(fourier_terms) <- c(
+    "weekly_sin", "weekly_cos",
+    "yearly_sin1", "yearly_cos1",
+    "yearly_sin2", "yearly_cos2"
+  )
   
+  # Orthogonalization of Fourier terms against t, t^2
   fourier_residuals <- apply(fourier_terms, 2, function(col) {
     lm(col ~ t + t_sq, data = daily_data)$residuals
   })
   
   daily_data <- cbind(daily_data, fourier_residuals)
   
-  model_formula <- as.formula(paste("Daily_Load ~ t + t_sq +", paste(colnames(fourier_residuals), collapse = " + ")))
+  model_formula <- as.formula(
+    paste("Daily_Load ~ t + t_sq +", paste(colnames(fourier_residuals), collapse = " + "))
+  )
+  
   rq(model_formula, data = daily_data, tau = tau_val)
 }
 
 spain_model <- fit_qr_model(spain_daily, tau_val = 0.95)
 
 # ------------------------------------------------------------
-# 5. Turning Point Calculation
+# 4. Turning Point
 # ------------------------------------------------------------
 
 calculate_turning_point <- function(model, daily_data) {
   beta1 <- coef(model)["t"]
   beta2 <- coef(model)["t_sq"]
   turning_day <- round(-beta1 / (2 * beta2))
-  turning_date <- daily_data$Date[turning_day]
   
   list(
     turning_day = turning_day,
-    turning_date = turning_date,
-    formula = paste0("t = -β1/(2β2) = -", round(beta1, 2), "/(2*", round(beta2, 4), ")")
+    turning_date = daily_data$Date[turning_day]
   )
 }
 
 turning_point <- calculate_turning_point(spain_model, spain_daily)
-cat("Turning point calculation:\n")
-cat(turning_point$formula, "\n")
-cat("Estimated turning point at day", turning_point$turning_day, "\n")
-cat("Corresponding date:", as.character(turning_point$turning_date), "\n")
-
-summary(spain_model)
 
 # ------------------------------------------------------------
-# 6. Hilbert-Based Confidence Intervals
+# 5. Hilbert-Based CIs (Laplace, Gaussian, Cauchy)
 # ------------------------------------------------------------
 
 compute_hilbert_cis <- function(model, data, tau = 0.95) {
   beta_poly <- coef(model)[c("(Intercept)", "t", "t_sq")]
   n <- nrow(data)
-  scaling_factors <- c(n^(1/2), n^(3/2), n^(5/2))
   
-  H3 <- hilb(3)
-  H3_inv <- solve(H3)
+  scaling_factors <- c(n^(1/2), n^(3/2), n^(5/2))
+  H3_inv <- solve(hilb(3))
   
   noise_params <- list(
     Laplace  = list(f0 = (1/2) * exp(-abs(qlaplace(tau))), name = "Laplace"),
@@ -150,7 +112,7 @@ compute_hilbert_cis <- function(model, data, tau = 0.95) {
   
   results <- lapply(noise_params, function(np) {
     omega2 <- (tau * (1 - tau)) / (np$f0^2)
-    Sigma <- omega2 * diag(1 / scaling_factors) %*% H3_inv %*% diag(1 / scaling_factors)
+    Sigma <- omega2 * diag(1/scaling_factors) %*% H3_inv %*% diag(1/scaling_factors)
     se <- sqrt(diag(Sigma))
     data.frame(
       Parameter = c("Intercept", "t", "t^2"),
@@ -161,32 +123,72 @@ compute_hilbert_cis <- function(model, data, tau = 0.95) {
     )
   }) %>% bind_rows()
   
-  return(results)
+  results
 }
 
 hilbert_results <- compute_hilbert_cis(spain_model, spain_daily, tau = 0.95)
 print(hilbert_results)
 
 # ------------------------------------------------------------
-# 7. Prediction and Plotting
+# 6. Kernel-Based CIs (Distribution-Free)
 # ------------------------------------------------------------
 
-newdata <- spain_daily %>%
-  mutate(t = row_number(), t_sq = t^2)
+compute_kernel_cis <- function(model, data, tau = 0.95) {
+  beta_poly <- coef(model)[c("(Intercept)", "t", "t_sq")]
+  n <- nrow(data)
+  
+  residuals <- resid(model)
+  h <- bw.SJ(residuals)
+  kde <- bkde(residuals, bandwidth = h, kernel = "normal")
+  f0_est <- approx(kde$x, kde$y, xout = 0)$y
+  
+  if (is.na(f0_est) || f0_est < 1e-10)
+    f0_est <- 1/(n * h)
+  
+  H3_inv <- solve(hilb(3))
+  scaling_factors <- c(n^(1/2), n^(3/2), n^(5/2))
+  
+  omega2 <- (tau * (1 - tau)) / (f0_est^2)
+  Sigma <- omega2 * diag(1/scaling_factors) %*% H3_inv %*% diag(1/scaling_factors)
+  
+  se <- sqrt(diag(Sigma))
+  
+  data.frame(
+    Parameter = c("Intercept", "t", "t^2"),
+    Estimate = beta_poly,
+    CI_Lower = beta_poly - 1.96 * se,
+    CI_Upper = beta_poly + 1.96 * se,
+    Method = "Kernel"
+  )
+}
 
-weekly_fourier_new <- forecast::fourier(ts(newdata$Daily_Load, frequency = 7), K = 1)
-yearly_fourier_new <- forecast::fourier(ts(newdata$Daily_Load, frequency = 365.25), K = 2)
-fourier_terms_new <- cbind(weekly_fourier_new, yearly_fourier_new)
-colnames(fourier_terms_new) <- c("weekly_sin", "weekly_cos", 
-                                 "yearly_sin1", "yearly_cos1", 
-                                 "yearly_sin2", "yearly_cos2")
+kernel_results <- compute_kernel_cis(spain_model, spain_daily, tau = 0.95)
+print(kernel_results)
 
-fourier_residuals_new <- apply(fourier_terms_new, 2, function(col) {
+# ------------------------------------------------------------
+# 7. Plot (Original Only)
+# ------------------------------------------------------------
+
+newdata <- spain_daily %>% mutate(t = row_number(), t_sq = t^2)
+fourier_week <- forecast::fourier(ts(newdata$Daily_Load, frequency=7), K=1)
+fourier_year <- forecast::fourier(ts(newdata$Daily_Load, frequency=365.25), K=2)
+
+fourier_terms_new <- cbind(fourier_week, fourier_year)
+colnames(fourier_terms_new) <- c(
+  "weekly_sin", "weekly_cos",
+  "yearly_sin1", "yearly_cos1",
+  "yearly_sin2", "yearly_cos2"
+)
+
+fourier_res <- apply(fourier_terms_new, 2, function(col) {
   lm(col ~ t + t_sq, data = newdata)$residuals
 })
 
-newdata <- cbind(newdata, fourier_residuals_new)
+# fourier_res <- apply(cbind(fourier_week, fourier_year), 2, function(col) {
+#   lm(col ~ t + t_sq, data = newdata)$residuals
+# })
 
+newdata <- cbind(newdata, fourier_res)
 X_full <- model.matrix(formula(spain_model), data = newdata)
 beta_hat <- coef(spain_model)
 y_fit_full <- as.numeric(X_full %*% beta_hat)
@@ -196,22 +198,40 @@ start_date <- end_date %m-% months(12)
 mask <- newdata$Date >= start_date
 
 plot_dates <- newdata$Date[mask]
-plot_obs <- newdata$Daily_Load[mask]
-plot_fit <- y_fit_full[mask]
+plot_obs   <- newdata$Daily_Load[mask]
+plot_fit   <- y_fit_full[mask]
 
-y_range <- range(c(plot_obs, plot_fit), na.rm = TRUE)
+# Calculate appropriate y-axis limits
+y_min <- min(plot_obs, plot_fit) * 0.99  # Add small margin
+y_max <- max(plot_obs, plot_fit) * 1.01  # Add small margin
 
-png("full_model_fit_plot_last2m.png", width = 900, height = 600, res = 120)
+# Create EPS plot
+setEPS()
+postscript("full_model_fit_plot_last12m.eps", width = 7.5, height = 5)
+
+# Base plot with proper y-axis limits
 plot(plot_dates, plot_obs, type = "l", col = "grey", lwd = 2,
      xlab = "Date", ylab = "Daily Load (MW)",
-     main = "Quantile Regression Fit (τ = 0.95) for Spain Electricity Demand",
-     ylim = y_range)
-lines(plot_dates, plot_fit, col = "red", lwd = 2)
-grid()
-legend("bottomright", 
-       legend = c("Observed", "Fitted Line"),
-       col = c("grey", "red"), 
+     main = expression(paste("Quantile Regression Fit (", tau, " = 0.95): Spain Electricity Demand")),
+     ylim = c(y_min, y_max),  # Explicit limits to prevent cutoff
+     cex.lab = 1.2, cex.main = 1.3)
+
+# Add grid lines
+grid(col = "lightgray", lty = "dotted")
+
+# Redraw the observed line on top of grid
+lines(plot_dates, plot_obs, col = "grey", lwd = 2)
+
+# Add fitted line
+lines(plot_dates, plot_fit, col = "red", lwd = 3)
+
+# Legend
+legend("bottomright",
+       legend = c("Observed Daily Load", expression(paste("Fitted (", tau, " = 0.95)"))),
+       col = c("grey", "red"),
        lty = c(1, 1), 
-       lwd = c(2, 2),
-       bg = "white")
+       lwd = c(2, 3), 
+       bg = "white",
+       cex = 1.1)
+
 dev.off()

@@ -136,24 +136,56 @@ cat("===============================================================\n")
 print(kernel_results, row.names = FALSE)
 
 # --- Kernel CI plot
-png("temperature_anomaly_kernel.png", width = 900, height = 600, res = 120)
+# png("temperature_anomaly_kernel.png", width = 900, height = 600, res = 120)
+# 
+# plot(temp_data$Year, temp_data$Anomaly,
+#      main = "Temperature Anomalies (1850–2025)\nKernel-based 95% Confidence Band",
+#      xlab = "Year", ylab = "Temperature Anomaly (°C)",
+#      pch = 19, col = "grey60", cex = 0.7)
+# 
+# pred_se_kernel <- sqrt(diag(X_pred %*% Sigma_kernel %*% t(X_pred)))
+# y_fit <- X_pred %*% beta_hat
+# 
+# polygon(c(pred_years, rev(pred_years)),
+#         c(y_fit - 1.96*pred_se_kernel, rev(y_fit + 1.96*pred_se_kernel)),
+#         col = rgb(0, 0, 1, 0.2), border = NA)
+# 
+# lines(pred_years, y_fit, col = "darkorange", lwd = 2.5)
+# 
+# legend("topleft", legend = c("Observations", "Median fit", "Kernel CI"),
+#        col = c("grey60", "darkorange", rgb(0,0,1,0.2)),
+#        pch = c(19, NA, 15), lty = c(NA, 1, NA))
+# 
+# dev.off()
+
+# --- Kernel CI plot (EPS version with line CIs)
+setEPS()
+postscript("temperature_anomaly_kernel.eps", width = 9, height = 6)
 
 plot(temp_data$Year, temp_data$Anomaly,
-     main = "Temperature Anomalies (1850–2025)\nKernel-based 95% Confidence Band",
-     xlab = "Year", ylab = "Temperature Anomaly (°C)",
+     main = "Temperature Anomalies (1850–2025)\n95% Confidence Interval",
+     xlab = "Year", ylab = "Temperature Anomaly (Celsius)",
      pch = 19, col = "grey60", cex = 0.7)
 
+grid()
+# Compute upper/lower bands
 pred_se_kernel <- sqrt(diag(X_pred %*% Sigma_kernel %*% t(X_pred)))
 y_fit <- X_pred %*% beta_hat
+y_lower <- y_fit - 1.96 * pred_se_kernel
+y_upper <- y_fit + 1.96 * pred_se_kernel
 
-polygon(c(pred_years, rev(pred_years)),
-        c(y_fit - 1.96*pred_se_kernel, rev(y_fit + 1.96*pred_se_kernel)),
-        col = rgb(0, 0, 1, 0.2), border = NA)
+# Confidence interval **lines instead of polygon**
+lines(pred_years, y_lower, col = "blue", lwd = 1.5, lty = 2)
+lines(pred_years, y_upper, col = "blue", lwd = 1.5, lty = 2)
 
+# Fitted line
 lines(pred_years, y_fit, col = "darkorange", lwd = 2.5)
 
-legend("topleft", legend = c("Observations", "Median fit", "Kernel CI"),
-       col = c("grey60", "darkorange", rgb(0,0,1,0.2)),
-       pch = c(19, NA, 15), lty = c(NA, 1, NA))
+legend("topleft",
+       legend = c("Observations", "Median fit", "95% CI"),
+       col = c("grey60", "darkorange", "blue"),
+       pch = c(19, NA, NA),
+       lty = c(NA, 1, 2),
+       lwd = c(NA, 2.5, 1.5))
 
 dev.off()

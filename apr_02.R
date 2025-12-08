@@ -160,7 +160,7 @@ print(kernel_results, row.names = FALSE)
 
 # --- Kernel CI plot (EPS version with line CIs)
 setEPS()
-postscript("temperature_anomaly_kernel.eps", width = 9, height = 6)
+postscript("temperature_anomaly_kernel.eps", width = 7.5, height = 5)
 
 plot(temp_data$Year, temp_data$Anomaly,
      main = "Temperature Anomalies (1850–2025)\n95% Confidence Interval",

@@ -44,6 +44,43 @@ create_daily_data <- function(country_data) {
 spain_daily <- create_daily_data(combined_data)
 
 # ------------------------------------------------------------
+# 2b. Time Series Decomposition (New)
+# ------------------------------------------------------------
+
+library(stR)
+
+# Build multi-seasonal time series: weekly + annual
+msts_spain <- msts(
+  spain_daily$Daily_Load,
+  seasonal.periods = c(7, 365.25),
+  start = c(2022, 1)
+)
+
+fit_decomp <- AutoSTR(msts_spain)
+
+# EPS decomposition plot
+setEPS()
+postscript("series_decomposition.eps", width = 9, height = 6)
+
+plot(
+  components(fit_decomp),
+  nc = 1,
+  xaxt = "n",
+  xaxs = "r",
+  yax.flip = TRUE,
+  main = "Spain Daily Load Decomposition"
+)
+
+axis(
+  side = 1,
+  at = 2022:2025,
+  line = 1.1
+)
+
+dev.off()
+
+
+# ------------------------------------------------------------
 # 3. Fourier + Polynomial Quantile Regression (τ = 0.95)
 # ------------------------------------------------------------
 

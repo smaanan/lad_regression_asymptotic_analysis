@@ -36,6 +36,45 @@ autoplot(decomp_msts) +
   scale_x_continuous(name = "Year", breaks = seq(2000, 2020, by = 5))
 dev.off()
 
+
+
+
+
+# ------------------------------------------------------------
+# 2b. STR Decomposition (Fully Compatible with Spain)
+# ------------------------------------------------------------
+
+library(stR)
+
+river_msts <- msts(
+  river_tsibble$Value,
+  seasonal.periods = c(365.25),
+  start = c(2000, 1)
+)
+
+river_decomp <- AutoSTR(river_msts)
+
+# EPS decomposition plot
+setEPS()
+postscript("river_series_decomposition.eps", width = 9, height = 6)
+
+plot(
+  components(river_decomp),
+  nc = 1,
+  xaxt = "n",
+  xaxs = "r",
+  yax.flip = TRUE,
+  main = "River Discharge Decomposition"
+)
+
+axis(
+  side = 1,
+  at = seq(2000, 2020, by = 5),
+  line = 1.1
+)
+
+dev.off()
+
 # ------------------------------------------------------------
 # 3. Prepare Data for Regression
 # ------------------------------------------------------------

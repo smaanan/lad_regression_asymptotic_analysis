@@ -1,6 +1,10 @@
 # Required libraries
 library(quantreg)
 
+# For reproducibility
+set.seed(123)
+
+
 # Noise generator
 generate_noise <- function(n, scale = 1, type = "Laplace") {
   switch(type,
@@ -77,7 +81,12 @@ for (noise_type in noise_types) {
 
 
 # Plotting results using Base R
-png("coverage_experiment_baseR_modified.png", width = 1200, height = 500, res = 120)
+# png("coverage_experiment_baseR_modified.png", width = 1200, height = 500, res = 120)
+setEPS()
+postscript("coverage_experiment_baseR_modified.eps",
+           width = 12, height = 5,   # in inches
+           family = "Helvetica")
+
 par(mfrow = c(1, 3), mar = c(5, 5, 4, 2) + 0.1)  # 1x3 layout for noise types
 
 for (noise_type in noise_types) {

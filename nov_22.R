@@ -174,8 +174,8 @@ postscript("robustness_plots_by_tau.eps",
 par(mfrow = c(length(tau_vals), length(true_vals)),
     # mar = c(4, 3, 2.5, 1),
     # oma = c(0, 4, 2, 0), 
-    mar = c(4, 2, 1.1, 1), 
-    oma = c(0, 4, 2, 0))    # reserve space for unified labels
+    mar = c(4, 2, 3, 1), 
+    oma = c(0, 4, 1, 0))    # reserve space for unified labels
 
 for (row in seq_along(tau_vals)) {
   tau <- tau_vals[row]
@@ -203,9 +203,7 @@ for (row in seq_along(tau_vals)) {
          xlim = range(T_values),
          ylim = y_range,
          log = "x",
-         # xlab = if (row == length(tau_vals)) "T" else "",
          xlab = "T",
-         # ylab = if (col == 1) bquote(tau == .(tau)) else "",
          ylab = "",
          main = if (row == 1) paste("True:", true_dist) else "")
     

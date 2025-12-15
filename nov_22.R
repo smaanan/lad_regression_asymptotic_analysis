@@ -3,6 +3,8 @@
 # ============================================================
 library(quantreg)
 
+set.seed(123)
+
 # ============================================================
 # 1. Custom skew-normal generator (no packages needed)
 # ============================================================
@@ -222,7 +224,7 @@ for (row in seq_along(tau_vals)) {
         lines(subB$T[ord], subB$Coverage[ord],
               col = col_alpha[match(alpha, alpha_vals)],
               lty = lty_assumed[match(assumed_dist, assumed_vals)],
-              type = "b", cex = 1, pch = 20)
+              type = "b", cex = 1, pch = 20, lwd=2)
       }
     }
     

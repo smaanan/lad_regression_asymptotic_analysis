@@ -98,7 +98,7 @@ for (noise_type in noise_types) {
     x = noise_data$T[noise_data$Alpha == 0.5], 
     y = noise_data$Coverage[noise_data$Alpha == 0.5], 
     type = "b", pch = 19, col = "blue", lty = 1,
-    xlab = "Sample Size (T)", ylab = "Coverage Probability",
+    xlab = "Sample Size (T)", ylab = "Empirical Coverage Probability",
     main = paste(noise_type, "Noise"), ylim = c(0.7, 1.001), log = "x"
   )
   

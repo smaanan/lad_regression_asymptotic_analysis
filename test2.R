@@ -4,6 +4,8 @@
 
 library(matrixStats)
 
+set.seed(123)
+
 T_grid <- c(200, 500, 1000, 2000, 5000)
 tau <- 10  # fixed time knot
 
@@ -16,12 +18,13 @@ for (k in seq_along(T_grid)) {
   t <- 1:T
   
   X <- cbind(
-    rep(1, T),              # intercept
-    t,                      # linear trend
-    pmax(t - tau, 0)        # spline kink
+    rep(1, T),
+    t,
+    pmax(t - tau, 0)
   )
   
-  Delta_inv <- diag(1 / sqrt(T), 3)
+  Delta <- diag(sqrt(colSums(X^2)))
+  Delta_inv <- solve(Delta)
   
   X_normed <- X %*% Delta_inv
   A3_vals[k] <- max(sqrt(rowSums(X_normed^2)))

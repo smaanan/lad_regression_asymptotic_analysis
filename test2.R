@@ -6,7 +6,7 @@ library(matrixStats)
 
 set.seed(123)
 
-T_grid <- c(200, 500, 1000, 2000, 5000)
+T_grid <- c(200, 500, 1000, 2000, 5000, 10000, 50000, 100000)
 tau <- 10  # fixed time knot
 
 A3_vals <- numeric(length(T_grid))

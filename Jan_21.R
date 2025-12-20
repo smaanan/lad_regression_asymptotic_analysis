@@ -84,10 +84,10 @@ for (noise_type in noise_types) {
 # png("coverage_experiment_baseR_modified.png", width = 1200, height = 500, res = 120)
 setEPS()
 postscript("coverage_experiment_baseR_modified.eps",
-           width = 12, height = 5,   # in inches
+           width = 10, height = 4,   # in inches
            family = "Helvetica")
 
-par(mfrow = c(1, 3), mar = c(5, 5, 4, 2) + 0.1)  # 1x3 layout for noise types
+par(mfrow = c(1, 3))#, mar = c(5, 5, 4, 2) + 0.1)  # 1x3 layout for noise types
 
 for (noise_type in noise_types) {
   # Filter data for the current noise type
@@ -126,8 +126,9 @@ for (noise_type in noise_types) {
                               expression(alpha == 0.3), 
                               expression(alpha == 0.2)),
     col = c("blue", rep("red", length(alpha_values) - 1)), 
-    lty = c(1, line_types), pch = c(19, point_types)
+    lty = c(1, line_types), pch = c(19, point_types), bg = "white",
   )
 }
 
 dev.off()
+

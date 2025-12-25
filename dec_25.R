@@ -50,7 +50,9 @@ alpha_mat <- do.call(cbind, alpha_list)
 ymin <- min(alpha_mat, na.rm = TRUE)
 ymax <- max(alpha_mat, na.rm = TRUE)
 
-png("test.png", width = 900, height = 600, res = 120)
+# png("test.png", width = 900, height = 600, res = 120)
+postscript("test.pes", width = 6, height = 4,
+           horizontal = FALSE, onefile = FALSE, paper = "special", family = "Helvetica")
 
 par(mfrow = c(1, 1))
 plot(
@@ -70,16 +72,16 @@ for (i in seq_along(k_values)) {
 }
 
 # Mark admissible (n, alpha) pairs
-points(all_pairs$n, all_pairs$alpha, pch = 19, col = cols[all_pairs$k])
+# points(all_pairs$n, all_pairs$alpha, pch = 19, col = cols[all_pairs$k])
 
-text(
-  all_pairs$n,
-  all_pairs$alpha,
-  labels = paste0("n=", all_pairs$n, "\nα=", all_pairs$alpha),
-  pos = 3,                # above the point
-  cex = 0.7,
-  col = cols[all_pairs$k]
-)
+# text(
+#   all_pairs$n,
+#   all_pairs$alpha,
+#   labels = paste0("n=", all_pairs$n, "\nα=", all_pairs$alpha),
+#   pos = 3,                # above the point
+#   cex = 0.7,
+#   col = cols[all_pairs$k]
+# )
 
 legend(
   "topright",
@@ -87,7 +89,8 @@ legend(
   col = cols,
   lwd = 2,
   pch = 19,
-  bty = "o"
+  bty = "o",
+  bg = "white"
 )
 
 dev.off()

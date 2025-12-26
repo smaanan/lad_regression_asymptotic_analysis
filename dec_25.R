@@ -1,8 +1,28 @@
 # ================================================
-# Finding (n, alpha) pairs satisfying n^alpha = 10^k * 1.96 sigma_j
+# Correct sigma_j calculation
 # ================================================
 
-sigma_j <- 1
+tau <- 0.5  # median
+f0  <- 0.5  # Laplace density at 0
+
+get_sigma_j_corrected <- function(j, p = 2) {
+  H <- matrix(0, p + 1, p + 1)
+  for (i in 0:p) {
+    for (k in 0:p) {
+      H[i + 1, k + 1] <- 1 / (i + k + 1)
+    }
+  }
+  H_inv <- solve(H)
+  diag_element <- H_inv[j + 1, j + 1]
+  sigma_j_sq <- (tau * (1 - tau) / f0^2) * diag_element
+  sqrt(sigma_j_sq)
+}
+
+j <- 0
+p <- 0
+
+sigma_j <- get_sigma_j_corrected(j, p)
+
 k_values <- 1:2
 alpha_max <- 0.5
 

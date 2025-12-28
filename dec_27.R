@@ -24,10 +24,27 @@ get_sigma_j_corrected <- function(j, p) {
 # ================================================
 
 compute_thresholds <- function(j, sigma_j, delta, epsilon) {
-  n1 <- (1 / (1 - delta))^(1 / (j/2 + 1/4))
-  n2 <- (1.96 * sigma_j / epsilon)^(1 / (j + 1/2))
   
-  c(n1 = n1, n2 = n2)
+  alpha_mid <- j/2 + 1/4
+  
+  # Scale-free n1 (current definition)
+  n1_free <- (1 / (1 - delta))^(1 / alpha_mid)
+  
+  # Scale-dependent n1 (colleague's suggestion)
+  A <- 1.96 * sigma_j
+  
+  if (A > 1) {
+    rhs <- A^(1 - delta)
+  } else {
+    rhs <- A^(1 / (1 - delta))
+  }
+  
+  n1_scale <- (A / rhs)^(1 / alpha_mid)
+  
+  # Upper threshold unchanged
+  n2 <- (A / epsilon)^(1 / (j + 1/2))
+  
+  c(n1_free = n1_free, n1_scale = n1_scale, n2 = n2)
 }
 
 # ================================================
@@ -50,11 +67,12 @@ for (p in 0:2) {
       p = p,
       j = j,
       sigma_j = round(sigma_j, 4),
-      n1 = round(thr["n1"], 2),
+      n1_free  = round(thr["n1_free"], 2),
+      n1_scale = round(thr["n1_scale"], 2),
       n2 = round(thr["n2"], 2)
     )
   )
 }
 
-cat("\n=== Regime thresholds using true sigma_j ===\n")
+cat("\n=== Regime thresholds: scale-free vs scale-dependent n1 ===\n")
 print(results)

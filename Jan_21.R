@@ -131,4 +131,3 @@ for (noise_type in noise_types) {
 }
 
 dev.off()
-

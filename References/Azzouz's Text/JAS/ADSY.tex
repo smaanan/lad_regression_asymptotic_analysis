@@ -1,0 +1,1110 @@
+\documentclass[letterpaper,12pt]{article}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{geometry}
+\usepackage[colorlinks=true,linkcolor=red,citecolor=blue]{hyperref}
+ \usepackage[latin1]{inputenc}
+ \usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{epsfig}
+ \usepackage{dsfont}
+ %\usepackage{natbib}
+ \usepackage{mathrsfs}
+\date{}
+\linespread{1.2}
+
+
+\newcommand{\C}{\mathit{C}}
+
+\newcommand{\JJ}{\mathcal{J}}
+\newcommand{\TT}{\mathcal{T}}
+\newcommand{\KK}{\mathcal{K}}
+\newcommand{\LL}{\mathcal{L}}
+\newcommand{\EE}{\mathcal{E}}
+\newcommand{\HH}{\mathcal{H}}
+\newcommand{\DD}{\mathcal{D}}
+\newcommand{\BB}{\mathcal{B}}
+\newcommand{\MM}{\mathcal{M}}
+\newcommand{\CC}{\mathcal{C}}
+\newcommand{\XX}{\mathcal{X}}
+\newcommand{\PP}{\mathcal{P}}
+\newcommand{\FF}{\mathcal{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\bP}{\mathbb{P}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\bE}{\mathbb{E}}
+
+
+\setcounter{MaxMatrixCols}{10}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{acknowledgement}[theorem]{Acknowledgement}
+\newtheorem{algorithm}[theorem]{Algorithm}
+\newtheorem{axiom}[theorem]{Axiom}
+\newtheorem{case}[theorem]{Case}
+\newtheorem{problem}[theorem]{Problem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+\newenvironment{proof}[1][Proof]{\noindent\textbf{#1.} }{\ \rule{0.5em}{0.5em}}
+
+%\usepackage[natbib=true,bibstyle=numeric,citestyle=authortitle,maxnames=7]
+
+\geometry{left=2cm,right=2cm,top=2cm,bottom=2cm}
+\numberwithin{equation}{section}
+
+%\usepackage{ctable}
+\usepackage{floatrow}
+\usepackage{graphicx}
+\usepackage{subcaption}
+%\usepackage[labelformat=parens,labelsep=quad,skip=3pt]{caption}
+\usepackage{subfig}
+
+
+%%%%%%%%%%Algo
+\usepackage{algorithm}
+
+\usepackage{algorithmic}
+%\usepackage{animate}
+\DeclareMathOperator*{\argmax}{argmax}
+\renewcommand{\algorithmiccomment}[1]{ // {\it #1}}
+\renewcommand{\algorithmicrequire} {\textbf{\textbf{Input:}}}
+\renewcommand{\algorithmicensure} {\textbf{\textbf{Output:}}}
+%%%%%%%%%%%%%%
+\usepackage{listings}
+
+\lstset{language=R,
+    basicstyle=\small\ttfamily,
+    stringstyle=\color{DarkGreen},
+    otherkeywords={0,1,2,3,4,5,6,7,8,9},
+    morekeywords={TRUE,FALSE},
+    deletekeywords={data,frame,length,as,character},
+    keywordstyle=\color{blue},
+    commentstyle=\color{DarkGreen},
+}
+\usepackage{verbatim}
+\usepackage{epstopdf}
+\usepackage{float}
+\numberwithin{equation}{section}
+%\usepackage[retainorgcmds]{IEEEtrantools}
+\newtheorem{theo}{Theorem}[section]
+\newtheorem{lemm}[theo]{\bf{Lemme}}
+\newtheorem{coro}[theo]{\bf{Corollary}}
+\newtheorem{prop}[theo]{Proposition}
+\newtheorem{defi}[theo]{\bf{Definition}}
+\newtheorem{pf}[theo]{\bf{Proof}}
+\newcommand{\be}{\begin{eqnarray*}}
+	\newcommand{\ee}{\end{eqnarray*}}
+\newcommand{\ben}{\begin{eqnarray}}
+\newcommand{\een}{\end{eqnarray}}
+
+
+
+
+%\loadeufm \loadmsbm \loadmasm \loadeufb
+
+\setlength{\oddsidemargin}{-0.7 cm} \setlength{\evensidemargin}{-0.7
+cm} \setlength{\topmargin}{0mm} \setlength{\headheight}{0.5 cm}
+\setlength{\headsep}{0.5 cm} \setlength{\textwidth}{17. cm}
+\setlength{\textheight}{22. cm}
+
+
+%\def\cqfd{\hbox{\vrule\vbox to 3mm{\hrule width 2mm\vfill\hrule}\vrule}}
+
+\font\tenmath=msbm10 \font\sevenmath=msbm7 \font\fivemath=msbm5
+\newfam\mathfam \textfont\mathfam=\tenmath
+\scriptfont\mathfam=\sevenmath \scriptscriptfont\mathfam=\fivemath
+\def\math{\fam\mathfam}
+
+\font\teneusb=eusb10 \font\seveneusb=eusb7 \font\fiveeusb=eusb5
+\newfam\eusbfam \textfont\eusbfam=\teneusb
+\scriptfont\eusbfam=\seveneusb \scriptscriptfont\eusbfam=\fiveeusb
+\def\eusb{\fam\eusbfam}
+\def\frak R{\eusb R}
+
+\font\tenams=msam10 \font\sevenams=msam7 \font\fiveams=msam5
+\newfam\amsfam \textfont\amsfam=\tenams
+\scriptfont\amsfam=\sevenams \scriptscriptfont\amsfam=\fiveams
+\def\ams{\fam\amsfam}
+
+
+
+% DEFINING BOLD GREEK CHARACTERS -- USE IN MATH MODE ONLY
+% TO USE SAY $\boldalpha$
+% IF YOU WANT TO USE \boldalpha as sub or superscript enclose in curly braces:
+% $x_{\boldalpha}$
+%-------------------------------------
+%IF YOU WANT TO USE THIS FOR tenpoint default
+    \font\bi=cmmib10 % bold math italic
+    \font\tenbifull=cmmib10 % bold math italic
+    \font\tenbimed=cmmib7
+    \font\tenbismall=cmmib5
+%-------------------------------------
+%IF YOU WANT TO USE THIS FOR magstep 1 then say (REMOVE %):
+%   \font\bi=cmmib10 scaled 1200 % bold math italic
+%   \font\tenbifull=cmmib10 scaled 1200 % bold math italic
+%   \font\tenbimed=cmmib9
+%   \font\tenbismall=cmmib7
+%-------------------------------------
+%IF YOU WANT TO USE THIS FOR magstep 1/2 then say (REMOVE %):
+%   \font\bi=cmmib10  scaled 1095% bold math italic
+%   \font\tenbifull=cmmib10 scaled 1095 % bold math italic
+%   \font\tenbimed=cmmib9
+%   \font\tenbismall=cmmib8
+%-------------------------------------
+\textfont9=\tenbifull \scriptfont9=\tenbimed
+\scriptscriptfont9=\tenbismall
+\def\bmit{\fam9 }
+\mathchardef\bbGamma="7000 \mathchardef\bbDelta="7001
+\mathchardef\bbPhi="7002 \mathchardef\bbAlpha="7003
+\mathchardef\bbXi="7004 \mathchardef\bbPi="7005
+\mathchardef\bbSigma="7006 \mathchardef\bbUpsilon="7007
+\mathchardef\bbTheta="7008 \mathchardef\bbPsi="7009
+\mathchardef\bbOmega="700A \mathchardef\bbalpha="710B
+\mathchardef\bbbeta="710C \mathchardef\bbgamma="710D
+\mathchardef\bbdelta="710E \mathchardef\bbepsilon="710F
+\mathchardef\bbzeta="7110 \mathchardef\bbeta="7111
+\mathchardef\bbtheta="7112 \mathchardef\bbiota="7113
+\mathchardef\bbkappa="7114 \mathchardef\bblambda="7115
+\mathchardef\bbmu="7116 \mathchardef\bbnu="7117
+\mathchardef\bbxi="7118 \mathchardef\bbpi="7119
+\mathchardef\bbrho="711A \mathchardef\bbsigma="711B
+\mathchardef\bbtau="711C \mathchardef\bbupsilon="711D
+\mathchardef\bbphi="711E \mathchardef\bbchi="711F
+\mathchardef\bbpsi="7120 \mathchardef\bbomega="7121
+\mathchardef\bbvarepsilon="7122 \mathchardef\bbvartheta="7123
+\mathchardef\bbvarpi="7124 \mathchardef\bbvarrho="7125
+\mathchardef\bbvarsigma="7126 \mathchardef\bbvarphi="7127
+\def\bigboldGamma{\bmit\bbGamma}
+\def\bigboldDelta{\bmit\bbDelta}
+\def\bigboldPhi{\bmit\bbPhi}
+\def\bigboldAlpha{\bmit\bbAlpha}
+\def\bigboldXi{\bmit\bbXi}
+\def\bigboldPi{\bmit\bbPi}
+\def\bigboldSigma{\bmit\bbSigma}
+\def\bigboldUpsilon{\bmit\bbUpsilon}
+\def\bigboldTheta{\bmit\bbTheta}
+\def\bigboldPsi{\bmit\bbPsi}
+\def\bigboldOmega{\bmit\bbOmega}
+\def\boldalpha{\bmit\bbalpha}
+\def\boldbeta{\bmit\bbbeta}
+\def\boldgamma{\bmit\bbgamma}
+\def\bolddelta{\bmit\bbdelta}
+\def\boldepsilon{\bmit\bbepsilon}
+\def\boldzeta{\bmit\bbzeta}
+\def\boldeta{\bmit\bbeta}
+\def\boldtheta{\bmit\bbtheta}
+\def\boldiota{\bmit\bbiota}
+\def\boldkappa{\bmit\bbkappa}
+\def\boldlambda{\bmit\bblambda}
+\def\boldmu{\bmit\bbmu}
+\def\boldnu{\bmit\bbnu}
+\def\boldxi{\bmit\bbxi}
+\def\boldpi{\bmit\bbpi}
+\def\boldrho{\bmit\bbrho}
+\def\boldsigma{\bmit\bbsigma}
+\def\boldtau{\bmit\bbtau}
+\def\boldupsilon{\bmit\bbupsilon}
+\def\boldphi{\bmit\bbphi}
+\def\boldchi{\bmit\bbchi}
+\def\boldpsi{\bmit\bbpsi}
+\def\boldomega{\bmit\bbomega}
+\def\boldvarepsilon{\bmit\bbvarepsilon}
+\def\boldvartheta{\bmit\bbvartheta}
+\def\boldvarpi{\bmit\bbvarpi}
+\def\boldvarrho{\bmit\bbvarrho}
+\def\boldvarsigma{\bmit\bbvarsigma}
+\def\boldvarphi{\bmit\bbvarphi}
+% End of definition
+
+%\renewcommand{\theequation}{\thesection.\arabic{equation}}
+%\renewcommand{\theequation}{\thesection.\arabic{equation}}
+%\newcommand{\baselinstretch}{3}
+
+\usepackage[colorlinks=true,linkcolor=red,citecolor=blue]{hyperref}
+
+%%%% debut macro %%%%
+%\newenvironment{changemargin}[2]{\begin{list}{}{%
+%\setlength{\topsep}{0pt}%
+%\setlength{\leftmargin}{0pt}%
+%\setlength{\rightmargin}{0pt}%
+%\setlength{\listparindent}{\parindent}%
+%\setlength{\itemindent}{\parindent}%
+%\setlength{\parsep}{0pt plus 1pt}%
+%\addtolength{\leftmargin}{#1}%
+%\addtolength{\rightmargin}{#2}%
+%}\item }{\end{list}}
+%%%% fin macro %%%%
+
+
+%\geometry{left=2cm,right=2.2cm,top=2.2cm,bottom=2cm}
+\numberwithin{equation}{section}
+
+\title{Forecasting the amplitude, the location and the width of the peak  
+	of a time series using the weighted median}
+
+\author{Azzouz DERMOUNE$^{a}$\footnote{E-mail : azzouz.dermoune@univ-lille.fr}, 
+	~Daoud OUNAISSI$^{b}$ \footnote{E-mail : d.ounaissi@groupes-esa.com},  
+	~Yousri SLAOUI$^{c,d}$ \footnote{E-mail : yousri.slaoui@math.univ-poitiers.fr},
+	~ and Sa\"{i}d MAANAN$^{e}$ \footnote{E-mail : maanan.said@gmail.com}\\
+	$^{a}$ Universit\'e de Lille, Laboratoire Paul Painlev\'e, France\\
+	%$^{c}$ Le Mans Universit\'e, Laboratoire Manceau de Math\'ematiques, France\\
+	$^{b}$ ESA, Angers, France\\
+	$^{c}$ Univ. Poitiers, Lab. Math. et Appl., Futuroscope Chasseneuil, France\\
+	$^{d}$ Dep. of Math. and Stat, Univ. Moncton, Moncton, NB, E1A 3E9, Canada\\
+	$^{e}$ LEAM, Mohammed V University of Rabat,  Morocco
+}
+%\date{}
+
+
+%\newcommand{\acr}{\newline\indent}
+
+
+\begin{document}
+
+%\date{ }
+\maketitle
+\begin{abstract}
+\noindent In many signal processing applications, defining and finding peaks is an important part of the pipeline. Peak prediction can be a very challenging endeavor, especially when there is a lot of noise. In this work, the peak region is considered as a combination of a Gaussian trend with additive and multiplicative noise, and the peak is modeled as the peak of the Gaussian trend. In the case of free noise, the prediction of the amplitude, location, and width of the peak is exact with only three observations. We propose a criterion based on the weighted median which predicts the optimal number of observations necessary for the exact prediction of the peak's location. We analyze the effects of the width, location, and signal-to-noise ratio on our prediction. We show that for small width or a small signal-to-noise ratio (a lot of noise), the prediction becomes inaccurate. In this case, we propose a new idea called the entry time into the region of the peak and the exit time from the region of the peak. We demonstrate how to apply our new idea to real data and we analyse the effect of the choice of the objective function.
+As a numerical application, we consider the peak prediction of the daily infections during the first wave of COVID-19 in China, France, and Germany.
+\end{abstract}
+
+\noindent
+\textbf{Keywords:} Gaussian model, least absolute deviation, weighted median, entry time, region of the peak, daily infection.\\
+
+\noindent
+\textbf{Mathematics subject classification:} 62M10, 60G35.
+
+
+\section{Introduction} \label{section:1}
+Predicting peaks in time series data is crucial across various domains for proactive decision-making, risk management, resource allocation, and disaster preparedness. The ability to anticipate spikes in data can serve as an early warning system for events such as disease outbreaks in epidemiology, allowing public health officials to allocate resources and implement preventive measures effectively. In energy management, predicting peak electricity demand enables utility companies to adjust generation and distribution schedules, ensuring a reliable power supply and preventing shortages. Financial analysts use peak prediction to manage investment risks by anticipating fluctuations in stock prices or market volatility. Additionally, environmental scientists rely on peak prediction to monitor pollution levels and natural disasters, facilitating disaster preparedness and response efforts. The examples justifying the usefulness of locating, measuring, and understanding these peaks are numerous.
+
+Predicting peaks in time series data is a complex task due to several reasons. Firstly, the presence of noise and variability in the data makes it difficult to accurately identify and predict peaks. This noise can originate from various sources, such as measurement errors or random fluctuations in the data. Additionally, many real-world systems exhibit nonlinear dynamics, meaning that the relationship between variables is not strictly linear. Nonlinearities can lead to unexpected behaviors in the data, further complicating peak prediction. Moreover, time series data often contain complex patterns, such as multiple overlapping peaks or irregular intervals between peaks, making it challenging to develop accurate prediction models. In the literature, existing peak prediction methods often rely on specific assumptions about the data distribution or peak characteristics, which may not always hold true in practice, leading to inaccurate predictions (see for instance,~\cite{See17} and~\cite{Tuc20}).\\
+
+Popular forecasting models such as AutoRegressive Integrated Moving Average (ARIMA) and Recurrent Neural Networks (RNN) often struggle to accurately define or forecast peak values in time series data. Despite their effectiveness in capturing general trends and patterns, these models may overlook or underestimate the occurrence of peaks due to their complexity and the inherent variability of peak events.\\
+
+In the realm of peak prediction, there has been relatively little theoretical work compared to more generalized forecasting approaches. One notable contribution in this area is Tucker thesis \cite{Tuc20}, which delved into the dynamics of trend, seasonality, and noise in time series data to predict peaks. Tucker research explored how the interplay between these components could be leveraged to identify and forecast peak events accurately. Inspired by previous studies \cite{YuB2019}, Tucker applied a combination of general prediction techniques and specialized peak prediction methods. He utilized the Peaks function available in Scipy's Signal module, which offers tools for detecting and analyzing peak values in data. Tucker thesis represents a significant step forward in the field of peak prediction, offering insights into the complex dynamics underlying peak events and proposing practical methods for their prediction. By building on existing theoretical frameworks and leveraging advanced computational tools, Tucker work contributes to the growing body of research aimed at improving the accuracy and reliability of peak forecasting in time series data.\\
+
+We adopt in this work a completely different approach. We assume that the peak region is equal to $[T,h]$, where $T$ represents the current date and $h$ a specific time horizon. To model this hypothesis effectively, we consider our time series over the interval $[T,h]$ as a composite of a Gaussian trend and noise.
+Our primary objective is to forecast the amplitude $A$, location $L$, and width $S$ of the Gaussian trend based on observed data from the interval $[1,T]$. We introduce a criterion based on the weighted median technique, which enables us to determine the optimal number of observations required for accurately predicting the location $L$ of the peak. Additionally, we conduct an analysis to assess the impact of width, location, and signal-to-noise ratio on our predictive accuracy. We show that in cases of narrow width or low signal-to-noise ratios, prediction accuracy diminishes. To address this challenge, we propose a novel concept termed the "peak region entry and exit times".\\
+
+The aim of our study is twofold. First, we introduce a new approach to selecting the true maximum likelihood estimator (MLE) and demonstrate, using simulated data, the number of observations required to accurately predict the location of the peak. This approach is based on the concept of the weighted median. Secondly, we establish that for high signal-to-noise ratios, the peak location prediction is correct. However, in cases of low width or low \texttt{SNR} (indicating high noise levels), the accuracy of the prediction deteriorates. In these cases, we propose a new concept called "peak region entry time" and "peak region exit time". We illustrate this concept by predicting the peak of daily COVID-19 infections during the first wave in China \cite{Bar20}, France and Germany.
+
+%The objective of our study is two-fold. Firstly, we introduce a novel approach for selecting the true maximum likelihood estimator (MLE), and we demonstrate, using simulated data, the requisite number of observations for accurately predicting the location of the peak. This approach is founded on the concept of the weighted median, which we elucidate in the subsequent section. Secondly, we establish that for large signal-to-noise ratios, the prediction of the peak location is correct. However, in cases of small width or low signal-to-noise ratio (indicating high levels of noise), the prediction accuracy deteriorates. In such instances, we propose a new concept termed the "entry time in the region of the peak" and the "exit time from the region of the peak". We exemplify this notion by predicting the peak of daily COVID-19 infections during the first wave in China \cite{Bar20}, France, and Germany.
+
+
+The remainder of this paper is organized as follows. In Section~\ref{section:2} we present our proposed model. More
+precisely, we consider Gaussian trend with additive noise model. Section~\ref{section:multi:noise} is devoted to the case of Gaussian trend with multiplicative noise model. Section~\ref{section:app} is dedicated to application results to forecast the peak incidence of daily COVID-19 infections during the initial wave in China, France, and Germany. In Section~\ref{section:Eff} we discuss the effect of the choice of the objective function.
+We conclude the article in Section~\ref{section:conclusion} by proposing some possible extensions of this work.
+
+\section{Gaussian trend with additive noise model}\label{section:2}
+
+Let $A$, $L$, and $S$ be three positive numbers, and $t$ a positive integer. We corrupt the function $A\exp\left(-\frac{(t-L)^2}{S^2}\right)$ by adding a random number $e(t)$ drawn from a Laplace probability distribution with scale parameter $b$. Thus, the observed signal is given by $I(t)=A\exp\left(-\frac{(t-L)^2}{S^2}\right)+e(t)$. The random numbers $(e(t))_{t=1,\ldots,T}$ are independent and identically distributed (i.i.d.). The signal-to-noise ratio (\texttt{SNR}) is defined as $\texttt{SNR}=A/ \sqrt{2}b$ (the ratio between the amplitude of the signal and the standard deviation of the noise). We aim to predict the amplitude $A$, the location of the peak $L$, and the width $S$ based solely on the observations $(I(t))_{t\in[1,T]}$.\\
+
+To estimate the three parameters $(A,L,S)$ based on the $T$ observations, we use the LAD (Least Absolute Deviations) nonlinear regression:
+\begin{eqnarray}\label{eq:obj-func}
+f(T,a,l,s) &= &\frac{\sum_{t=1}^T\left|I(t) - a\exp\left(-\frac{(t-l)^2}{s^2}\right)\right|}{T},
+\end{eqnarray}
+where $(a,l,s)$ is any generic and admissible parameter. See e.g.~\cite{Bloo80},\\~\cite{Die05},\cite{Eis61},~\cite{Kar58},~\cite{Koe85},~\cite{Li04},\\~\cite{Nar77},~\cite{Rho30},~\cite{Sad74} for the advantage and the disadvantage of least squares and LAD.\\
+ 
+First, let us recall the probabilistic interpretation of LAD regression. We have
+
+\[
+I(t) = A\exp\left(-\frac{(t-L)^2}{S^2}\right) + e(t),
+\]
+
+\noindent where the errors $(e(t))_{t=1,\ldots,T}$ are i.i.d. with a common probability distribution $p$ defined for any $x\in\mathbb{R}$ by
+
+\[
+p(x)=\frac{1}{2b}\exp\left(-\frac{|x|}{b}\right), \quad \text{with scale} \quad b > 0.
+\]
+Given the dataset $\{I(1), \ldots, I(T)\}$, the likelihood can be explicitly expressed as
+
+\[
+\prod_{t=1}^T p\left(I(t)-a\exp(-\frac{(t-l)^2}{s^2}\right).
+\]
+Therefore, the maximum likelihood estimator (MLE), noted $\hat{\theta}$ of the parameter $\theta=(a,l,s,b)$ is obtained as a solution of the following system:
+
+\[
+\left\{
+\begin{array}{llll}
+(\hat{a},\hat{l},\hat{s}) &=& \arg\min\{f(T,a,l,s): a,l,s\}, \\
+\hat{b} &=& f(T,\hat{a},\hat{l},\hat{s}).
+\end{array}
+\right.
+\]
+It's worth noting that $\hat{\theta}$ converges in probability to the true parameter $\theta_0=(A,L,S,b)$ as the number of observations $T$ approaches infinity. See for example the book of \cite{LW2004} for more details.\\
+
+The minimization of our objective function \eqref{eq:obj-func} may result in a large number of local minima, as discussed in \cite{Der23a,Der23b}. On one hand, the selection of the MLE poses challenges, while on the other hand, theoretically, we must wait for a prolonged duration before the convergence of the MLE.
+
+In order to predict the different parameters of the considered model, which are the amplitude $A$, the location of the peak $L$, and the width $S$, we propose to use the weighted median approch as presented below.
+
+
+\subsection{Weighted median}\label{sub:section:wei:med}
+We provide the definition and calculation of the weighted median in the following proposition. For a comprehensive understanding, we advise the reader to refer to the work of~\cite{Nov20}.
+
+\begin{prop}\label{prop:wei:med} Consider a sequence $(x(t),w(t))$ of real numbers with positive weights $w(t) > 0$ for $t=1,\hdots, T$. The minimizer of the function $a\to \sum_{t=1}^Tw(t)|a-x(t)|$ (referred to as the weighted median) is determined as follows. We first arrange the sequence $\{x(t): t=1,\hdots, T\}$ in ascending order, obtaining the permutation $\{p(1), \hdots, p(T)\}$. We then form the sequence $\{w(p(t)): t=1,\hdots, T\}$ and identify the largest integer $k$ satisfying 
+\[
+\sum_{t=1}^{k} w(p(t))\leq \frac{\sum_{t=1}^T w(t)}{2}.
+\]
+If $\sum_{t=1}^{k} w(p(t))<\frac{\sum_{t=1}^Tw(t)}{2}$, then the weighted median $a=x(p(k+1))$. If $\sum_{t=1}^{k} w(p(t))=\frac{\sum_{t=1}^Tw(t)}{2}$, then the weighted median lies within the interval $[x(p(k)),x(p(k+1))]$. 
+\end{prop}
+Recall that our LAD regression takes the following form
+\[
+{f}(T,a,l,s)=\frac{1}{T}\sum_{t=1}^T|a\exp(-\frac{(t-l)^2}{s^2})-I(t)|.
+\]
+For fixed $(l,s)$, the minimum of the function $a\to {f}(T,a,l,s)$ is attained at the weighted median $a(T,l,s)$ of the sequence $\{x(t)=I(t)\exp(\frac{(t-l)^2}{s^2}): t=1,\hdots, T\}$ with weights $\{w(t)=\exp(-\frac{(t-l)^2}{s^2}):t=1,\hdots, T\}$.
+Now, we are able to annonce our first proposed algorithm to predict the three parameters (see, algorithm~\ref{algo:1}).
+\begin{algorithm}[!h]
+\begin{algorithmic}[1]
+\REQUIRE{$T$, and $h>T$}
+\STATE Calculate the minimizer $s(T,l)$ of the curve $s\to f(T,a(T,l,s),l,s)$ for each $l\in [1,h]$.
+\STATE Propose the minimizer $\hat{l}(T)$ of the sequence $l\in [1,h]\to f(T,a(T,l,s(T,l)),l,s(T,l))$ as a predictor of the peak $L$.
+\STATE Propose $\hat{a}(T)=a(T,\hat{l}(T),s(T,\hat{l}(T)))$ as a predictor of the amplitude $A$.
+\STATE Propose $\hat{s}(T)=s(T,\hat{l}(T))$ as a predictor of the width $S$.
+\ENSURE{$\hat{l}(T)$, $\hat{a}(T)$ and $\hat{s}(T)$.}
+\end{algorithmic}
+\caption{Algorithm for predicting the amplitude, the location, and the width of the peak.}\label{algo:1}
+\end{algorithm}
+$ $\\
+Let's start with the simplest case for predicting model parameters, the case of free noise.
+\subsection{Prediction with free noise}
+Let us apply our algorithm in the case of free noise, with $A=15000$, $L=22$, $S=10$ and the time horizon $h=30$. In the figure~\ref{Fig:1}, we plot the curve $l\in [1,h]\to f(T,a(T,l,s(T,l)),l,s(T,l))$ with $T=2, 3, 10$ and $20$. 
+
+\begin{figure}
+  \begin{subfigure}{5cm}
+    \centering\includegraphics[width=5cm]{Gauss_T_2.pdf}
+    \caption{With T=2}
+  \end{subfigure}
+  \begin{subfigure}{5cm}
+    \centering\includegraphics[width=5cm]{Gauss_T_3.pdf}
+    \caption{With T=3}
+  \end{subfigure}
+ 
+  \begin{subfigure}{5cm}
+    \centering\includegraphics[width=5cm]{Gauss_T_10.pdf}
+    \caption{With T=10}
+  \end{subfigure}
+  \begin{subfigure}{5cm}
+    \centering\includegraphics[width=5cm]{Gauss_T_20.pdf}
+    \caption{With T=20}
+  \end{subfigure}
+  \begin{subfigure}{5cm}
+    \centering\includegraphics[width=5cm]{Gauss_T_21.pdf}
+    \caption{With T=21}
+  \end{subfigure}
+ \caption{In the case with T=2, the curve has many local minimizer, and oscillates drastically. For each $T = 3,\ldots, 21$ observations, the curve has only one
+minimizer which equals the true location L = 22.}
+\label{Fig:1}
+\end{figure}
+ We have three parameters, then it's normal that three observations are sufficient 
+to predict the amplitude, the width and the location. Having more than 3 observations improves the prediction. We remark that in the case $T=2$, the curve $l\in [T+1,h]\to f(T,a(T,l,s(T,l)),l,s(T,s))$ oscillates drastically.
+It means that the criterion 
+ \begin{eqnarray*}
+\hat{l}=\arg\min_{1\leq l\leq h}\frac{1}{T}\sum_{t=1}^T|a(T,l,s(T,l))\exp(-\frac{(t-l)^2}{s^2(T,l)})-I(t)| 
+\end{eqnarray*}
+is not able to predict the peak with two observations. In the next subsection, we consider the case, when noise follows a Laplace distribution.
+
+\subsection{Prediction of the peak of the corrupted Gaussian time series by Laplace noise} 
+We propose to study the case of corrupted Gaussian time series.  In this situation, our predictors $\hat{l}$, $\hat{a}$, $\hat{s}$
+depend on the number $T$ of observations, the amplitude $A$, the location $L$, the horizon time $h$, the width $S$ of the signal, the signal to noise ration $\texttt{SNR}$ and also the noise. 
+In the following, we will fix a noise trajectory by setting the \texttt{seed}, and then calculate 
+\begin{eqnarray*}
+&&\hat{l}(T,A,L,h,S,\texttt{SNR},\texttt{seed})=\arg\min_{l\in [1,h]}\frac{1}{T}\sum_{t=1}^T|a(T,l,s(T,l))\exp(-\frac{(t-l)^2}{s^2(T,l)})-I(t)|,\\
+&&\hat{s}(T,A,L,h,S,\texttt{SNR}\texttt{SNR},\texttt{seed})=s(T,\hat{l}(T,A,L,h,S,\texttt{SNR},\texttt{seed})),\\
+&&\hat{a}(T,A,L,h,S,\texttt{SNR},\texttt{seed})=a(T,\hat{l}(T,A,L,h,S,\texttt{SNR},\texttt{seed}),\hat{s}(T,A,L,h,S,\texttt{SNR},\texttt{seed})).
+\end{eqnarray*}
+
+Let us now apply our algorithm in the case of corrupted Gaussian time series by Laplace noise. In the figure~\ref{Fig:2}, we plot the objective function $l\in [18,25]\to f(T,a(T,l,s(T,l)),l,s(T,l))$ with $A=1$, $h=30$, $S=10$, $L=22$, $\texttt{SNR}=1000$, $\texttt{seed}=280$, and $T=4,6,8,9$ and $10$.
+
+\begin{figure}[H]
+\label{Fig:0}
+  \begin{subfigure}{6cm}
+    \centering\includegraphics[width=5cm]{obj_fun_T_4.pdf}
+  \end{subfigure}
+  \begin{subfigure}{6cm}
+    \centering\includegraphics[width=5cm]{obj_fun_T_6.pdf}
+  \end{subfigure}
+ 
+  \begin{subfigure}{6cm}
+    \centering\includegraphics[width=5cm]{obj_fun_T_8.pdf}
+  \end{subfigure}
+  \begin{subfigure}{6cm}
+    \centering\includegraphics[width=5cm]{obj_fun_T_9.pdf}
+  \end{subfigure}
+  \begin{subfigure}{6cm}
+    \centering\includegraphics[width=5cm]{obj_fun_T_10.pdf}
+  \end{subfigure}
+ \caption{Objective function with $T=4, 6, 8, 9$ and $10$.}\label{Fig:2}
+\end{figure}
+ 
+We can see that, for $T=4$, the minimum is achieved at $\hat{l}=19$. However, for $9\leq T\leq 21$, the minimum occurs at the true location $\hat{l}=22$. 
+The question which arise naturally is what is the minimum number of observations (noted $T^*$) necessary to correctly predict the true location $L$, we first consider the case where the number of observations is less than the true location.
+
+\subsection{Minimum number of observations for correct prediction of the true location}
+\paragraph*{The case $T^*<L$}
+$ $\\
+Recall that $T^*$ represents the minimum number of observations required to correctly predict the actual location of the peak (denoted $L$). For each fixed $A$, $L$, $h$, $S$, $\texttt{SNR}$, $\texttt{seed}$, let us define 
+\be 
+T^*=\min\{T: \hat{l}(T)=\hat{l}(T+i),\,\forall 
+i=1,\hdots,h-T\}.
+\ee 
+In order to study this question numerically, we draw the curve $T\in [4,h]\to \hat{l}(T)$ with 
+$A=1$, $L=22$, $h=30$, $S=10$, $\texttt{SNR}=1000$, $\texttt{seed}=280$. 
+%\centering %% If there is a figure in wide page, please release command \centering
+\begin{figure}[H]
+\begin{center}
+\includegraphics[scale=0.5]{hatl.pdf}
+\caption{The curve $T\in [4,h]\to \hat{l}(T)$.}\label{Fig:3}
+\end{center}
+\end{figure} 
+
+We can deduce from Figure~\ref{Fig:3}, that $\hat{l}$ converges to the true location $L=22$ 
+and $T^*=9$. Hence $9$ is the minimum number required for accurate prediction of the actual location $L=22$.
+
+%\textcolor{red}{We observe that $\hat{l}$ converges to the true location $L=22$ 
+%and $T^*=9$. Hence 9 is the minimum number needed for 
+%the exact prediction of the true location $L=22$. }
+Let us now, present our first result, which will be very helpful for the rest of this paper.
+\begin{prop} 
+1) The minimum number of observations necessary for a good prediction of the real amplitude $A$ is equal to  
+\begin{eqnarray*} 
+T_1(A,L,h,S,\texttt{SNR},\texttt{seed})&=&\min\{T:\,\hat{a}(T,A,L,h,S,\texttt{SNR},\texttt{seed})\\
+&\approx& \hat{a}(T+1,A,L,h,S,\texttt{SNR},\texttt{seed})\\
+&\vdots&\\
+&\approx& \hat{a}(h,A,L,h,S,\texttt{SNR},\texttt{seed})\}.
+\end{eqnarray*}
+
+
+2) The minimum number of observations required for accurate prediction of the actual location $L$ is equal to  
+\begin{eqnarray*} 
+T_2(A,L,h,S,\texttt{SNR},seed)&=&\min\{T:\,\hat{l}(T,A,L,h,S,\texttt{SNR},\texttt{seed})\\
+&\vdots&\\
+&\approx&\hat{l}(h,A,L,h,S,\texttt{SNR},\texttt{seed})\}.
+\end{eqnarray*} 
+ 
+3) The minimum number of observations required for a good prediction of the real width $S$ is equal to 
+\begin{eqnarray*} 
+T_3(A,L,h,S,\texttt{SNR},\texttt{seed})&=&\min\{T:\,\hat{s}(T,A,L,h,S,\texttt{SNR},\texttt{seed})\\
+& \vdots&\\
+&\approx& \hat{s}(h,A,L,h,S,\texttt{SNR},\texttt{seed})\}.
+\end{eqnarray*} 
+
+\end{prop}   
+
+
+\medskip
+
+{\bf Commentary.} The existence of the times $T_1$, $T_2$, and $T_3$ depends on the convergence of the sequences $T\to \hat{a}(T,A,L,h,S,\texttt{SNR},\texttt{seed})$, $\hat{l}(T,A,L,h,S,\texttt{SNR},\texttt{seed})$, and $\hat{s}(T,A,L,h,S,\texttt{SNR},\texttt{seed})$ within a finite horizon. To illustrate this result numerically, we plot these curves with $T \in [4,h]$, $A=1$, $L=22$, $S=10$, $\texttt{SNR}=1000$, and $\texttt{seed}=280$.
+
+\begin{figure}[H]
+  \begin{subfigure}{6cm}
+    \centering\includegraphics[width=5cm]{hata.pdf}
+    \caption{$T\in [4,h]\to \hat{a}$.}
+  \end{subfigure}
+  \begin{subfigure}{6cm}
+    \centering\includegraphics[width=5cm]{hats.pdf}
+    \caption{$T\in [4,h]\to \hat{s}$.}
+  \end{subfigure}
+  \caption{Convergence of the amplitude and the width}
+ \label{Fig:4}
+\end{figure} 
+
+We can observe from Figures~\ref{Fig:3},~\ref{Fig:4}, that the convergence of $T\to \hat{l}(T)$ is more 
+quick than the convergence of 
+$T\to \hat{a}(T)$ and $T\to \hat{s}(T)$. 
+Moreover, $T\to \hat{l}(T)$ converges in finite time horizon to the true location.
+This convergence is easier to analyse than the convergence of convergence 
+$T\to \hat{a}(T)$, $T\to \hat{s}(T)$. For this reason we are going to analyse the effect of the parameters 
+$A,L,h, S,\texttt{SNR}, \texttt{seed}$ only on the number of observations
+$T_{\min}(A,L,h,S,\texttt{SNR},\texttt{seed})=:T_2(A,L,h,S,\texttt{SNR},\texttt{seed})$
+needed for the exact prediction of the location $L$.
+We observe that the time horizon $h$ must be larger than $T_{\min}(A,L,h,S,\texttt{SNR},\texttt{seed})$, in order to obtain the convergence of the sequence $T\to \hat{l}(T)$ before the time horizon $h$.
+
+Let's now look at the case where the minimum number of observations is greater than the location of the peak, which will be examined in the next paragraph.
+
+\paragraph*{The case $T^*\geq L$} 
+$ $\\
+In the case where the number of observations $T^*$ needed for 
+correct prediction is such that $T^*\geq L$, our prediction is not useful. The case $T^*\geq L$ arises when the width or the signal to noise ratio is small. Here we have such an example:
+
+\begin{table}[!h]
+\begin{tabular}{|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|ll|l|l}
+\hline
+$T$       & 4  &5  &6  &7  &8  &9    &10 &11 &12 &13 &14 &15 &16 &17  \\
+\hline
+$\hat{l}$ & 6 &30 & 8 & 9 &30 &30 &19 &15 &17 &21 &21 &20 &23 &24 \\ 
+\hline
+$T$      &18 &19 &20 &21 &22 &23 &24 &25 &26 &27 &28& 29 &30 &31\\
+\hline
+$\hat{l}$ &22  & 22 & 23 &23 &22 &22 &22 &22 &22 &22 &22 &22 &22& 22\\
+\hline
+\end{tabular}
+\caption{Here we have $A=1$, $L=22$, $h=30$, $S=10$ and $\texttt{SNR}=40$.}\label{Tab:3}
+\end{table}
+Table~\ref{Tab:3} clearly shows that we need $T^*=22$ observations. At date $22$, we observe the peak and do not need to predict it.
+
+The case $T^*\geq L$ means that our prediction comes after the peak location has been observed.  
+
+Instead of predicting the location of the peak, we define the time of entry into the peak region and the time of exit from the peak region as follows. The time of entry into the peak region is based on two threshold value $\tau>0$. We are looking for the first time $T=T_{entry}(\tau)$ such that the sequence $T\to \hat{l}(T)$ satisfies 
+
+%Instead of predicting the location of the peak, we define a time of the entry in the region of the peak and the exit time from the region of the peak as follows. The time of the entry in the region of the peak is based on two threshold values $\tau_1$,$\tau_2$. We look for the first time $T_{entry}(\tau_1,\tau_2)$ such that 
+%the sequence $T\to \hat{l}(T)$ satisfies 
+\be 
+\left|\hat{l}(T+i)-\hat{l}(T+i')\right|\leq \tau,\quad \forall\,|i-i'|\leq \tau_1,
+\ee 
+with $i,i'$ are non-negative integers. 
+
+Now, the exit time from the region of the peak is
+is based on two threshold values $\tau>0$, and $\tau'>0$, and 
+ defined by 
+the first time $T=T_{exit}(\tau,\tau')$ after $T_{entry}(\tau)+\tau$ such that 
+\be 
+\left|\hat{l}(T+i)-\hat{l}(T+i')\right|\leq \tau',\quad \forall\,|i-i'|\leq \tau'
+\ee 
+with $i, i'$ are non-negative integers. 
+\begin{table}[!h]
+\begin{tabular}{|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l}
+\hline
+$T$ & 10 &11 &12 &13 &14& 15& 16 &17& 18& 19 &20&21&22\\
+\hline
+$\hat{l}$& 19& 15& 17& 21& 21& 20& 23& 24& 22& 22& 23& 23&22\\
+\hline
+ $T$& 23& 24& 25& 26 &27 &28 &29 &30& 31 &32 &33& 34& 35\\
+ \hline
+$\hat{l}$& 22& 22& 22& 22& 22& 22& 22& 22& 22& 22& 22& 22& 22\\
+\hline
+\end{tabular}  
+\caption{Here, we have $A=1$, $L=22$, $h=35$, $S=10$, $\texttt{SNR}=40$.}\label{Tab:4}
+\end{table}
+We can infer from Table~\ref{Tab:4}, that, the entry time $T_{entry}(\tau)$ in the region of the
+peak equals $13$ with respect to the threshold value $\tau=4$. 
+The exit time $T_{exit}(\tau,tau')$ from the peak region is equal to $22$ with respect to the threshold values $\tau=4$ and $\tau'=0$. 
+
+\subsection{Amplitude, width, signal to noise ratio effects} 
+We recall that $I(t)=A\exp(-\frac{(t-L)^2}{S^2})+e_b(t)$, with 
+$e_b(t)$ is the Laplace noise having the scale $b$. 
+The equality  
+\be 
+Tf(T,a,l,s)=\sum_{t=1}^T\left|a\exp(-\frac{(t-l)^2}{s^2})-A\exp(-\frac{(t-L)^2}{S^2})-e_b(t)\right|
+\ee 
+shows that our objective function depends also on $A,L,S,e_b$. 
+Hence the weighted median $a(T,l,s)=a(T,l,s,A,L,S,e_b)$, 
+$s(T,l)=s(T,l,A,L,S,e_b)$ and $\hat{l}(T)=\hat{l}(T,A,L,S,e_b)$ depend also 
+on $A,L,S$ and $e_b$. 
+
+Let us now, present our second results.
+
+\begin{prop} 
+$ $\\
+We have 
+\begin{eqnarray*}
+a(T,l,s,A,L,S,e_b)&=&Aa(T,l,s,1,L,S,\texttt{SNR},\texttt{seed}),\\
+s(T,l,A,L,S,e_b)&=&s(T,l,1,L,S,\texttt{SNR},\texttt{seed}),\\
+\hat{l}(T,A,L,S,e_b)&=&\hat{l}(T,1,L,S,\texttt{SNR},\texttt{seed}).
+\end{eqnarray*}
+\end{prop} 
+
+\begin{proof} 
+From the equality  
+\be 
+\lefteqn{\sum_{t=1}^T\left|a\exp(-\frac{(t-l)^2}{s^2})-A\exp(-\frac{(t-L)^2}{S^2})-e_b(t)\right|}\nonumber\\
+&&=
+A\sum_{t=1}^T\left|\frac{a}{A}\exp(-\frac{(t-l)^2}{s^2})-\exp(-\frac{(t-L)^2}{S^2})-\frac{e_b(t)}{A}\right|
+\ee 
+we derive that 
+\be 
+f(T,a,l,s,A,L,S,e_b)=A f(\frac{a}{A},l,s,1,L,S,\frac{e_b}{A}).
+\ee 
+Since, we have $\frac{e_b}{A}=e_{\frac{b}{A}}$, by choosing $\texttt{SNR}=\frac{A}{b\sqrt{2}}$, it comes that 
+$e_{\frac{b}{A}}=\frac{1}{\texttt{SNR}\sqrt{2}}e_1$, which depends only on the \texttt{seed} and the \texttt{SNR}. It follows that 
+\begin{eqnarray*}
+f(T,a,l,s,A,L,S,e_b)&=&A f(\frac{a}{A},l,s,1,L,S,\frac{1}{\texttt{SNR}\sqrt{2}}e_1)\\
+&=&Af(T,\frac{a}{A},l,s,1,L,S,\texttt{SNR},\texttt{seed}).
+\end{eqnarray*} 
+It comes that 
+\begin{eqnarray*}
+a(T,l,s,A,L,S,e_b)&=&Aa(T,l,s,1,L,S,\texttt{SNR},\texttt{seed}),\\
+s(T,l,A,L,S,e_b)&=&s(T,l,1,L,S,\texttt{SNR},\texttt{seed}),\\
+\hat{l}(T,A,L,S,e_b)&=&\hat{l}(T,1,L,S,\texttt{SNR},\texttt{seed}).
+\end{eqnarray*}
+From that we derive the convergence of $T\to \hat{l}(T,A,L,S,e_b)$, which
+depends only on $L$, $S$, $\texttt{SNR}$ and the \texttt{seed}. Consequently the number of observations needed for 
+the correct prediction of the location does not depend on the amplitude.
+\end{proof} 
+
+Let us discuss the effect of the width and the $\texttt{SNR}$ in the next two subsections.
+ 
+\subsection{Width effect}   
+Table~\ref{Tab:1} gives for each $S\in [1,10]$
+the number of observations needed for the exact prediction of the location.   
+
+\begin{table}[!h]
+\begin{tabular}{|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l}
+\hline
+$S$ & 1  &2  &3  &4  &5  &6  &7  &8  &9 &10\\
+\hline
+$T_{\min}$ & 21 &20& 19& 17& 16& 15& 14& 12& 12&9\\
+\hline
+\end{tabular}
+\caption{Here, we take A=1, L=22, h=30 and \texttt{SNR}=100}\label{Tab:1}
+\end{table}
+
+As expected, the number of observations required for accurate prediction decreases as a function of the width $S$. We can deduce from the table~\ref{Tab:1} that we need $21$ observations for $S=1$, $20$ observations for $S=2$, $\ldots$
+
+%As expected the number of observations needed for the exact prediction 
+%is decreasing with respect to the width $S$. We can deduce form~Table~\ref{Tab:1}, that, we need 
+%$21$ observations for $S=1$, $20$ observations for $S=2$, $\ldots$
+ 
+\subsection{\texttt{SNR} effect} 
+
+\begin{table}[!h]
+\begin{tabular}{|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l}
+\hline
+$\texttt{SNR}$ & 100  &200  &300  &400  &500  &600  &700  &800  &900 &100\\
+\hline
+$T_{\min}$ & 18 &13& 13& 13& 12& 12& 12& 12& 12& 9\\
+\hline
+\end{tabular}
+\caption{Here, we take A=1, L=22, h=30 and S=10}\label{Tab:2}
+\end{table}
+
+As expected, the number of observations required for accurate prediction decreases as a function of the $\texttt{SNR}$. We can deduce from the table~\ref{Tab:2} that we need $18$ of observations for $\texttt{SNR}=100$, $13$ observations for $\texttt{SNR}=200$, $\ldots$
+
+As expected the number of observations needed for the exact prediction 
+is decreasing with respect to the \texttt{SNR}. We can deduce form~Table~\ref{Tab:2}, that, we need 
+$18$ observations for $\texttt{SNR}=100$, $13$ observations for $\texttt{SNR}=200$, $\ldots$
+ 
+ In the next section, we consider the case of Gaussian trend with multiplicative noise model.
+
+\section{Gaussian trend with multiplicative noise model} \label{section:multi:noise}
+Let $A,L,S$ three positive numbers and $t$ a positive integer. 
+Let us corrupt $A\exp(-\frac{(t-L)^2}{S^2})$, 
+by the random number $\exp(e_b(t))$. We consider the observation $I(t)=A\exp(-\frac{(t-L)^2}{S^2}+e_b(t))$.
+In figure~\ref{Fig:5}, we compare the case of additive noise to the case of multiplicative noise, we can observe, that, the case of multiplicative noise, works very good, since we can estimate correctly the location of the peak.
+%\centering %% If there is a figure in wide page, please release command \centering
+\begin{figure}[H]
+\begin{center}
+\includegraphics[scale=0.5]{additive_multiplicative.pdf}
+\caption{The curves of free noise data, with additive noise and multiplicative noise.}
+\label{Fig:5}
+\end{center}
+\end{figure} 
+
+We are interested now, to predict the amplitude $A$, the location of the peak $L$ and the width $S$ based only on the observations 
+ $t\in [1,T]\to I(t)$.
+ 
+To estimate the three parameters $(A,L,S)$ 
+based on the $T$ observations, we consider LAD nonlinear regression 
+\begin{eqnarray}\label{primaire_logobjective_function} 
+F(T,a,l,s)&=&\frac{\sum_{t=1}^T|\ln(I(t))-\ln(a\exp(-\frac{(t-l)^2}{s^2})|}{T}\nonumber\\
+&=&\frac{\sum_{t=1}^T|\ln(I(t))-\ln(a)+\frac{(t-l)^2}{s^2}|}{T}.
+\end{eqnarray}   
+
+Here our LAD regression has the following probabilistic interpretation. 
+We assume that 
+\begin{eqnarray*}
+\ln(I(t))=\ln\left(A\exp(-\frac{\left(t-L\right)^2}{S^2})+e_b(t)\right),
+\end{eqnarray*}
+where the errors $(e_b(t))$ are independent identically distributed. 
+
+Based on the data $(I(1),\hdots, I(T))$ the likelihood is equal to
+\begin{eqnarray*}
+\prod_{t=1}^T\frac{1}{2b}\exp(-\frac{|\ln(I(t))-\ln(a\exp(-\frac{(t-l)^2}{s^2}))|}{b}).
+\end{eqnarray*}
+The MLE of $a,l,s$ are given by the minimization of 
+the objective function~\eqref{primaire_logobjective_function}.  
+
+For each $(l,s)$ fixed the minimum of the function $a\to F(T,a,l,s)$ is attained at the median $\texttt{med}(T,l,s)$ of the sequence $(x(t)=\ln(I(t))+\frac{(t-l)^2}{s^2}: t=1,\hdots, T)$. 
+Let us now, present our second algorithm~\ref{algo2} for the multiplicative noise.
+
+\begin{algorithm}[H]
+\begin{algorithmic}[1]
+\REQUIRE{$T$, and $h>T$}
+\STATE Calculate the minimizer $s(T,l)$ of the curve $s\to F(T,\texttt{med}(T,l,s),l,s)$ for each $l\in [1,h]$.
+\STATE We propose the minimizer $\hat{l}(T)$ of the sequence $l\in [1,h]\to F(T,\texttt{med}(T,l,s(T,l)),l,s(T,l))$ as a predictor of the peak $L$.
+\STATE We propose $\hat{a}(T)=\exp(\texttt{med}(T,\hat{l}(T),s(T,\hat{l}))$ 
+as a predictor of the amplitude $A$
+\STATE We propose $\hat{s}(T)=s(T,\hat{l})$ as a predictor of the width $S$.
+\ENSURE{$\hat{l}(T)$, $\hat{a}(T)$ and $\hat{s}(T)$.}
+\end{algorithmic}
+\caption{Our algorithm to predict the amplitude, the location and the width of the peak.}\label{algo2}
+\end{algorithm}
+
+The minimum number of observations $T_{\min}$ needed for the exact prediction of the true location $L$ is the same as in 
+the additive noise. It is equal to the first time when the sequence $T\to \hat{l}(T)$ 
+converges. 
+ 
+\subsection{Width and \texttt{SNR} effects: multiplicative noise} 
+\begin{table}[htp]
+\begin{tabular}{|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l}
+\hline
+$S$ & 1  &2  &3  &4  &5  &6  &7  &8  &9 &10\\
+\hline
+$T$ & 4 &4& 4& 4& 4& 4& 4& 5& 8& 8\\
+\hline
+\end{tabular}
+\caption{Here, we take $A=1$, $L=22$, $h=22$ and $\texttt{SNR}=100$}\label{Tab:5}
+\end{table}
+
+\begin{table}
+\begin{tabular}{|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l}
+\hline
+$\texttt{SNR}$ & 1  &2  &3  &4  &5  &6  &7  &8 &9 & 10\\
+\hline
+$T_{min}$& 22& 22& 22& 22& 22& 20& 20& 20& 17& 17\\
+\hline
+$\texttt{SNR}$ & 10  &20  &30  &40 &50  &60  &70  &80 &90 & 100\\
+\hline
+$T_{min}$ & 17 &16 &13 &13  &8  &8  &8  &8  &8 & 8\\
+\hline
+\end{tabular}
+\caption{Here, we take $A=1$, $L=22$, $h=22$ and $S=10$}\label{Tab:6}
+\end{table}
+
+\begin{table}
+\begin{tabular}{|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l}
+\hline
+$\texttt{SNR}$ & 1  &2  &3  &4  &5  &6  &7  &8 &9 & 10\\
+\hline
+$T_{min}$&4& 4& 4& 4& 4& 4& 4& 4& 4& 4\\
+\hline
+\end{tabular}
+\caption{Here, we take $A=1$, $L=22$, $h=22$ and $S=1$}\label{Tab:7}
+\end{table}
+
+We can observe from Table~\ref{Tab:5}, that, contrary to the additive noise, $T_{min}$ is increasing with respect to $S$. However, from Tables~\ref{Tab:6},~\ref{Tab:7}, we infer that, the $\texttt{SNR}$ has no effect on $T_{min}$. 
+
+
+
+\section{Application to real data}\label{section:app}
+Let us consider the daily infections $t\in [1,60]\to I(t)$ of COVID-19 in China during the first wave instead of the corrupted Gaussian time series $t\in [1,60]\to A\exp(-\frac{(t-L)^2}{S^2})+e(t)$ by the additive noise $e(t)$ (see Figure~\ref{Fig:6}). 
+%\centering %% If there is a figure in wide page, please release command \centering
+\begin{figure}[H]
+\begin{center}
+\includegraphics[scale=0.5]{daily_infection.pdf}
+\caption{The curve of daily infection $t\in [1,60]\to I(t)$.}
+\label{Fig:6}
+\end{center}
+\end{figure}  
+The location of the peak equals $L=22$. 
+
+For each $T\in [4,h]$, we calculate the minimizer $\hat{l}(T)$
+of the objective function 
+\be 
+&&l\in [1,h]\to f(T,a(T,l,s(T,l)),l,s(T,l))\\
+&&=\frac{\sum_{t=1}^T\left|I(t)-a(T,l,s(T,l))\exp(-\frac{(t-l)^2}{s^2(T,l)}\right|}{T} 
+\ee 
+see table~\ref{Tab:8}.
+\begin{table}
+\begin{tabular}{|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|ll|l|l}
+\hline
+$T$         & 4&  5&  6&  7&  8&  9& 10& 11& 12& 13& 14& 15& 16& 17& 18& 19\\
+\hline
+$\hat{l}$ & 5 &  5& 35&  5& 12&  9& 10& 35& 23& 35& 17& 15& 15& 14& 15& 14\\ 
+\hline
+$T$ & 20& 21& 22& 23& 24& 25& 26& 27& 28& 29& 30 &31 &32 &33 &34 &35\\
+\hline
+$\hat{l}$ &15& 14& 14& 14& 14 &14& 15& 17& 17& 17& 17& 17& 17& 17& 17& 17\\
+\hline
+\end{tabular}
+\caption{The sequence $T\in [4,h] \to \hat{l}(T)$, with $h=35$.}\label{Tab:8}
+\end{table}
+For the daily infection of Covid-19 in China,
+using the two threshold values $\tau=3$ we can observe from Table~\ref{Tab:8}, that, the entry time in the zone of the peak is equal to $T_{entry}(3)=14$, while the exit time from the zone of the peak, using the threshold values $\tau=3$, $\tau'=0$
+is equal to $T_{exit}(3,0)=27$.
+
+Now, let us consider the daily infections $t\in [1,60]\to I(t)$ of COVID-19 in China during the first wave instead of the corrupted Gaussian time series $t\in [1,60]\to A\exp(-\frac{(t-L)^2}{S^2})\exp(e(t))$ by the multiplicative noise $\exp(e(t))$. 
+
+\begin{table}
+\begin{tabular}{|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|ll|l|l}
+\hline
+$T$    & 4&  5&  6&  7&  8&  9& 10& 11& 12& 13& 14& 15& 16& 17& 18& 19\\
+\hline
+$\hat{l}$ & 4 & 5& 33 & 5&  9 & 8 & 9 &10 &12 &15 &14 &13 &14 &14 &14 &14 \\ 
+\hline
+$T$ & 20& 21& 22& 23& 24& 25& 26& 27& 28& 29& 30 &31 &32 &33 &34 &35\\
+\hline
+$\hat{l}$ &14 &14& 14& 15& 17 &17& 17& 18 &17& 17& 17& 17& 17& 17& 17& 17\\
+\hline
+\end{tabular}
+\caption{$h=35$.}\label{Tab:9}
+\end{table}
+
+We can observe from Table~\ref{Tab:9}, that, the entry time $T_{entry}(\tau)$ 
+in the peak zone is equal to $16$ with $\tau=4$, 
+while the exit time $T_{exit}(\tau,\tau')$ from the zone of the peak is $24$
+with respcet to the treshold values $\tau=4$, and $\tau'=1$. 
+In the case $\tau=4$, and $\tau'=0$, the exit time  $T_{exit}(\tau,\tau')=28$. 
+
+\end{document} 
+
+We propose now, the daily infections $t\in [1,120]\to I(t)$ of COVID-19 in France (see Figure~\ref{Fig:7}). The peak happens at the location $78$. 
+%\centering %% If there is a figure in wide page, please release command \centering
+\begin{figure}[H]
+\begin{center}
+\includegraphics[scale=0.5]{infection_france.pdf}
+\caption{The curve of daily infection $t\in [1,120]\to I(t)$.}
+\label{Fig:7}
+\end{center}
+\end{figure}  
+We observe that during the interval $[1,49]$ the infections are very small. 
+
+\begin{table}
+\begin{tabular}{|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|ll|l|l}
+\hline
+$T$       & 50 &51& 52& 53& 54& 55& 56& 57& 58& 59& 60& 61& 62& 63& 64& 65& 66& 67 &68& 69\\
+\hline
+$\hat{l}$ & 90 &66 &52 &90 &56 &63 &75 &67 &63 &69 &73 &64 &72& 73& 78& 82& 78 &74& 74& 75\\ 
+\hline
+$T$       & 70& 71 & 72& 73& 74& 75& 76& 77& 78& 79& 80& 81& 82& 83& 84& 85& 86& 87 & 88 & 89  \\
+\hline
+$\hat{l}$ &73 & 67& 69& 69& 69& 67& 69& 70& 70& 71& 71& 71& 71& 71& 71&72& 72 & 72 & 72 & 72\\
+\hline
+\end{tabular}
+\caption{Here we calculate $\hat{l}(T)$ with $T\in [50,89]$.}\label{Tab:10}
+\end{table}
+
+We can observe from Table~\ref{Tab:10}, that, the entry time in the peak zone is equal to $69$, while the exit time from the zone of the peak is $81$. We recall that the peak happens at the location $78$. 
+
+
+
+Finally, we consider the daily infections $t\in [1,160]\to I(t)$ of COVID-19 in Germany (see Figure~\ref{Fig:8}). The peak happens at the location $61$. 
+%\centering %% If there is a figure in wide page, please release command \centering
+\begin{figure}[H]
+\begin{center}
+\includegraphics[scale=0.5]{Germany_infection.pdf}
+\caption{The curve of daily infection $t\in [1,160]\to I(t)$.}
+\label{Fig:8}
+\end{center}
+\end{figure}  
+We observe that during the interval $[1,49]$ the infections are very small. 
+
+
+\begin{table}
+\begin{tabular}{|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|ll|l|l}
+\hline
+$T$       & 40 &41& 42& 43& 44& 45& 46& 47& 48& 49& 50& 51& 52& 53& 54& 55& 56& 57 \\
+\hline
+$\hat{l}$ & 75 &40& 42& 41& 44& 75& 44& 72& 75& 75& 75& 75& 75& 75& 75& 65& 54& 59 \\ 
+\hline
+$T$       &58 & 59 & 60& 61 & 62& 63& 64& 65& 66& 67& 68& 69& 70& 71& 72& 73& 74& 75 \\
+\hline
+$\hat{l}$ & 58 & 59 &60 &75 &70 &68 &62 &62 &63 &65 &68 &65 &64 &64& 64& 65& 65& 66\\
+\hline
+\end{tabular}
+\caption{Here we calculate only $\hat{l}(T)$ with $T\in [40,75]$.}\label{Tab:11}
+\end{table}
+
+We can observe from Table~\ref{Tab:11}, that, the entry time in the peak zone is equal to $48$, while the exit time from the zone of the peak is $69$. We recall that the peak happens at the location $61$.  
+
+
+\section{Effect of the choice of the objective function}\label{section:Eff}
+We finish our work by considering the objective function 
+\begin{eqnarray}
+f(T,a,l,s)=\max\left(\left|I(t)-a\exp(-\frac{(t-l)^2}{s^2})\right|, t=1, \hdots, T\right)
+\end{eqnarray}
+with the data of daily COVID-19 infections in China. 
+%The sequence $\hat{l}(T)$ 
+%with $T\in [4,60]$ using our first algorithm  using LAD objective function  
+%is as follows:  
+\begin{table}
+\begin{tabular}{|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|ll|l|l|ll|l|l}
+\hline
+$\hat{l}$ & 4  &  5 &   6 &   7 &   8 &   9 &  10 &  11 &  12 &   13 &   14 &   15 &   16 \\
+\hline
+$\hat{l}$ &   5  &  5  & 60 &   5 &  12 &   9 &  10 &  60 &  23 &   50 &   17 &   15 &   15 \\
+\hline
+$T$  & 17 & 18  &  19 &   20 &   21 &   22 &   23 &   24 &   25 &   26 &   27 &   28&    29\\
+\hline
+$\hat{l}$ &14 &  15  &  14 &   14 &   14  &  14 &   14 &   15 &   17 &   17 &   17 &   17 &   17\\
+\hline
+$T$  &30& 31 &   32 &   33 &   34 &   35 &   36 &   37 &   38 &   39 &   40 &   41 &   42 \\
+\hline
+$\hat{l}$ & 17 & 17  &  17  &  17 &   17 &   17 &   17 &   17 &   17 &   17&    17&    17 & 17\\
+\hline 
+$T$  & 43& 44 &   45&    46 &   47 &   48 &   49  &  50 &   51  &  52 &   53 &   54  &  55 \\
+\hline
+$\hat{l}$ & 17  &  17  &  17 &   17 &   17 &   17 &   17 &   17 &   17&    17&    17&    17 &17 \\
+\hline
+\end{tabular}
+\caption{Here we calculate only $\hat{l}(T)$ with $T\in [4,55]$ using LAD objective function.}\label{Tab:12}
+\end{table}
+
+We can observe from Table~\ref{Tab:12},  that the latter sequence converges to $17$ instead of the true location $22$.
+
+
+Now we forecast the location of the peak using the new objective function using the following 
+proposed algorithm~\ref{algo3}.  
+\begin{algorithm}[H]
+\begin{algorithmic}[1]
+\REQUIRE{$T$, and $h>T$}
+\STATE For each $(l,s)$ fixed, the minimum of the function $a\to {f}(T,a,l,s)$ is attained at the weighted median $a(T,l,s)$ of the sequence $(x(t)=I(t)\exp(\frac{(t-l)^2}{s^2}): t=1,\hdots, T)$
+endowed with the weights $(w(t)=\exp(-\frac{(t-l)^2}{s^2}):t=1,\hdots, T)$.
+\STATE Calculate the minimizer $s(T,l)$ of the sup-norm 
+of the errors $(|I(t)-a(T,l,s)\exp(-(t-l)^2/s^2)|,t=1, \hdots,T)$
+as a function of $s$ for each $l\in [1,h]$.
+\STATE We propose the minimizer $\hat{l}(T)$ of the sup-norm of 
+the errors $(|I(t)-a(T,l,s(T,l))\exp(-(t-l)^2/s^2(T,l))|,t=1, \hdots,T)$
+as a function of $l\in [1,h]$ as a predictor of the peak $L$.
+\STATE We propose $\hat{s}(T)=s(T,\hat{l})$ as a predictor of the width $S$. 
+\STATE We propose $\hat{a}(T)=a(T,\hat{l},s(T,\hat{l}))$ 
+as a predictor of the amplitude $A$.
+\ENSURE{$\hat{l}(T)$, $\hat{s}(T)$ and $\hat{a}(T)$.}
+\end{algorithmic}
+\caption{Our algorithm based on the sup-norm to predict the amplitude, the location and the width of the peak.}\label{algo3}
+\end{algorithm}  
+ 
+%The sequence $\hat{l}(T)$ 
+%with $T\in [4,55]$ using our new algorithm  using the sup-norm 
+%is as follows:  
+
+\begin{table}
+\begin{tabular}{|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|l|ll|l|l|ll|l|l}
+\hline
+$\hat{l}$ & 4  &  5 &   6 &   7 &   8 &   9 &  10 &  11 &  12 &   13 &   14 &   15 &   16 \\
+\hline
+$\hat{l}$ &  5  &6 &60  &6 & 7 & 7 & 8 &19 &11 &13 &12 &13 &13 \\
+\hline
+$T$  & 17 & 18  &  19 &   20 &   21 &   22 &   23 &   24 &   25 &   26 &   27 &   28&    29\\
+\hline
+$\hat{l}$ &12 &12 &13 &13 &13 &60 &57 &25 &41 &38 &21 &21 &21\\
+\hline
+$T$  &30& 31 &   32 &   33 &   34 &   35 &   36 &   37 &   38 &   39 &   40 &   41 &   42 \\
+\hline
+$\hat{l}$ & 21 & 22  &  22  &  22 &   22 &   22 &   22 &   22 &   22 &   22&    22&    22 & 22\\
+\hline 
+$T$  & 43& 44 &   45&    46 &   47 &   48 &   49  &  50 &   51  &  52 &   53 &   54  &  55 \\
+\hline
+$\hat{l}$ & 22  &  22  &  22 &   22 &   22 &   22 &   22 &   22 &   22&    22&    22&    22 &22 \\
+\hline
+\end{tabular}
+\caption{Here we calculate only $\hat{l}(T)$ with $T\in [4,55]$ using the algorithm based on the sup-norm.}\label{Tab:13}
+\end{table}
+
+We can observe from Table~\ref{Tab:13},  that the entry time in the region of the peak equals $13$. The exit time from the region of the peak 
+equals $27$.  
+Contrary to our first objective function, the objective function with the sup-norm furnishes a forecasting of the location of the peak which converges to the true 
+location of the peak.  
+
+
+\section{Conclusion and perspective}\label{section:conclusion}
+
+In this work, we considered two models of time series. The first model is given by $y(t)=A\exp(-(t-L)^2/S^2)+e(t)$ with $e$ is the Laplace noise, $A$ is the amplitude, $L$ is the location of the peak, and $S$ is the width. 
+We estimated the three parameters $A$, $L$, $S$ using the maximum likelihood method (which is equivalent here to LAD regression) and proposed our algorithm~\ref{algo:1}
+to solve this LAD regression. We found that 
+our algorithm~\ref{algo:1} is able to predict in finite time the exact location L, width S and amplitude A when the Laplace noise $e$ is moderate. If the noise is strong, then
+our algorithm~\ref{algo:1} is able to detect the entry time in the region of the peak and the exit time from the region of the peak.
+The second model is given by $y(t)=A\exp(-(t-L)^2/S^2+e(t))$ with $e$ is again the Laplace noise.
+We applied the log transformation $\ln(y(t))$ for these observations and proposed the algorithm~\ref{algo2} which gives efficient predictions of $A$, $L$, $S$ similar
+to the first model. 
+
+We found that these two models suite very well the daily infections of COVID-19.
+We considered the peak prediction of the daily infections during the first wave of COVID-19 in China, France,
+and Germany. We also considered for these real data
+the objective function given by sup-norm. Using our algorithm~\ref{algo3} and contrary to algorithm~\ref{algo:1} and~\ref{algo2}, we showed that the estimator of the peak,
+of the daily infections during the first wave of COVID-19 in China, converges in finite time to the true peak.
+
+A future research direction would be to extend our study to the case of a large class of time series.
+We could also take into account more sophisticated noises such as strong and weak ARMA.
+
+
+%A future research direction would be to extend our study to the case of a large class
+%of time series. We would also consider more sophisticated noise like strong and  weak ARMA.
+
+
+
+\paragraph*{Conflict of interest statement}
+We attest that there are no conflicts of interest regarding Financial relationships, Intellectual property, or any point mentioned under the publishing ethics.
+
+%\paragraph*{Acknowledgement}
+%The authors would like to thank the anonymous referees, an Associate Editor, and the Editor for their constructive comments that improved the quality of this paper.
+
+\section*{}
+\makeatletter
+\renewcommand{\@biblabel}[1]{}
+\makeatother
+\begin{thebibliography}{99}
+%\begin{thebibliography}{}
+\bibitem[Barmparis and Tsironis (2020)]{Bar20} Barmparis, G.D. and Tsironis, G.P. (2020). Estimating the infection horizon of COVID-
+19 in eight countries with a data-driven approach, Chaos, Solitons and Fractals, {\bf 135}, $109842$.
+
+\bibitem[Bloomfield and Steige (1980)]{Bloo80} Bloomfield, P. and Steiger, W. L. (1980). 
+\newblock{Least Absolute Deviations Curve-Fitting}. 
+\newblock \textit{SIAM J. Sci. Stat. Comput.}, {\bf  2}, 290--301. 
+
+\bibitem[Dermoune et al. (2023a)]{Der23a}
+Dermoune, A., Ounaissi, D.  and Slaoui, Y. (2023).
+\newblock  {Confidence intervals from local minimums of objective function}.
+ \newblock \textit{Statistics, Optimization and Information Computing}, {\bf 11}, 798--810.
+ 
+\bibitem[Dermoune et al. (2023b)]{Der23b}
+Dermoune, A., Ounaissi, D.  and Slaoui, Y. (2023).
+\newblock  {Gaussian and Lerch Models for Unimodal Time Series forecasting}.
+ \newblock \textit{Entropy}, {\bf 25}, doi: 10.3390/e25101474.
+
+
+\bibitem[Dielman (2005)]{Die05}
+Dielman, T., E. (2005).
+\newblock  {Least absolute value regression: recent contributions}.
+ \newblock \textit{J. Stat. Comput. Simul.}, {\bf 75}, 263--286.
+ 
+ 
+\bibitem[Eisenhart (1961)]{Eis61} Eisenhart,C. (1961). 
+\newblock{Boscovitch and the combination of observations}. 
+\newblock \textit{In Roger Joseph Boscovitch, ed. L.L. Whyte. New York: Fordham University Press}. 
+
+ 
+\bibitem[Karst (1958)]{Kar58} Karst, O. J. (1958). 
+\newblock{Linear curve fitting using least deviations}. 
+\newblock \textit{J. Amer. Stat. Assoc.}, {\bf 53}, 118--132. 
+
+ \bibitem[Koenker and Bassett (1985)]{Koe85} Koenker,R. and Bassett, G. (1985). 
+\newblock{On Boscovich's estimator}. 
+\newblock \textit{Ann. Statist.}, {\bf 13}, 1625--1628. 
+
+
+\bibitem[Li and Arce (2004)]{Li04} Li, Y.; Arce, G. R. (2004). \newblock{A maximum likelihood approach to least absolute deviation regression}. \newblock \textit{EURASIP J. Appl. Signal Process}. {\bf 12}, 1762--1769.
+
+\bibitem[Narula (1977)]{Nar77} Narula, S.C. and Wellington, J.F. (1977). 
+\newblock{Algorithm AS 108. Multiple linear regression with minimum sum of absolute errors}. 
+\newblock \textit{J. R. Stat. Soc. Ser. C. Appl. Stat.}, {\bf 26}, 106-111. 
+
+
+\bibitem[Novoselac (2020)]{Nov20}
+Novoselac, V. (2020).
+\newblock  {The Component Weighted Median Absolute Deviations Problem}.
+ \newblock \textit{Eur. J. Pure Appl. Math.}, {\bf 13}, 964--976.
+
+\bibitem[Rhodes (1930)]{Rho30} Rhodes, E.~C. (1930). 
+\newblock{Reducing observations by the method of minimum deviations}. 
+\newblock \textit{Phil Mag. Seventh Series}, {\bf 9}, 974-992. 
+
+
+\bibitem[Sadovski (1974)]{Sad74} Sadovski, A.~N. (1974). 
+\newblock{Algorithm As 74. L1-norm fit of straight line}. 
+\newblock \textit{J. R. Stat. Soc. Ser. C. Appl. Stat.}, {\bf 23}, 244--248.  
+
+\bibitem[Pei and Shaman (2017)]{See17} Pei, S. and Shaman, J. (2017). 
+\newblock{Counteracting structural errors in ensemble forecast of influenza outbreaks}. 
+\newblock \textit{Nature Communications }, {\bf 8}(1), doi: 10.1038/s41467-017-01033-1.  
+
+\bibitem[Tucker (2020)]{Tuc20} Tucker, RS. (2020).
+\newblock{Peak Volume Prediction via Time Series Decomposition}. 
+\newblock \textit{Bachelor of Science Computer Science and Systems University of Washington Tacoma.}, June 2020. 
+
+\bibitem[Wasserman (2004)]{LW2004} Wasserman, L. (2004).
+\newblock {\em All of Statistics: A Concise Course in Statistical Inference.}
+\newblock Springer Texts in Statistics, Springer-Verlag, New York.
+
+\bibitem[Yu (2019)]{YuB2019} Yu, B., Graciani, G., Nascimento, A., and Hu, J. (2019).
+\newblock{Cost-adaptive neural networks for peak volume prediction.} 
+\newblock Proceedings of Beijing 19: ACM International Conference on Information and Knowledge Management. 
+
+\end{thebibliography}
+
+
+\end{document}
+

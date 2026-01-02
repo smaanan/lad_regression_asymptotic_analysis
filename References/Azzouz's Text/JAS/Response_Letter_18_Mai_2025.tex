@@ -1,0 +1,145 @@
+\documentclass[final,1p,times,11pt]{article}
+\usepackage{enumerate}
+\usepackage{epsfig,alltt}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\pdfminorversion 3
+\usepackage{bm}
+\usepackage{natbib}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{floatflt}
+\usepackage{makeidx}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\newcommand{\email}[1]{\href{mailto:#1}{\nolinkurl{#1}}}
+\DeclareMathOperator*{\argmax}{argmax}
+\renewcommand{\algorithmiccomment}[1]{ // {\it #1}}
+\renewcommand{\algorithmicrequire} {\textbf{\textbf{Input:}}}
+\renewcommand{\algorithmicensure} {\textbf{\textbf{output:}}}
+\usepackage{url}
+\usepackage{float}
+\usepackage{hyperref} 
+%\usepackage{authblk}
+\theoremstyle{remark}
+\newtheorem{example}{Example}
+%\usepackage[french]
+%\pagestyle{empty}
+\usepackage{amsfonts}
+\usepackage{amssymb}
+\usepackage{geometry}
+\usepackage{color}
+\usepackage{array,multirow,makecell}
+\setcellgapes{1pt}
+\makegapedcells
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash }b{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash }b{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash }b{#1}}
+%\setlength\parindent{0pt}
+%\setlength\voffset{0cm}
+%\setlength\headheight{0cm}
+%\setlength\headsep{0.1cm}
+%\setlength\textheight{25.5cm}
+%\setlength\hoffset{-2.5cm}
+%\setlength\textwidth{18cm}
+\pdfminorversion 3
+\geometry{verbose,portrait,a4paper,tmargin=2.54cm,bmargin=2.54cm,lmargin=2.54cm,rmargin=2.54cm}
+%ABBREVIATIONS DE COMMANDES LATEX
+\newcommand{\begeq}[1]{\begin{equation} \label{#1}}
+\newcommand{\fineq}{\end{equation}}
+\newcommand{\ra}{\rightarrow}
+\newcommand{\lra}{\longrightarrow}
+\newcommand{\m}{\displaystyle}
+\newcommand{\imp}{\Rightarrow}
+\newcommand{\tend}{\rightarrow}
+\newcommand{\g}{\gamma}
+\newcommand{\G}{\Gamma}
+\newcommand{\De}{\Delta}
+\newcommand{\s}{\sigma}
+\newcommand{\Si}{\Sigma}
+\newcommand{\al}{\alpha}
+\newcommand{\e}{\epsilon}
+\newcommand{\de}{\delta}
+\newcommand{\ka}{\kappa}
+\newcommand{\la}{\lambda}
+\newcommand{\ti}{\widetilde}
+\newcommand{\ov}{\overline}
+\newcommand{\F}{{\cal F}}
+\newcommand{\be}{\beta}
+\newcommand{\ch}{\hat}
+\newcommand{\un}{\mbox{\sl\em 1\hspace{-3pt}l}}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% NOTATIONS GENERALES
+\def\bR{{\Bbb R}}                  % corps des reels
+\def\bN{{\Bbb N}}                  % entiers naturels
+\def\bZ{{\Bbb Z}}                  % entiers relatifs
+\def\bE{{\Bbb E}}                  % Esperance mathematique
+\def\bV{{\Bbb V}}                  % Variance
+\def\bP{{\Bbb P}}                  % Probabilite
+\def\bI{{\Bbb I}}                  % Fonction indicatrice
+\def\tinf{{\rightarrow\infty}}     % tend vers l'infini...
+\def\tts{{\textstyle}}
+\def\Kd{{K^{(d)}}}
+\def\fd{{f^{(d)}}}
+\def\fnd{{f^{(d)}_n}}
+\def\vn{{\sqrt{\frac{nh_n^{2d+1}}{a_n}}}}
+\def\Lnxu{{\Lambda_{n,x}(u)}}
+\def\Lxu{{\Lambda_x(u)}}
+
+\title{Forecasting the amplitude, the location and the width of the peak  
+of a time series using the weighted median}
+
+\author{Azzouz DERMOUNE$^{a}$\footnote{E-mail : azzouz.dermoune@univ-lille.fr}, 
+%~ Youssef ESTTAFA$^{b}$\footnote{E-mai : Youssef.Esstafa@univ-lemans.fr},
+~Daoud OUNAISSI$^{c}$ \footnote{E-mail : d.ounaissi@groupes-esa.com},  and Yousri SLAOUI$^{d,e}$
+\footnote{E-mail : yousri.slaoui@math.univ-poitiers.fr}\\
+$^{a}$ Universit\'e de Lille, Laboratoire Paul Painlev\'e, France\\
+%$^{c}$ Le Mans Universit\'e, Laboratoire Manceau de Math\'ematiques, France\\
+$^{b}$ ESA, Angers, France\\
+$^{d}$ Univ. Poitiers, Lab. Math. et Appl., Futuroscope Chasseneuil, France\\
+$^{e}$ Dep. of Math. and Stat, Univ. Moncton, Moncton, NB, E1A 3E9, Canada
+}
+
+\begin{document}
+\date{ }
+\maketitle
+Dear Associate Editor and Reviewer,\\
+
+Thank you for your kind letter on the 17th May, 2025. The title of the manuscript is: "Forecasting the amplitude, the location and the width of the peak  
+of a time series using the weighted median" ID 252385405 (by Azzouz Dermoune, Daoud Ounaissi, Yousri Slaoui). Based on your comments, we have made careful modifications to the original manuscript. \\
+
+We correct all the minor and suggestions of the reviewer. 
+
+We hope that these revision improve the paper such that you deem it worthy and appropriate of publication in Journal of Applied Statistics. \\
+
+Sincerely yours.\\
+
+
+Yousri Slaoui.\\
+On the behalf of the authors.\\
+Here are our responses.
+\paragraph{Reviewer 1: Some comments:} $ $\\
+
+The article is interesting in terms of content and brings some fresh ideas in the field of forecasting, but it has some shortcomings or inaccuracies.
+Given the modeled time series with Gaussian trend and added additive or multiplicative Laplace noise, the application to real data is unclear. Also, according to the definition of entry and exit time, the calculated peak occurrence intervals do not correspond to the definition.
+For example, in Table 8 (is this real data for Covid-China or Gauss with multiplicative noise - the reader "guesses" and searches through the text what the data is) t1=4, t2=1 and t3=1 should be taken into account. The authors claim that Tentry=15 and Texit=25. If we follow the definition for Texit, which is the first corresponding T after Tentry, we get Texit=16 and not 25. At the same time, they write in the text other values for t1=3 (not 4)! Therefore, we cannot correctly define the position of the peak.
+In Table 9 (again, we do not know for which data the calculations $l_{hat}$ are), t1=4, t2=1 and t3=1 should be taken into account. The authors claim that Tentry=14 and Texit=24. By definition, the true value for Texit=15 and not 24.
+If it was a typo, and the authors actually considered t3=0, for Table 8 would be Texit=21 and for Table 9, Texit=16. In both cases, therefore, we do not get the right interval, since the actual peak occurs in L=22!
+For Tables 10 and 11, there is no information on which values the authors considered for t1, t2 and t3. If I were guessing that t1=3, t2=1, and t3=0, in Table 10 would be Tentry=77 and Texit=79 (and not 69 and 81) and in Table 11, Tentry=48 and Texit=49 (and not 48 and 69).
+
+Error on page 15, line 19: formula should be
+$Ln (I(t)) = ln [ Aexp(-(t-L)^2/S^2) ] + e_b(t)$
+
+\paragraph{The authors's answer :} 
+$ $\\ 
+Thank you very much for your comments and thoughtful suggestions. Now in the revised version, we have made the following change according to your remark:\\
+\textcolor{blue}
+{
+
+}
+
+
+\end{document}

@@ -250,3 +250,183 @@ for (row in seq_along(tau_vals)) {
 mtext("Coverage", side = 2, line = 2, outer = TRUE)
 
 dev.off()
+
+
+############################################################
+## =========================================================
+## NEW (2025): Sparsity / Density-Ratio Diagnostic
+## =========================================================
+##
+## Purpose:
+##   Explain the coverage behavior observed above by
+##   isolating the role of f(0) under distributional
+##   misspecification across quantiles τ.
+##
+## Relation to previous experiment:
+##   - No simulations
+##   - Deterministic quantities only
+##   - Uses the same distributions and τ values
+##
+## Status:
+##   Added in response to methodological discussion
+##   on sparsity effects in LAD / quantile inference.
+##
+############################################################
+
+
+## =========================================================
+## A. Density at quantile: f(F^{-1}(τ))
+## =========================================================
+
+compute_true_f0 <- function(dist, tau) {
+  if (dist == "Laplace") {
+    return(min(tau, 1 - tau))
+  } else if (dist == "Gaussian") {
+    return(dnorm(qnorm(tau)))
+  } else if (dist == "Cauchy") {
+    x <- tan(pi * (tau - 0.5))
+    return(1 / (pi * (1 + x^2)))
+  } else if (dist == "Skewed") {
+    set.seed(123)
+    n_large <- 1e6
+    skew_sample <- generate_skewnormal(n_large, alpha = 5)
+    skew_sample <- skew_sample - median(skew_sample)
+    
+    quant_val <- quantile(skew_sample, probs = tau)
+    h <- bw.SJ(skew_sample)
+    kde <- bkde(skew_sample, bandwidth = h)
+    return(approx(kde$x, kde$y, xout = quant_val)$y)
+  }
+}
+
+## =========================================================
+## B. Deterministic density-ratio table (no simulation)
+## =========================================================
+
+library(KernSmooth)
+
+density_ratios <- expand.grid(
+  TrueDist    = true_distributions,
+  AssumedDist = assumed_distributions,
+  Tau         = tau_values
+)
+
+density_ratios$f_true <- mapply(
+  compute_true_f0,
+  density_ratios$TrueDist,
+  density_ratios$Tau
+)
+
+density_ratios$f_assumed <- mapply(
+  function(d, t) if (d %in% c("Laplace", "Gaussian", "Cauchy")) f0_assumed(d) else NA,
+  density_ratios$AssumedDist,
+  density_ratios$Tau
+)
+
+density_ratios$R <- (density_ratios$f_assumed^2) /
+  (density_ratios$f_true^2)
+
+
+## =========================================================
+## C. Sparsity-ratio diagnostic plot
+## =========================================================
+##
+## Interpretation:
+##   R > 1  : assumed model understates sparsity
+##   R < 1  : assumed model overstates sparsity
+##   R = 1  : correctly specified
+##
+
+setEPS()
+postscript(file = "sparsity_ratio_diagnostic.eps", width = 10, height = 4, 
+           horizontal = FALSE, onefile = FALSE, paper = "special", family = "Helvetica")
+
+## ================================
+## Setup
+## ================================
+taus          <- sort(unique(density_ratios$Tau))
+true_dists    <- levels(density_ratios$TrueDist)
+assumed_dists <- levels(density_ratios$AssumedDist)
+
+n_col <- length(taus)
+
+cols <- c("black", "red", "blue", "darkgreen")
+names(cols) <- true_dists
+
+par(mfrow = c(1, n_col))
+
+for (j in seq_along(taus)) {
+  
+  sub_tau <- subset(density_ratios, Tau == taus[j])
+  
+  ## X positions
+  x_pos <- match(sub_tau$AssumedDist, assumed_dists)
+  
+  ## Subplot-specific y-limits
+  ylim_tau <- range(sub_tau$R, finite = TRUE)
+  
+  plot(
+    NA, NA,
+    xlim = c(0.95, length(assumed_dists) + 0.05),
+    ylim = ylim_tau,
+    log  = "y",
+    xaxt = "n",
+    xlab = "Assumed distribution",
+    ylab = expression(R == f[assumed](0)^2 / f[true](0)^2),
+    main = bquote(tau == .(taus[j])),
+    cex.lab=0.88,
+    panel.first = {
+      abline(v = seq_along(assumed_dists), col = "gray", lty = "dotted", lwd = 0.8)
+      abline(h = axTicks(2), col = "gray", lty = "dotted", lwd = 0.8)
+    }
+  )
+  
+  axis(1, at = seq_along(assumed_dists), labels = assumed_dists)
+  
+  ## Reference line R = 1
+  abline(h = 1, lty = 2, lwd = 1)
+  
+  for (td in true_dists) {
+    
+    idx <- sub_tau$TrueDist == td
+    
+    if (sum(idx) > 1) {
+      
+      ord <- order(x_pos[idx])
+      
+      lines(
+        x = x_pos[idx][ord],
+        y = sub_tau$R[idx][ord],
+        col = cols[td],
+        lwd = 1
+      )
+    }
+  }
+  
+  
+  ## Points
+  points(
+    x = x_pos,
+    y = sub_tau$R,
+    pch = 19,
+    col = cols[sub_tau$TrueDist],
+    cex = 1.5
+  )
+  
+  if (j == 2) {
+    legend(
+      "topright",
+      legend = true_dists,
+      col    = cols[true_dists],
+      pch    = 19,
+      lty    = 1,
+      lwd    = 1,
+      bty    = "o",
+      title  = "True distribution",
+      bg     = "white",
+      cex    = 0.9
+    )
+  }
+}
+
+dev.off()

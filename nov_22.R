@@ -18,14 +18,34 @@ generate_skewnormal <- function(n, alpha = 5) {
   return(X)
 }
 
-# Optional: enforce median zero
-center_to_median <- function(x) x - median(x)
-
 # ============================================================
 # 2. TRUE noise distributions
 # ============================================================
 
-generate_noise_true <- function(n, type) {
+# Function to compute τ-th quantile for each distribution
+compute_quantile_true <- function(dist, tau) {
+  if (dist == "Laplace") {
+    # Standard Laplace: quantile function
+    if (tau < 0.5) {
+      return(log(2 * tau))
+    } else {
+      return(-log(2 * (1 - tau)))
+    }
+  } else if (dist == "Gaussian") {
+    return(qnorm(tau))
+  } else if (dist == "Cauchy") {
+    return(tan(pi * (tau - 0.5)))
+  } else if (dist == "Skewed") {
+    # Pre-compute skew-normal quantiles from large sample
+    set.seed(123)
+    n_large <- 1e6
+    skew_sample <- generate_skewnormal(n_large, alpha = 5)
+    return(quantile(skew_sample, probs = tau))
+  }
+}
+
+# Updated noise generation with τ-specific centering
+generate_noise_true <- function(n, type, tau) {
   raw <- switch(
     type,
     "Laplace" = rexp(n, rate = 1) - rexp(n, rate = 1),
@@ -34,7 +54,9 @@ generate_noise_true <- function(n, type) {
     "Skewed" = generate_skewnormal(n, alpha = 5),
     stop("Unknown true distribution")
   )
-  return(center_to_median(raw))  # ensure median zero
+  # Center so that τ-th quantile is exactly 0
+  q_tau <- compute_quantile_true(type, tau)
+  return(raw - q_tau)
 }
 
 true_distributions <- c("Laplace", "Gaussian", "Cauchy", "Skewed")
@@ -43,13 +65,22 @@ true_distributions <- c("Laplace", "Gaussian", "Cauchy", "Skewed")
 # 3. ASSUMED distributions: sparsity index f(0)
 # ============================================================
 
-f0_assumed <- function(dist) {
-  switch(dist,
-         "Laplace" = 1/2,
-         "Gaussian" = dnorm(0, sd = 1),
-         "Cauchy" = dcauchy(0, scale = 1),
-         stop("Unknown assumed distribution")
-  )
+# Correct: f(0) should be density at τ-th quantile of assumed distribution
+f0_assumed <- function(dist, tau) {
+  if (dist == "Laplace") {
+    # Density at τ-th quantile of standard Laplace
+    x <- compute_quantile_true("Laplace", tau)
+    return(0.5 * exp(-abs(x)))
+  } else if (dist == "Gaussian") {
+    # Density at τ-th quantile of standard normal
+    return(dnorm(qnorm(tau)))
+  } else if (dist == "Cauchy") {
+    # Density at τ-th quantile of standard Cauchy
+    x <- tan(pi * (tau - 0.5))
+    return(1/(pi * (1 + x^2)))
+  } else {
+    stop("Unknown assumed distribution")
+  }
 }
 
 assumed_distributions <- c("Laplace", "Gaussian", "Cauchy")
@@ -96,9 +127,11 @@ cat("Starting robustness simulations...\n")
 for (true_dist in true_distributions) {
   for (assumed_dist in assumed_distributions) {
     
-    f0_val <- f0_assumed(assumed_dist)
-    
     for (tau in tau_values) {
+      
+      # Get τ-specific f(0) value
+      f0_val <- f0_assumed(assumed_dist, tau)
+      
       for (T in T_values) {
         
         cat("  True:", true_dist,
@@ -108,8 +141,9 @@ for (true_dist in true_distributions) {
         
         cover_mat <- replicate(num_sim, {
           
-          # Generate true noise and data
-          e <- generate_noise_true(T, true_dist)
+          # Generate true noise and data - NOW PASSING tau
+          e <- generate_noise_true(T, true_dist, tau)
+          
           y <- beta0 + e
           
           compute_coverage(y,
@@ -157,7 +191,8 @@ results$Alpha       <- factor(results$Alpha,
 
 true_vals     <- levels(results$TrueDist)
 assumed_vals  <- levels(results$AssumedDist)
-alpha_vals    <- sort(unique(results$Alpha))
+# alpha_vals    <- sort(unique(results$Alpha))
+alpha_vals    <- levels(results$Alpha)
 tau_vals      <- sort(unique(results$Tau))
 
 # Aesthetics
@@ -224,13 +259,13 @@ for (row in seq_along(tau_vals)) {
         lines(subB$T[ord], subB$Coverage[ord],
               col = col_alpha[match(alpha, alpha_vals)],
               lty = lty_assumed[match(assumed_dist, assumed_vals)],
-              type = "b", cex = 1, pch = 20, lwd=2)
+              type = "b", cex = 1, pch = 20, lwd=1)
       }
     }
     
     # ---- Legend only in top row, last column or first column? ----
-    if (row == 1 && col == 1) {
-      legend("topright",
+    if (row == 1 && col == 4) {
+      legend("bottomright",
              legend = c(
                lapply(alpha_vals, function(a) bquote(alpha == .(a))),
                paste("Assumed:", assumed_vals)
@@ -287,15 +322,16 @@ compute_true_f0 <- function(dist, tau) {
     x <- tan(pi * (tau - 0.5))
     return(1 / (pi * (1 + x^2)))
   } else if (dist == "Skewed") {
+    # Get τ-th quantile from theoretical computation
+    q_tau <- compute_quantile_true("Skewed", tau)
+    # Estimate density at that quantile using kernel density
     set.seed(123)
     n_large <- 1e6
     skew_sample <- generate_skewnormal(n_large, alpha = 5)
-    skew_sample <- skew_sample - median(skew_sample)
-    
-    quant_val <- quantile(skew_sample, probs = tau)
+    # No need to center - we want density at q_tau
     h <- bw.SJ(skew_sample)
     kde <- bkde(skew_sample, bandwidth = h)
-    return(approx(kde$x, kde$y, xout = quant_val)$y)
+    return(approx(kde$x, kde$y, xout = q_tau)$y)
   }
 }
 
@@ -318,7 +354,7 @@ density_ratios$f_true <- mapply(
 )
 
 density_ratios$f_assumed <- mapply(
-  function(d, t) if (d %in% c("Laplace", "Gaussian", "Cauchy")) f0_assumed(d) else NA,
+  function(d, t) if (d %in% c("Laplace", "Gaussian", "Cauchy")) f0_assumed(d, t) else NA,
   density_ratios$AssumedDist,
   density_ratios$Tau
 )

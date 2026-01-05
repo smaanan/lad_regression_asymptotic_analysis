@@ -216,3 +216,81 @@ legend("topright",
        lwd = c(2, 2, 2))
 
 dev.off()
+
+
+# Jan 5, 2026 : n_1 and n_2 code
+
+
+# ------------------------------------------------------------
+# Compute n1 and n2 boundaries for River Discharge Application (τ=0.05)
+# Using the same parameters as previous examples
+# ------------------------------------------------------------
+
+# Function to compute f0_est from model residuals
+compute_f0_est <- function(model, tau = 0.05) {
+  residuals <- resid(model)
+  h <- bw.SJ(residuals)
+  kde <- bkde(residuals, bandwidth = h, kernel = "normal")
+  f0_est <- approx(kde$x, kde$y, xout = 0)$y
+  
+  if (is.na(f0_est) || f0_est < 1e-10) {
+    n <- length(residuals)
+    f0_est <- 1/(n * h)
+  }
+  
+  return(f0_est)
+}
+
+# Get f0_est for river model
+f0_est_river <- compute_f0_est(qr_low, tau = 0.05)
+
+# Compute sigma_0 for intercept (j=0)
+tau <- 0.05  # Lower quantile
+H3_inv <- solve(hilb(3))  # 3x3 Hilbert inverse
+
+# Method 1: Using f0_est and Hilbert structure
+sigma_0_river <- sqrt((tau * (1 - tau)) / (f0_est_river^2) * H3_inv[1, 1])
+
+# Method 2: From kernel confidence intervals
+n_river <- nrow(river_data)
+se_intercept <- (kernel_results$CI_Upper[1] - kernel_results$Estimate[1]) / (2 * 1.96)
+sigma_0_river_alt <- sqrt(n_river) * se_intercept
+
+# Check both methods
+cat(sprintf("Method 1 (from f0_est): sigma_0 = %.4f\n", sigma_0_river))
+cat(sprintf("Method 2 (from kernel CI): sigma_0 = %.4f\n", sigma_0_river_alt))
+
+# Use the average or choose one
+sigma_0 <- mean(c(sigma_0_river, sigma_0_river_alt))
+
+# Compute critical value
+critical_value <- 1.96 * sigma_0
+
+# Set calibration parameters (same as previous examples)
+eta <- 0.01
+delta1 <- 0.98
+delta2 <- 1.1
+
+# Compute boundaries
+n1 <- exp((1 - delta1)/eta * log(critical_value))
+n2 <- exp((delta2 - 1)/eta * log(critical_value))
+
+# Display results
+cat("\n============================================\n")
+cat("River Discharge Application (τ=0.05)\n")
+cat("============================================\n")
+cat(sprintf("Sample size (n): %d\n", n_river))
+cat(sprintf("Estimated f(0): %.4f\n", f0_est_river))
+cat(sprintf("Sigma_0 for intercept: %.4f\n", sigma_0))
+cat(sprintf("Critical value (1.96*sigma_0): %.4f\n", critical_value))
+cat(sprintf("n1 boundary: %.2f\n", n1))
+cat(sprintf("n2 boundary: %.2f\n", n2))
+cat("\nRegime classification:\n")
+if (n_river < n1) {
+  cat(sprintf("  n=%d < n1=%.2f → SMALL-SAMPLE REGIME\n", n_river, n1))
+} else if (n_river >= n1 & n_river <= n2) {
+  cat(sprintf("  n1=%.2f ≤ n=%d ≤ n2=%.2f → MODERATE-SAMPLE REGIME\n", n1, n_river, n2))
+} else {
+  cat(sprintf("  n=%d > n2=%.2f → LARGE-SAMPLE REGIME\n", n_river, n2))
+}
+cat("============================================\n")

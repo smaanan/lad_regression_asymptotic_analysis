@@ -189,3 +189,29 @@ legend("topleft",
        lwd = c(NA, 2.5, 1.5))
 
 dev.off()
+
+# Jan 5, 2026 : n_1 and n_2 code
+
+
+# After running your temperature analysis
+sigma_0 <- se_kernel[1] * sqrt(T_length)  # σ₀ = se * √n
+# Or from the Hilbert structure:
+sigma_0 <- sqrt((0.25/(f0_est^2)) * H_inv[1,1])
+# 1.96*sigma_0 is what appears in your dominance equations
+critical_value <- 1.96 * sigma_0
+
+# Parameters
+eta <- 0.01
+delta1 <- 0.98  # since 1.96*sigma_0 > 1
+delta2 <- 1.1  # since 1.96*sigma_0 > 1
+CV <- 1.96 * sigma_0  # critical value
+
+# Compute boundaries
+n1 <- exp((1 - delta1)/eta * log(CV))
+n2 <- exp((delta2 - 1)/eta * log(CV))
+
+cat(sprintf("n1 = %.2f, n2 = %.2f\n", n1, n2))
+
+# Additional diagnostic
+sigma_0
+f0_est

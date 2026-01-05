@@ -272,3 +272,86 @@ legend("bottomright",
        cex = 1.1)
 
 dev.off()
+
+
+
+# Jan 5, 2026 : n_1 and n_2 code
+
+# ------------------------------------------------------------
+# Compute n1 and n2 boundaries for Electricity Demand Application
+# Using the same parameters as temperature example
+# ------------------------------------------------------------
+
+# First, let's compute the kernel-based f(0) estimate for τ=0.95
+# (This is already computed in your script, but let's extract it)
+
+# From your compute_kernel_cis function, we can get f0_est:
+compute_f0_est <- function(model, tau = 0.95) {
+  residuals <- resid(model)
+  h <- bw.SJ(residuals)
+  kde <- bkde(residuals, bandwidth = h, kernel = "normal")
+  f0_est <- approx(kde$x, kde$y, xout = 0)$y
+  
+  if (is.na(f0_est) || f0_est < 1e-10) {
+    n <- length(residuals)
+    f0_est <- 1/(n * h)
+  }
+  
+  return(f0_est)
+}
+
+# Get f0_est for electricity model
+f0_est_elec <- compute_f0_est(spain_model, tau = 0.95)
+
+# Compute sigma_0 for intercept (j=0)
+# For τ=0.95, τ(1-τ) = 0.95 * 0.05 = 0.0475
+# H_inv[1,1] = 9 (for 3x3 Hilbert matrix inverse)
+tau <- 0.95
+H3_inv <- solve(hilb(3))  # 3x3 Hilbert inverse
+sigma_0_elec <- sqrt((tau * (1 - tau)) / (f0_est_elec^2) * H3_inv[1, 1])
+
+# Alternatively, you can compute from kernel results:
+n_elec <- nrow(spain_daily)
+# Get standard error for intercept from kernel_results
+se_intercept <- (kernel_results$CI_Upper[1] - kernel_results$Estimate[1]) / (2 * 1.96)
+# sigma_0 = sqrt(n) * se
+sigma_0_elec_alt <- sqrt(n_elec) * se_intercept
+
+# Check both methods give similar results
+cat(sprintf("Method 1 (from f0_est): sigma_0 = %.4f\n", sigma_0_elec))
+cat(sprintf("Method 2 (from kernel CI): sigma_0 = %.4f\n", sigma_0_elec_alt))
+
+# Use the average or choose one
+sigma_0 <- mean(c(sigma_0_elec, sigma_0_elec_alt))
+
+# Compute critical value
+critical_value <- 1.96 * sigma_0
+
+# Set calibration parameters (same as temperature example)
+eta <- 0.01
+delta1 <- 0.98
+delta2 <- 1.1
+
+# Compute boundaries
+n1 <- exp((1 - delta1)/eta * log(critical_value))
+n2 <- exp((delta2 - 1)/eta * log(critical_value))
+
+# Display results
+cat("\n============================================\n")
+cat("Electricity Demand Application (τ=0.95)\n")
+cat("============================================\n")
+cat(sprintf("Sample size (n): %d\n", n_elec))
+cat(sprintf("Estimated f(0): %.4f\n", f0_est_elec))
+cat(sprintf("Sigma_0 for intercept: %.4f\n", sigma_0))
+cat(sprintf("Critical value (1.96*sigma_0): %.4f\n", critical_value))
+cat(sprintf("n1 boundary: %.2f\n", n1))
+cat(sprintf("n2 boundary: %.2f\n", n2))
+cat("\nRegime classification:\n")
+if (n_elec < n1) {
+  cat(sprintf("  n=%d < n1=%.2f → SMALL-SAMPLE REGIME\n", n_elec, n1))
+} else if (n_elec >= n1 & n_elec <= n2) {
+  cat(sprintf("  n1=%.2f ≤ n=%d ≤ n2=%.2f → MODERATE-SAMPLE REGIME\n", n1, n_elec, n2))
+} else {
+  cat(sprintf("  n=%d > n2=%.2f → LARGE-SAMPLE REGIME\n", n_elec, n2))
+}
+cat("============================================\n")

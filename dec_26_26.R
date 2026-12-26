@@ -40,8 +40,11 @@ suppressPackageStartupMessages({
 # normal-score scale z = Phi^{-1}(p) and interpolate (error ~ 1e-7).
 .sn_table <- function() {
   if (is.null(.marg_cache$sn)) {
-    z <- seq(-8, 8, by = 0.002)
-    .marg_cache$sn <- list(z = z, q = sn::qsn(pnorm(z), xi = 0, omega = 1, alpha = 5))
+    # qsn() is numerically unreliable beyond this range (p < 3e-6 or z > 5.4);
+    # draws outside are clamped to the end points (probability ~ 3e-6 per draw).
+    z <- seq(-4.5, 5.3, by = 0.002)
+    .marg_cache$sn <- list(z = z, q = sn::qsn(pnorm(z), xi = 0, omega = 1, alpha = 5,
+                                              solver = "RFB"))
   }
   .marg_cache$sn
 }
@@ -63,7 +66,7 @@ marginal <- function(type) {
            tr  = function(g) qcauchy(pnorm(g)),
            dens = function(x) dcauchy(x)),
          SkewNormal = list(
-           q   = function(p) sn::qsn(p, xi = 0, omega = 1, alpha = 5),
+           q   = function(p) sn::qsn(p, xi = 0, omega = 1, alpha = 5, solver = "RFB"),
            tr  = function(g) { tb <- .sn_table(); approx(tb$z, tb$q, xout = g, rule = 2)$y },
            dens = function(x) sn::dsn(x, xi = 0, omega = 1, alpha = 5)),
          stop("Unsupported noise type: ", type))
@@ -132,9 +135,10 @@ f0_hs <- function(res, tau, alpha = 0.05) {
 # -----------------------------------------------------------------------------
 # 4. HAC long-run variance of h_t
 # -----------------------------------------------------------------------------
-kern_w <- function(x, kernel = c("bartlett", "qs")) {
+kern_w <- function(x, kernel = c("bartlett", "qs", "truncated")) {
   kernel <- match.arg(kernel)
   x <- abs(x)
+  if (kernel == "truncated") return(as.numeric(x <= 1))
   if (kernel == "bartlett") return(pmax(0, 1 - x))
   w <- rep(1, length(x)); nz <- x > 0
   z <- 6 * pi * x[nz] / 5
@@ -142,42 +146,86 @@ kern_w <- function(x, kernel = c("bartlett", "qs")) {
   w
 }
 
-# Galvao-Yoon (2024, Sec. 5) AR(1)-based MSE-optimal bandwidth, applied to h_t.
-#   Bartlett: S = 1.1447 (theta1 n)^(1/3), theta1 = 4 phi^2 / ((1+phi)^2 (1-phi)^2)
-#   QS      : S = 1.3221 (theta2 n)^(1/5), theta2 = 4 phi^2 / (1-phi)^4
-# phi: "sample" = lag-1 sample autocorrelation of h_t;
-#      "star"   = GY bias-corrected estimator (bivariate-normal approximation,
-#                 computed from the autocorrelation of the residuals `res`);
-#      "auto"   = "star" if n <= 100 (GY's recommendation), "sample" otherwise.
-gy_phi <- function(h, res = NULL, tau = NULL, method = c("auto", "sample", "star")) {
-  method <- match.arg(method)
-  n <- length(h)
-  if (method == "auto") method <- if (n <= 100 && !is.null(res)) "star" else "sample"
-  if (method == "sample") {
-    phi <- acf(h, lag.max = 1, type = "correlation", plot = FALSE)$acf[2]
-  } else {
-    rho <- acf(res, lag.max = 1, type = "correlation", plot = FALSE)$acf[2]
-    rho <- min(max(rho, 0), 0.999)
-    phi <- gamma_rho(rho, tau) / (tau * (1 - tau))
-  }
-  min(max(phi, 0), 0.97)                     # keep the bandwidth finite
+# ---- Ports of the helper functions of Galvao & Yoon (2024), hac_qr_fn.R ------
+# gy_ar1   = ar1()       : AR(1) coefficient of a demeaned series with the
+#                          finite-sample correction (n*phi + 1)/(n - 1), and the
+#                          s.d. of the AR(1) residuals
+# gy_band  = band()      : MSE-optimal bandwidth from the sample AR(1) coefficient(s)
+#                          (one column: scalar rule; several columns: weighted rule)
+# gy_band_star = band.new(): alternative rule using the bivariate-normal
+#                          approximation (their phi*), recommended for n <= 100
+# Kernels: "bartlett" (their ker = 2), "qs" (ker = 3), "truncated" (ker = 1, uses
+# the Bartlett constants as in the original).
+gy_ar1 <- function(x) {
+  n <- length(x)
+  x1 <- x[1:(n - 1)]; x2 <- x[2:n]
+  s1 <- sum((x1 - mean(x1)) * (x2 - mean(x2)))
+  s2 <- sum((x1 - mean(x1))^2)
+  delta <- (s1 / s2) * n / (n - 1) + 1 / (n - 1)
+  er <- x2 - mean(x2) - delta * x1
+  list(delta = delta, sigma = sd(er))
 }
 
-gy_bandwidth <- function(phi, n, kernel = c("bartlett", "qs")) {
-  kernel <- match.arg(kernel)
-  S <- if (kernel == "bartlett") {
-    1.1447 * (4 * phi^2 / ((1 + phi)^2 * (1 - phi)^2) * n)^(1 / 3)
+.gy_S <- function(delta, sigma, n, kernel) {
+  qs <- (kernel == "qs")
+  if (length(delta) == 1) {
+    ah <- if (!qs) (2 * delta / (1 - delta^2))^2 else (2 * delta / (1 - delta)^2)^2
   } else {
-    1.3221 * (4 * phi^2 / (1 - phi)^4 * n)^(1 / 5)
+    if (!qs) { e1 <- 4 * delta^2 * sigma^4 / ((1 - delta)^6 * (1 + delta)^2)
+    e2 <- sigma^4 / (1 - delta)^4 }
+    else     { e1 <- 4 * delta^2 * sigma^4 / (1 - delta)^8
+    e2 <- sigma^4 / (1 - delta)^4 }
+    ah <- sum(e1) / sum(e2)
   }
-  min(max(S, 1), n - 2)                      # as in the GY code: S in [1, n-2]
+  S <- if (!qs) 1.1447 * (ah * n)^(1 / 3) else 1.3221 * (ah * n)^(1 / 5)
+  if (!is.finite(S)) S <- n - 2               # delta = 1 (unit root): maximal bandwidth
+  min(max(round(S), 1), n - 2)                # as in hac_qr_fn.R and the GY scripts
+}
+
+gy_band <- function(Y, kernel = "bartlett") {
+  Y <- as.matrix(Y)
+  ar <- lapply(seq_len(ncol(Y)), function(j) gy_ar1(Y[, j]))
+  .gy_S(vapply(ar, `[[`, 0, "delta"), vapply(ar, `[[`, 0, "sigma"), nrow(Y), kernel)
+}
+
+# res: QR residuals; h = tau - 1{res<0}; X: regressors (NULL = scalar rule)
+gy_band_star <- function(res, tau, kernel = "bartlett", h = NULL, X = NULL) {
+  n <- length(res)
+  rho <- min(max(gy_ar1(res)$delta, -0.999), 0.999)
+  c1 <- gamma_rho(rho, tau)                   # Phi2((0,0); mean -qnorm(tau), corr rho) - tau^2
+  if (abs(c1) < 1e-8) c1 <- 0
+  del_h <- c1 / (tau * (1 - tau))
+  if (is.null(X)) return(.gy_S(del_h, NA, n, kernel))
+  delta <- sigma <- numeric(ncol(X))
+  for (j in seq_len(ncol(X))) {
+    xj <- X[, j]
+    del_x <- if (all(xj == xj[1])) 1 else gy_ar1(xj)$delta
+    delta[j] <- del_h * del_x
+    sigma[j] <- gy_ar1(h * xj)$sigma
+  }
+  .gy_S(delta, sigma, n, kernel)
+}
+
+# bandwidth for the SCALAR long-run variance of h_t.
+# method: "sample" (gy_band on h), "star" (gy_band_star), "auto" (star if n <= 100)
+gy_bw_scalar <- function(h, res, tau, kernel, method = "auto") {
+  n <- length(h)
+  if (method == "auto") method <- if (n <= 100) "star" else "sample"
+  if (method == "star") gy_band_star(res, tau, kernel) else gy_band(h, kernel)
+}
+
+# bandwidth for the FULL-MATRIX estimator: weighted rule over the columns of z_t = h_t x_t
+gy_bw_full <- function(h, res, X, tau, kernel, method = "auto") {
+  n <- length(h)
+  if (method == "auto") method <- if (n <= 100) "star" else "sample"
+  if (method == "star") gy_band_star(res, tau, kernel, h = h, X = X) else gy_band(X * h, kernel)
 }
 
 # scalar long-run variance: sum_j k(j/S) gamma_hat_j, gamma_hat_j = (1/n) sum h_t h_{t+j}
-lrv_kernel <- function(h, S, kernel = c("bartlett", "qs")) {
-  kernel <- match.arg(kernel)
+# (no demeaning, as in hac.se: h_t is a mean-zero score)
+lrv_kernel <- function(h, S, kernel = "bartlett") {
   n <- length(h)
-  L <- if (kernel == "bartlett") min(n - 1, ceiling(S)) else n - 1
+  L <- if (kernel == "qs") n - 2 else min(n - 1, ceiling(S))    # GY: QS sums lags 1..n-2
   gam <- acf(h, lag.max = L, type = "covariance", demean = FALSE, plot = FALSE)$acf[, 1, 1]
   gam[1] + 2 * sum(kern_w((1:L) / S, kernel) * gam[-1])
 }
@@ -188,7 +236,7 @@ lrv_prewhite <- function(h, kernel = "bartlett") {
   a <- sum(h[-1] * h[-n]) / sum(h[-n]^2)
   a <- min(max(a, -0.97), 0.97)
   v <- h[-1] - a * h[-n]
-  S <- gy_bandwidth(gy_phi(v, method = "sample"), n - 1, kernel)
+  S <- gy_band(v, kernel)
   lrv_kernel(v, S, kernel) / (1 - a)^2
 }
 
@@ -196,19 +244,19 @@ lrv_prewhite <- function(h, kernel = "bartlett") {
 #   M = sum_t h_t^2 x_t x_t' + sum_{j>=1} k(j/S) sum_t h_t h_{t+j} (x_t x_{t+j}' + x_{t+j} x_t').
 # Needed when the design is NOT slowly varying (seasonal dummies / Fourier
 # terms): there M is not proportional to X'X and the scalar shortcut fails.
-sandwich_cov <- function(X, h, f0, S, kernel = "bartlett") {
+sandwich_cov <- function(X, h, f0 = NULL, S, kernel = "bartlett", Hinv = NULL) {
   n <- nrow(X)
   Z <- X * h
-  XtXi <- solve(crossprod(X))
+  if (is.null(Hinv)) Hinv <- solve(crossprod(X)) / f0   # (f0 X'X)^-1
   M <- crossprod(Z)
-  L <- if (kernel == "bartlett") min(n - 1, ceiling(S)) else min(n - 1, ceiling(50 * S))
+  L <- if (kernel == "bartlett" || kernel == "truncated") min(n - 1, ceiling(S)) else n - 2
   for (j in seq_len(L)) {
     w <- kern_w(j / S, kernel)
     if (w == 0) next
     G <- crossprod(Z[1:(n - j), , drop = FALSE], Z[(1 + j):n, , drop = FALSE])
     M <- M + w * (G + t(G))
   }
-  XtXi %*% M %*% XtXi / f0^2
+  Hinv %*% M %*% Hinv
 }
 
 # oracle finite-sample sandwich with the TRUE autocovariances of h_t
@@ -252,22 +300,28 @@ mbb_se <- function(X, fitted, res, tau, B = 199, len = NULL, method = "br") {
 #                  -- use it whenever the model has seasonal dummies / Fourier terms
 hac_rq <- function(fit, tau = fit$tau, kernel = c("bartlett", "qs"),
                    type = c("full", "scalar"), phi_method = "auto",
-                   f0 = NULL, level = 0.95) {
-  kernel <- match.arg(kernel); type <- match.arg(type)
+                   density = c("hs", "nid"), level = 0.95) {
+  kernel <- match.arg(kernel); type <- match.arg(type); density <- match.arg(density)
   X <- fit$x; res <- as.numeric(fit$residuals); n <- length(res)
   h <- tau - (res < 0)
-  if (is.null(f0)) f0 <- f0_hs(res, tau)
-  phi <- gy_phi(h, res, tau, phi_method)
-  S <- gy_bandwidth(phi, n, kernel)
-  if (type == "scalar") {
-    V <- lrv_kernel(h, S, kernel) / f0^2 * solve(crossprod(X))
+  if (density == "nid") {                     # exactly as in the GY scripts: summary.rq(se="nid")$Hinv
+    Hinv <- summary(fit, se = "nid", covariance = TRUE)$Hinv
+    f0 <- NA
   } else {
-    V <- sandwich_cov(X, h, f0, S, kernel)
+    f0 <- f0_hs(res, tau); Hinv <- solve(crossprod(X)) / f0
+  }
+  if (type == "scalar") {
+    S <- gy_bw_scalar(h, res, tau, kernel, phi_method)
+    V <- lrv_kernel(h, S, kernel) * (Hinv %*% crossprod(X) %*% Hinv)
+  } else {
+    S <- gy_bw_full(h, res, X, tau, kernel, phi_method)
+    V <- sandwich_cov(X, h, S = S, kernel = kernel, Hinv = Hinv)
   }
   se <- sqrt(diag(V)); b <- coef(fit)
   z <- qnorm(1 - (1 - level) / 2)
   out <- data.frame(estimate = b, se = se, lower = b - z * se, upper = b + z * se)
-  attr(out, "info") <- list(bandwidth = S, phi = phi, f0 = f0, vcov = V, kernel = kernel, type = type)
+  attr(out, "info") <- list(bandwidth = S, f0 = f0, vcov = V, kernel = kernel, type = type,
+                            density = density)
   out
 }
 
@@ -288,9 +342,9 @@ one_rep <- function(cell, cfg) {
   f_kde <- f0_kde(res)
   f_hs  <- f0_hs(res, tau)
   
-  phi_h <- gy_phi(h, res, tau, cfg$phi_method)
-  S_b <- gy_bandwidth(phi_h, n, "bartlett")
-  S_q <- gy_bandwidth(phi_h, n, "qs")
+  phi_h <- gy_ar1(h)$delta                    # GY's sample AR(1) coefficient of h_t (diagnostic)
+  S_b <- gy_bw_scalar(h, res, tau, "bartlett", cfg$phi_method)
+  S_q <- gy_bw_scalar(h, res, tau, "qs", cfg$phi_method)
   w2_b  <- lrv_kernel(h, S_b, "bartlett")
   w2_q  <- lrv_kernel(h, S_q, "qs")
   w2_pw <- lrv_prewhite(h)
@@ -304,7 +358,9 @@ one_rep <- function(cell, cfg) {
     oracle       = cell$orc_se)
   if (cfg$include_full) {
     se <- rbind(se, hac_full_bartlett =
-                  sqrt(diag(sandwich_cov(cell$X, h, f_hs, S_b, "bartlett"))))
+                  sqrt(diag(sandwich_cov(cell$X, h, f_hs,
+                                         S = gy_bw_full(h, res, cell$X, tau, "bartlett", cfg$phi_method),
+                                         kernel = "bartlett"))))
   }
   for (dl in cfg$relaxed_deltas) {            # manuscript's relaxed interval (old method)
     r <- matrix(sqrt(tau * (1 - tau) / f_kde^2 * d) * n^dl, nrow = 1,

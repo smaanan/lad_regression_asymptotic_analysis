@@ -44,7 +44,7 @@ suppressPackageStartupMessages({
     # draws outside are clamped to the end points (probability ~ 3e-6 per draw).
     z <- seq(-4.5, 5.3, by = 0.002)
     .marg_cache$sn <- list(z = z, q = sn::qsn(pnorm(z), xi = 0, omega = 1, alpha = 5,
-                                              solver = "RFB"))
+                                               solver = "RFB"))
   }
   .marg_cache$sn
 }
@@ -52,24 +52,24 @@ suppressPackageStartupMessages({
 # marginal law: quantile function, transform from N(0,1), density
 marginal <- function(type) {
   switch(type,
-         Gaussian = list(
-           q   = function(p) qnorm(p),
-           tr  = function(g) g,
-           dens = function(x) dnorm(x)),
-         Laplace = list(
-           q   = function(p) ifelse(p < 0.5, log(2 * p), -log(2 * (1 - p))),
-           tr  = function(g) ifelse(g <= 0, log(2 * pnorm(g)),
-                                    -log(2 * pnorm(g, lower.tail = FALSE))),
-           dens = function(x) 0.5 * exp(-abs(x))),
-         Cauchy = list(
-           q   = function(p) qcauchy(p),
-           tr  = function(g) qcauchy(pnorm(g)),
-           dens = function(x) dcauchy(x)),
-         SkewNormal = list(
-           q   = function(p) sn::qsn(p, xi = 0, omega = 1, alpha = 5, solver = "RFB"),
-           tr  = function(g) { tb <- .sn_table(); approx(tb$z, tb$q, xout = g, rule = 2)$y },
-           dens = function(x) sn::dsn(x, xi = 0, omega = 1, alpha = 5)),
-         stop("Unsupported noise type: ", type))
+    Gaussian = list(
+      q   = function(p) qnorm(p),
+      tr  = function(g) g,
+      dens = function(x) dnorm(x)),
+    Laplace = list(
+      q   = function(p) ifelse(p < 0.5, log(2 * p), -log(2 * (1 - p))),
+      tr  = function(g) ifelse(g <= 0, log(2 * pnorm(g)),
+                               -log(2 * pnorm(g, lower.tail = FALSE))),
+      dens = function(x) 0.5 * exp(-abs(x))),
+    Cauchy = list(
+      q   = function(p) qcauchy(p),
+      tr  = function(g) qcauchy(pnorm(g)),
+      dens = function(x) dcauchy(x)),
+    SkewNormal = list(
+      q   = function(p) sn::qsn(p, xi = 0, omega = 1, alpha = 5, solver = "RFB"),
+      tr  = function(g) { tb <- .sn_table(); approx(tb$z, tb$q, xout = g, rule = 2)$y },
+      dens = function(x) sn::dsn(x, xi = 0, omega = 1, alpha = 5)),
+    stop("Unsupported noise type: ", type))
 }
 
 # stationary N(0,1) AR(1)
@@ -172,9 +172,9 @@ gy_ar1 <- function(x) {
     ah <- if (!qs) (2 * delta / (1 - delta^2))^2 else (2 * delta / (1 - delta)^2)^2
   } else {
     if (!qs) { e1 <- 4 * delta^2 * sigma^4 / ((1 - delta)^6 * (1 + delta)^2)
-    e2 <- sigma^4 / (1 - delta)^4 }
+               e2 <- sigma^4 / (1 - delta)^4 }
     else     { e1 <- 4 * delta^2 * sigma^4 / (1 - delta)^8
-    e2 <- sigma^4 / (1 - delta)^4 }
+               e2 <- sigma^4 / (1 - delta)^4 }
     ah <- sum(e1) / sum(e2)
   }
   S <- if (!qs) 1.1447 * (ah * n)^(1 / 3) else 1.3221 * (ah * n)^(1 / 5)
@@ -338,17 +338,17 @@ one_rep <- function(cell, cfg) {
   res <- as.numeric(fit$residuals)
   h <- tau - (res < 0)
   d <- diag(cell$XtXi)                        # diag (X'X)^-1
-  
+
   f_kde <- f0_kde(res)
   f_hs  <- f0_hs(res, tau)
-  
+
   phi_h <- gy_ar1(h)$delta                    # GY's sample AR(1) coefficient of h_t (diagnostic)
   S_b <- gy_bw_scalar(h, res, tau, "bartlett", cfg$phi_method)
   S_q <- gy_bw_scalar(h, res, tau, "qs", cfg$phi_method)
   w2_b  <- lrv_kernel(h, S_b, "bartlett")
   w2_q  <- lrv_kernel(h, S_q, "qs")
   w2_pw <- lrv_prewhite(h)
-  
+
   se <- rbind(
     iid_kde      = sqrt(tau * (1 - tau) / f_kde^2 * d),
     iid_hs       = sqrt(tau * (1 - tau) / f_hs^2 * d),
@@ -359,8 +359,8 @@ one_rep <- function(cell, cfg) {
   if (cfg$include_full) {
     se <- rbind(se, hac_full_bartlett =
                   sqrt(diag(sandwich_cov(cell$X, h, f_hs,
-                                         S = gy_bw_full(h, res, cell$X, tau, "bartlett", cfg$phi_method),
-                                         kernel = "bartlett"))))
+                                 S = gy_bw_full(h, res, cell$X, tau, "bartlett", cfg$phi_method),
+                                 kernel = "bartlett"))))
   }
   for (dl in cfg$relaxed_deltas) {            # manuscript's relaxed interval (old method)
     r <- matrix(sqrt(tau * (1 - tau) / f_kde^2 * d) * n^dl, nrow = 1,

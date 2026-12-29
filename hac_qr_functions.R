@@ -21,7 +21,6 @@
 
 suppressPackageStartupMessages({
   library(quantreg)
-  library(KernSmooth)
   library(sn)
 })
 
@@ -112,13 +111,32 @@ true_omega2 <- function(tau, phi) {
 # -----------------------------------------------------------------------------
 # 3. Sparsity (density at the tau-quantile) estimators; res = QR residuals
 # -----------------------------------------------------------------------------
-# (a) manuscript baseline: Gaussian kernel, Sheather-Jones bandwidth, bkde
-f0_kde <- function(res) {
-  h <- bw.SJ(res)
-  kde <- bkde(res, bandwidth = h, kernel = "normal")
-  f0 <- approx(kde$x, kde$y, xout = 0)$y
-  if (is.na(f0) || f0 < 1e-10) f0 <- 1 / (length(res) * h)
-  f0
+# (a) Gaussian-kernel estimate evaluated DIRECTLY at zero (no bkde binning).
+# If bandwidth is omitted, use bw.nrd0 (robust Silverman rule). Supplying a
+# bandwidth permits the deterministic b_n used in the Step 2 theorem. Direct
+# evaluation avoids a grid spanning the extreme Cauchy observations.
+f0_kde <- function(res, bandwidth = NULL) {
+  res <- as.numeric(res)
+  res <- res[is.finite(res)]
+  n <- length(res)
+  if (n < 2L) return(NA_real_)
+  h <- if (is.null(bandwidth)) {
+    tryCatch(stats::bw.nrd0(res), error = function(e) NA_real_)
+  } else as.numeric(bandwidth)[1L]
+  if (!is.finite(h) || h <= 0) return(NA_real_)
+  f0 <- mean(stats::dnorm(res / h)) / h
+  if (!is.finite(f0) || f0 <= 0) NA_real_ else f0
+}
+
+# Quantile-regression score convention used throughout. Exact zero residuals
+# are assigned to the nonnegative side; no numerical tolerance is imposed.
+qr_score <- function(res, tau) tau - as.numeric(res < 0)
+
+safe_numeric <- function(expr) {
+  tryCatch({
+    z <- force(expr)
+    if (length(z) != 1L || !is.finite(z)) NA_real_ else as.numeric(z)
+  }, error = function(e) NA_real_)
 }
 
 # (b) Siddiqui / Hall-Sheather: f(0) ~ 2h / (Qhat(tau+h) - Qhat(tau-h)),
@@ -207,15 +225,32 @@ gy_band_star <- function(res, tau, kernel = "bartlett", h = NULL, X = NULL) {
 }
 
 # bandwidth for the SCALAR long-run variance of h_t.
-# method: "sample" (gy_band on h), "star" (gy_band_star), "auto" (star if n <= 100)
-gy_bw_scalar <- function(h, res, tau, kernel, method = "auto") {
+# method: "sample" (gy_band on h), "star" (gy_band_star); "auto" is retained
+# only for backwards compatibility and switches at n=100 (not recommended).
+gy_bw_scalar <- function(h, res, tau, kernel, method = "sample") {
   n <- length(h)
   if (method == "auto") method <- if (n <= 100) "star" else "sample"
   if (method == "star") gy_band_star(res, tau, kernel) else gy_band(h, kernel)
 }
 
+# Theoretical-rate bandwidth: enforce S_n -> infinity and S_n = o(sqrt(n)).
+# The particular exponents are a transparent finite-sample implementation of
+# the rate restrictions used in the accompanying theorem, not a re-derivation
+# of the Galvao-Yoon AMSE-optimal rule.
+truncate_bandwidth <- function(S, n, lower = ceiling(log(n)), upper = floor(n^0.4)) {
+  lo <- max(1L, as.integer(lower))
+  hi <- min(n - 2L, max(lo, as.integer(upper)))
+  if (!is.finite(S)) S <- lo
+  as.integer(min(max(round(S), lo), hi))
+}
+
+gy_bw_scalar_truncated <- function(h, res, tau, kernel, method = "sample") {
+  n <- length(h)
+  truncate_bandwidth(gy_bw_scalar(h, res, tau, kernel, method), n)
+}
+
 # bandwidth for the FULL-MATRIX estimator: weighted rule over the columns of z_t = h_t x_t
-gy_bw_full <- function(h, res, X, tau, kernel, method = "auto") {
+gy_bw_full <- function(h, res, X, tau, kernel, method = "sample") {
   n <- length(h)
   if (method == "auto") method <- if (n <= 100) "star" else "sample"
   if (method == "star") gy_band_star(res, tau, kernel, h = h, X = X) else gy_band(X * h, kernel)
@@ -240,10 +275,10 @@ lrv_prewhite <- function(h, kernel = "bartlett") {
   lrv_kernel(v, S, kernel) / (1 - a)^2
 }
 
-# full-matrix sandwich:  f0^-2 (X'X)^-1 M (X'X)^-1,
-#   M = sum_t h_t^2 x_t x_t' + sum_{j>=1} k(j/S) sum_t h_t h_{t+j} (x_t x_{t+j}' + x_{t+j} x_t').
-# Needed when the design is NOT slowly varying (seasonal dummies / Fourier
-# terms): there M is not proportional to X'X and the scalar shortcut fails.
+# Full-matrix sandwich:  f0^-2 (X'X)^-1 M (X'X)^-1, with lagged cross-products.
+# Retained as an exploratory comparison for designs that violate slow variation
+# (e.g. seasonal dummies / Fourier terms). Its consistency is NOT established
+# by the scalar polynomial-design result in the Step 2 note.
 sandwich_cov <- function(X, h, f0 = NULL, S, kernel = "bartlett", Hinv = NULL) {
   n <- nrow(X)
   Z <- X * h
@@ -295,33 +330,46 @@ mbb_se <- function(X, fitted, res, tau, B = 199, len = NULL, method = "br") {
 # -----------------------------------------------------------------------------
 # 6. Ready-to-use inference for an rq() fit (e.g. the three applications)
 # -----------------------------------------------------------------------------
-# type = "scalar": se^2 = (omega_hat^2 / f0^2) diag((X'X)^-1)  -- polynomial trend only
-# type = "full"  : sandwich with lag-weighted  sum h_t h_{t+j} x_t x_{t+j}'
-#                  -- use it whenever the model has seasonal dummies / Fourier terms
+# type = "scalar": Step 2 estimator for the slowly varying polynomial design.
+# type = "full"  : exploratory matrix comparison; not covered by Step 2 for
+#                  designs violating the slow-variation condition (D4).
+# Defaults use a rate-truncated GY bandwidth and deterministic b_n = n^(-1/5).
 hac_rq <- function(fit, tau = fit$tau, kernel = c("bartlett", "qs"),
-                   type = c("full", "scalar"), phi_method = "auto",
-                   density = c("hs", "nid"), level = 0.95) {
-  kernel <- match.arg(kernel); type <- match.arg(type); density <- match.arg(density)
+                   type = c("scalar", "full"), phi_method = "sample",
+                   density = c("kde", "hs", "nid"),
+                   bandwidth = c("truncated", "gy"), kde_bandwidth = NULL,
+                   level = 0.95) {
+  kernel <- match.arg(kernel); type <- match.arg(type)
+  density <- match.arg(density); bandwidth <- match.arg(bandwidth)
   X <- fit$x; res <- as.numeric(fit$residuals); n <- length(res)
-  h <- tau - (res < 0)
-  if (density == "nid") {                     # exactly as in the GY scripts: summary.rq(se="nid")$Hinv
+  h <- qr_score(res, tau)
+  if (density == "nid") {  # quantreg's non-iid sparsity estimate
     Hinv <- summary(fit, se = "nid", covariance = TRUE)$Hinv
-    f0 <- NA
+    f0 <- NA_real_
   } else {
-    f0 <- f0_hs(res, tau); Hinv <- solve(crossprod(X)) / f0
+    if (density == "hs") f0 <- f0_hs(res, tau)
+    else {
+      b0 <- if (is.null(kde_bandwidth)) n^(-1/5) else kde_bandwidth
+      f0 <- f0_kde(res, bandwidth = b0)
+    }
+    Hinv <- solve(crossprod(X)) / f0
   }
   if (type == "scalar") {
-    S <- gy_bw_scalar(h, res, tau, kernel, phi_method)
+    S0 <- gy_bw_scalar(h, res, tau, kernel, phi_method)
+    S <- if (bandwidth == "truncated") truncate_bandwidth(S0, n) else S0
     V <- lrv_kernel(h, S, kernel) * (Hinv %*% crossprod(X) %*% Hinv)
   } else {
+    # Exploratory full-matrix estimator; its consistency is not established
+    # by the scalar polynomial-design theorem in Step 2.
     S <- gy_bw_full(h, res, X, tau, kernel, phi_method)
+    if (bandwidth == "truncated") S <- truncate_bandwidth(S, n)
     V <- sandwich_cov(X, h, S = S, kernel = kernel, Hinv = Hinv)
   }
   se <- sqrt(diag(V)); b <- coef(fit)
   z <- qnorm(1 - (1 - level) / 2)
   out <- data.frame(estimate = b, se = se, lower = b - z * se, upper = b + z * se)
-  attr(out, "info") <- list(bandwidth = S, f0 = f0, vcov = V, kernel = kernel, type = type,
-                            density = density)
+  attr(out, "info") <- list(bandwidth = S, f0 = f0, vcov = V, kernel = kernel,
+                            type = type, density = density, bandwidth_rule = bandwidth)
   out
 }
 
@@ -332,45 +380,101 @@ hac_rq <- function(fit, tau = fit$tau, kernel = c("bartlett", "qs"),
 one_rep <- function(cell, cfg) {
   n <- cell$n; tau <- cell$tau
   e <- gen_errors(n, cell$phi, cell$mg)
-  y <- cell$mu + e                            # mu = trend in the scaled coordinates
-  fit <- quantreg::rq.fit(cell$X, y, tau = tau, method = "br")
-  b <- fit$coefficients
+  y <- cell$mu + e
+  d <- diag(cell$XtXi)
+
+  # A failed QR fit must not abort the simulation cell. Return a shape-stable
+  # record with NA estimates so vapply/rbind continue to work.
+  fit <- tryCatch(quantreg::rq.fit(cell$X, y, tau = tau, method = "br"),
+                  error = function(e) NULL)
+  if (is.null(fit) || length(fit$coefficients) != 3L ||
+      any(!is.finite(fit$coefficients)) || length(fit$residuals) != n ||
+      any(!is.finite(fit$residuals))) {
+    base_methods <- c("iid_kde", "iid_hs", "hac_bartlett", "hac_bartlett_kde",
+      "hac_bartlett_trunc", "hac_bartlett_trunc_kde", "hac_bartlett_x1.5",
+      "hac_bartlett_x2", "hac_qs", "hac_prewhite", "oracle")
+    if (isTRUE(cfg$include_full)) base_methods <- c(base_methods, "hac_full_bartlett")
+    if (length(cfg$relaxed_deltas)) base_methods <- c(base_methods,
+      paste0("relaxed_kde_", cfg$relaxed_deltas))
+    if (cfg$mbb_B > 0) base_methods <- c(base_methods, "mbb")
+    return(list(b = rep(NA_real_, 3),
+      se = matrix(NA_real_, nrow = length(base_methods), ncol = 3,
+                  dimnames = list(base_methods, NULL)),
+      S = setNames(rep(NA_real_, 5), c("bartlett", "qs", "bartlett_trunc",
+                                      "bartlett_x1.5", "bartlett_x2")),
+      phi = NA_real_, f = c(kde = NA_real_, kde_fixed = NA_real_, hs = NA_real_),
+      w2 = setNames(rep(NA_real_, 7), c("bartlett", "qs", "prewhite", "bartlett_trunc",
+        "bartlett_trunc_kde", "bartlett_x1.5", "bartlett_x2"))))
+  }
+
+  b <- as.numeric(fit$coefficients)
   res <- as.numeric(fit$residuals)
-  h <- tau - (res < 0)
-  d <- diag(cell$XtXi)                        # diag (X'X)^-1
+  h <- qr_score(res, tau)
 
-  f_kde <- f0_kde(res)
-  f_hs  <- f0_hs(res, tau)
+  # bw.nrd0 is retained as a conventional, data-adaptive comparison. The
+  # fixed n^(-1/5) bandwidth is the simulation counterpart of Step 2's b_n;
+  # all simulated marginal scales are one, so its scale multiplier defaults 1.
+  f_kde <- safe_numeric(f0_kde(res))
+  b_fixed <- cfg$kde_bw_scale * n^(-1/5)
+  f_kde_fixed <- safe_numeric(f0_kde(res, bandwidth = b_fixed))
+  f_hs <- safe_numeric(f0_hs(res, tau))
 
-  phi_h <- gy_ar1(h)$delta                    # GY's sample AR(1) coefficient of h_t (diagnostic)
-  S_b <- gy_bw_scalar(h, res, tau, "bartlett", cfg$phi_method)
-  S_q <- gy_bw_scalar(h, res, tau, "qs", cfg$phi_method)
-  w2_b  <- lrv_kernel(h, S_b, "bartlett")
-  w2_q  <- lrv_kernel(h, S_q, "qs")
-  w2_pw <- lrv_prewhite(h)
+  phi_h <- safe_numeric(gy_ar1(h)$delta)
+  S_b <- safe_numeric(gy_bw_scalar(h, res, tau, "bartlett", cfg$phi_method))
+  S_q <- safe_numeric(gy_bw_scalar(h, res, tau, "qs", cfg$phi_method))
+  S_bt <- safe_numeric(gy_bw_scalar_truncated(h, res, tau, "bartlett", cfg$phi_method))
+  w2_b <- if (is.finite(S_b)) safe_numeric(lrv_kernel(h, S_b, "bartlett")) else NA_real_
+  w2_q <- if (is.finite(S_q)) safe_numeric(lrv_kernel(h, S_q, "qs")) else NA_real_
+  w2_bt <- if (is.finite(S_bt)) safe_numeric(lrv_kernel(h, S_bt, "bartlett")) else NA_real_
+  w2_pw <- safe_numeric(lrv_prewhite(h))
+
+  # Sensitivity multipliers are applied to the raw GY bandwidth; they are
+  # descriptive checks, not automatically covered by the Step 2 theorem.
+  S_b15 <- if (is.finite(S_b)) min(max(round(1.5 * S_b), 1L), n - 2L) else NA_real_
+  S_b2 <- if (is.finite(S_b)) min(max(round(2 * S_b), 1L), n - 2L) else NA_real_
+  w2_b15 <- if (is.finite(S_b15)) safe_numeric(lrv_kernel(h, S_b15, "bartlett")) else NA_real_
+  w2_b2 <- if (is.finite(S_b2)) safe_numeric(lrv_kernel(h, S_b2, "bartlett")) else NA_real_
 
   se <- rbind(
-    iid_kde      = sqrt(tau * (1 - tau) / f_kde^2 * d),
-    iid_hs       = sqrt(tau * (1 - tau) / f_hs^2 * d),
+    iid_kde = sqrt(tau * (1 - tau) / f_kde^2 * d),
+    iid_hs = sqrt(tau * (1 - tau) / f_hs^2 * d),
     hac_bartlett = sqrt(w2_b / f_hs^2 * d),
-    hac_qs       = sqrt(w2_q / f_hs^2 * d),
+    hac_bartlett_kde = sqrt(w2_b / f_kde^2 * d),
+    hac_bartlett_trunc = sqrt(w2_bt / f_hs^2 * d),
+    hac_bartlett_trunc_kde = sqrt(w2_bt / f_kde_fixed^2 * d),
+    hac_bartlett_x1.5 = sqrt(w2_b15 / f_hs^2 * d),
+    hac_bartlett_x2 = sqrt(w2_b2 / f_hs^2 * d),
+    hac_qs = sqrt(w2_q / f_hs^2 * d),
     hac_prewhite = sqrt(w2_pw / f_hs^2 * d),
-    oracle       = cell$orc_se)
+    oracle = cell$orc_se)
+
   if (cfg$include_full) {
-    se <- rbind(se, hac_full_bartlett =
-                  sqrt(diag(sandwich_cov(cell$X, h, f_hs,
-                                 S = gy_bw_full(h, res, cell$X, tau, "bartlett", cfg$phi_method),
-                                 kernel = "bartlett"))))
+    # Exploratory only: Step 2 does not prove consistency of this matrix
+    # estimator for designs outside the slow-variation condition (D4).
+    S_full <- safe_numeric(gy_bw_full(h, res, cell$X, tau, "bartlett", cfg$phi_method))
+    V_full <- if (is.finite(S_full) && is.finite(f_hs)) {
+      tryCatch(sandwich_cov(cell$X, h, f_hs, S = S_full, kernel = "bartlett"),
+               error = function(e) NULL)
+    } else NULL
+    se <- rbind(se, hac_full_bartlett = if (is.null(V_full)) rep(NA_real_, 3) else sqrt(diag(V_full)))
   }
-  for (dl in cfg$relaxed_deltas) {            # manuscript's relaxed interval (old method)
+  for (dl in cfg$relaxed_deltas) {
     r <- matrix(sqrt(tau * (1 - tau) / f_kde^2 * d) * n^dl, nrow = 1,
                 dimnames = list(paste0("relaxed_kde_", dl), NULL))
     se <- rbind(se, r)
   }
   if (cfg$mbb_B > 0) {
-    se <- rbind(se, mbb = mbb_se(cell$X, fitted = y - res, res = res, tau = tau,
-                                 B = cfg$mbb_B, len = cfg$mbb_len))
+    mbb <- tryCatch(mbb_se(cell$X, fitted = y - res, res = res, tau = tau,
+                           B = cfg$mbb_B, len = cfg$mbb_len),
+                    error = function(e) rep(NA_real_, 3))
+    se <- rbind(se, mbb = mbb)
   }
-  list(b = b, se = se, S = c(bartlett = S_b, qs = S_q), phi = phi_h,
-       f = c(kde = f_kde, hs = f_hs), w2 = c(bartlett = w2_b, qs = w2_q, prewhite = w2_pw))
+  list(b = b, se = se,
+       S = c(bartlett = S_b, qs = S_q, bartlett_trunc = S_bt,
+             bartlett_x1.5 = S_b15, bartlett_x2 = S_b2),
+       phi = phi_h, f = c(kde = f_kde, kde_fixed = f_kde_fixed, hs = f_hs),
+       w2 = c(bartlett = w2_b, qs = w2_q, prewhite = w2_pw,
+              bartlett_trunc = w2_bt, bartlett_trunc_kde = w2_bt,
+              bartlett_x1.5 = w2_b15, bartlett_x2 = w2_b2))
 }
+

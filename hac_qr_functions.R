@@ -477,4 +477,3 @@ one_rep <- function(cell, cfg) {
               bartlett_trunc = w2_bt, bartlett_trunc_kde = w2_bt,
               bartlett_x1.5 = w2_b15, bartlett_x2 = w2_b2))
 }
-
